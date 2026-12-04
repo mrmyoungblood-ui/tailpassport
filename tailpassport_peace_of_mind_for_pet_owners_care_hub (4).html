@@ -1,0 +1,3421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TailPassport — Peace Of Mind For Pet Owners | TailPassport.com</title>
+  <link rel="canonical" href="https://tailpassport.com/" />
+  <meta name="description" content="TailPassport.com — Peace Of Mind For Pet Owners. Keep your pet's health records, emergency information, TailPassport Smart Pet Passport, and recovery tools all in one place." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://tailpassport.com/" />
+  <meta property="og:title" content="TailPassport — Peace Of Mind For Pet Owners" />
+  <meta property="og:description" content="Keep your pet's health records, emergency information, TailPassport Smart Tag, and recovery tools all in one place so you're prepared whenever life happens." />
+  <meta property="og:image" content="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1200&q=85" />
+  <meta property="og:site_name" content="TailPassport" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TailPassport — Peace Of Mind For Pet Owners" />
+  <meta name="twitter:description" content="Smart QR Pet Passports, Health Vault, Emergency Help & Lost Pet Recovery at TailPassport.com." />
+  <meta name="twitter:image" content="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1200&q=85" />
+  <!-- Google Fonts: Fraunces & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <!-- Supabase JS Client (Deferred so preview renders immediately) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            linen: '#FAF7F2',
+            sand: '#F3ECE1',
+            clay: '#E5DACB',
+            terracotta: '#D96B52',
+            terracottaDark: '#B8513A',
+            blush: '#F6DFD8',
+            sage: '#DCE5DD',
+            sageDark: '#47664D',
+            butter: '#F6E6BA',
+            butterDark: '#9A741E',
+            bark: '#261E1B',
+            warmGray: '#756861'
+          },
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      overflow-x: hidden;
+      background-color: #FAF7F2;
+      color: #261E1B;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    .warm-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E5DACB;
+      box-shadow: 0 10px 30px -12px rgba(38, 30, 27, 0.08);
+    }
+    .warm-card-soft {
+      background-color: #FAF7F2;
+      border: 1px solid #E5DACB;
+    }
+    @keyframes gentleSpotlight {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217, 107, 82, 0.18); }
+      50% { box-shadow: 0 0 0 6px rgba(217, 107, 82, 0.08); }
+    }
+    .recommendation-pulse {
+      animation: gentleSpotlight 3s infinite ease-in-out;
+    }
+
+    /* Responsive Preview Frame Overrides */
+    #appViewportWrapper.preview-mobile {
+      max-width: 414px;
+      margin: 0 auto;
+      border-left: 1px solid #E5DACB;
+      border-right: 1px solid #E5DACB;
+      min-height: 100vh;
+      box-shadow: 0 20px 60px -15px rgba(38, 30, 27, 0.16);
+      padding-bottom: 5.5rem;
+    }
+    #appViewportWrapper.preview-mobile #desktopSidebar {
+      display: none !important;
+    }
+    #appViewportWrapper.preview-mobile #mobileBottomNav {
+      display: block !important;
+      max-width: 414px;
+      margin: 0 auto;
+    }
+    #appViewportWrapper.preview-mobile #homeTopGrid {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    #appViewportWrapper.preview-mobile #homeWelcomeCol,
+    #appViewportWrapper.preview-mobile #homeActionsCol,
+    #appViewportWrapper.preview-mobile #mainContentColumn {
+      grid-column: span 12 / span 12 !important;
+    }
+    #appViewportWrapper.preview-mobile .sm\:inline,
+    #appViewportWrapper.preview-mobile .md\:inline,
+    #appViewportWrapper.preview-mobile .lg\:inline,
+    #appViewportWrapper.preview-mobile .sm\:block {
+      display: none !important;
+    }
+    #appViewportWrapper.preview-mobile .md\:grid-cols-2,
+    #appViewportWrapper.preview-mobile .md\:grid-cols-3,
+    #appViewportWrapper.preview-mobile .sm\:grid-cols-2,
+    #appViewportWrapper.preview-mobile .lg\:grid-cols-2,
+    #appViewportWrapper.preview-mobile .lg\:grid-cols-3,
+    #appViewportWrapper.preview-mobile .lg\:grid-cols-4,
+    #appViewportWrapper.preview-mobile .lg\:grid-cols-7,
+    #appViewportWrapper.preview-mobile .lg\:grid-cols-12,
+    #appViewportWrapper.preview-mobile .lg\:col-span-6,
+    #appViewportWrapper.preview-mobile .xl\:grid-cols-3 {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    #appViewportWrapper.preview-mobile .sm\:grid-cols-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    #appViewportWrapper.preview-mobile #currentFoodBaselineCard {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+    }
+
+    #appViewportWrapper.preview-tablet {
+      max-width: 820px;
+      margin: 0 auto;
+      border-left: 1px solid #E5DACB;
+      border-right: 1px solid #E5DACB;
+      min-height: 100vh;
+      box-shadow: 0 20px 60px -15px rgba(38, 30, 27, 0.14);
+      padding-bottom: 5.5rem;
+    }
+    #appViewportWrapper.preview-tablet #desktopSidebar {
+      display: none !important;
+    }
+    #appViewportWrapper.preview-tablet #mobileBottomNav {
+      display: block !important;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    #appViewportWrapper.preview-tablet #mainContentColumn {
+      grid-column: span 12 / span 12 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-linen text-bark">
+  <div id="appViewportWrapper" class="min-h-screen transition-all duration-300">
+
+    <!-- ========================================================= -->
+    <!-- PUBLIC-FACING LANDING PAGE (DEFAULT VIEW)                 -->
+    <!-- ========================================================= -->
+    <div id="landingExperience" class="block">
+      <!-- Landing Top Navigation -->
+      <header class="sticky top-0 z-30 bg-linen/95 backdrop-blur-md border-b border-clay">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <a href="#landingTop" class="flex items-center gap-2.5 text-left shrink-0">
+            <div class="w-9 h-9 rounded-2xl bg-terracotta text-white flex items-center justify-center shadow-sm">
+              <i data-lucide="paw-print" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <span class="font-serif text-xl font-bold tracking-tight text-bark block leading-none">TailPassport</span>
+              <span class="hidden sm:block text-[10px] font-bold uppercase tracking-wider text-warmGray mt-0.5">Peace Of Mind For Pet Owners</span>
+            </div>
+          </a>
+
+          <nav class="hidden md:flex items-center gap-6 text-xs font-bold text-warmGray">
+            <a href="#landingTop" class="text-bark hover:text-terracotta transition">Home</a>
+            <a href="#landingFeatures" class="hover:text-terracotta transition">Features</a>
+            <a href="#landingSmartTags" class="hover:text-terracotta transition">Smart Tags</a>
+            <a href="#landingPricing" class="hover:text-terracotta transition">Pricing</a>
+            <button onclick="enterInteractiveDemo('home')" class="hover:text-terracotta transition">Demo</button>
+          </nav>
+
+          <div class="flex items-center gap-2">
+            <button onclick="enterInteractiveDemo('home')" class="px-3 py-2 rounded-full bg-white border border-clay hover:border-terracotta text-bark text-xs font-extrabold transition">
+              ▶ View Demo
+            </button>
+            <button onclick="openAuthModal('signin')" class="hidden sm:inline-flex px-3.5 py-2 rounded-full text-bark hover:bg-sand text-xs font-extrabold transition">
+              Login
+            </button>
+            <button onclick="openAuthModal('signup')" class="px-4 py-2 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold shadow-sm transition">
+              Get Started
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- HERO SECTION -->
+      <section id="landingTop" class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-14 sm:pt-16 sm:pb-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div class="lg:col-span-6 space-y-5">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sage text-sageDark text-[11px] font-extrabold uppercase tracking-wider">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+              <span>Peace Of Mind For Pet Owners</span>
+            </span>
+
+            <h1 class="font-serif text-4xl sm:text-5xl lg:text-[3.4rem] font-bold text-bark leading-[1.08]">
+              Peace Of Mind For Pet Owners
+            </h1>
+
+            <p class="text-sm sm:text-base text-warmGray leading-relaxed max-w-xl">
+              Keep your pet’s health records, emergency information, Smart QR Passport, and recovery tools all in one place so you’re prepared whenever life happens.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+              <button onclick="openAuthModal('signup')" class="px-6 py-3.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-sm font-extrabold shadow-md transition flex items-center justify-center gap-2">
+                <span>🐾 Get Started Free</span>
+              </button>
+              <button onclick="enterInteractiveDemo('home')" class="px-6 py-3.5 rounded-full bg-white hover:bg-sand border border-clay text-bark text-sm font-extrabold transition flex items-center justify-center gap-2">
+                <span>▶ View Demo</span>
+              </button>
+            </div>
+
+            <div class="pt-4 border-t border-clay grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-semibold text-bark">
+              <div class="flex items-center gap-2">
+                <span class="text-sageDark font-black">✓</span>
+                <span>“My pet is protected.”</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-sageDark font-black">✓</span>
+                <span>“My pet’s records are organized.”</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-sageDark font-black">✓</span>
+                <span>“I know what to do in an emergency.”</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-sageDark font-black">✓</span>
+                <span>“If my pet gets lost, I have a plan.”</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Two-Dog Hero Photo -->
+          <div class="lg:col-span-6">
+            <div class="rounded-[32px] overflow-hidden border border-clay warm-card bg-sand">
+              <img
+                src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1200&q=85"
+                onerror="this.src='https://placehold.co/960x760/F3ECE1/261E1B?text=Two+Happy+Dogs+Protected+By+TailPassport'"
+                alt="Two happy dogs walking safely together"
+                class="w-full h-[320px] sm:h-[440px] object-cover object-center"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 1: BECAUSE LIFE HAPPENS -->
+      <section class="bg-white border-y border-clay py-14 sm:py-20 px-4 sm:px-6">
+        <div class="max-w-7xl mx-auto space-y-10">
+          <div class="max-w-2xl">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta bg-blush/70 px-2.5 py-1 rounded-full">Because Life Happens</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-bark mt-2">
+              Prepared for everyday care &amp; unexpected turns
+            </h2>
+            <p class="text-sm text-warmGray mt-2">
+              Whether someone finds your dog or a sitter needs feeding instructions, everything is ready in seconds.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-5 rounded-[28px] warm-card-soft flex flex-col justify-between space-y-3">
+              <div class="space-y-2">
+                <span class="text-2xl block">🚪</span>
+                <h3 class="font-serif text-lg font-bold text-bark">Your dog gets loose.</h3>
+                <p class="text-xs font-bold text-bark">Can someone immediately contact you?</p>
+                <p class="text-xs text-warmGray leading-relaxed">TailPassport helps reconnect lost pets with their families.</p>
+              </div>
+              <p class="text-[11px] font-extrabold text-sageDark">“If my pet gets lost, I have a plan.”</p>
+            </div>
+
+            <div class="p-5 rounded-[28px] warm-card-soft flex flex-col justify-between space-y-3">
+              <div class="space-y-2">
+                <span class="text-2xl block">🩺</span>
+                <h3 class="font-serif text-lg font-bold text-bark">Your pet has a medical emergency.</h3>
+                <p class="text-xs font-bold text-bark">Can you quickly access allergies, medications, and important health records?</p>
+                <p class="text-xs text-warmGray leading-relaxed">TailPassport keeps everything ready.</p>
+              </div>
+              <p class="text-[11px] font-extrabold text-sageDark">“I know what to do in an emergency.”</p>
+            </div>
+
+            <div class="p-5 rounded-[28px] warm-card-soft flex flex-col justify-between space-y-3">
+              <div class="space-y-2">
+                <span class="text-2xl block">✂️</span>
+                <h3 class="font-serif text-lg font-bold text-bark">Your groomer or pet sitter asks for records.</h3>
+                <p class="text-xs font-bold text-bark">Can you find them instantly?</p>
+                <p class="text-xs text-warmGray leading-relaxed">TailPassport shares them in seconds.</p>
+              </div>
+              <p class="text-[11px] font-extrabold text-sageDark">“My pet’s records are organized.”</p>
+            </div>
+
+            <div class="p-5 rounded-[28px] warm-card-soft flex flex-col justify-between space-y-3">
+              <div class="space-y-2">
+                <span class="text-2xl block">🧳</span>
+                <h3 class="font-serif text-lg font-bold text-bark">You’re traveling.</h3>
+                <p class="text-xs font-bold text-bark">Can a family member access important care information?</p>
+                <p class="text-xs text-warmGray leading-relaxed">TailPassport provides a TailPassport Smart Pet Passport.</p>
+              </div>
+              <p class="text-[11px] font-extrabold text-sageDark">“I feel prepared.”</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2 & 3: ONE PLACE FOR EVERYTHING IMPORTANT + DEDICATED SMART QR PASSPORT CARD -->
+      <section id="landingFeatures" class="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20 space-y-12">
+        <div class="text-center max-w-2xl mx-auto space-y-2">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-sageDark bg-sage px-2.5 py-1 rounded-full">Everything In One Place</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-bark">One Place For Everything Important</h2>
+          <p class="text-sm text-warmGray">Calm, dependable protection for the pets you love most.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-5 rounded-[28px] warm-card space-y-2">
+            <span class="text-2xl block">🐾</span>
+            <h3 class="font-serif text-lg font-bold text-bark">TailPassport Smart Pet Passport</h3>
+            <p class="text-xs text-warmGray leading-relaxed">Share everything important about your pet with one tap.</p>
+          </div>
+          <div class="p-5 rounded-[28px] warm-card space-y-2">
+            <span class="text-2xl block">🏥</span>
+            <h3 class="font-serif text-lg font-bold text-bark">Health Vault</h3>
+            <p class="text-xs text-warmGray leading-relaxed">Vaccinations, medications, records, reminders, and wellness tracking.</p>
+          </div>
+          <div class="p-5 rounded-[28px] warm-card space-y-2">
+            <span class="text-2xl block">🆘</span>
+            <h3 class="font-serif text-lg font-bold text-bark">Emergency Help</h3>
+            <p class="text-xs text-warmGray leading-relaxed">Fast access to emergency information when every second matters.</p>
+          </div>
+          <div class="p-5 rounded-[28px] warm-card space-y-2">
+            <span class="text-2xl block">📍</span>
+            <h3 class="font-serif text-lg font-bold text-bark">Lost Pet Recovery</h3>
+            <p class="text-xs text-warmGray leading-relaxed">Tools designed to help bring pets home faster.</p>
+          </div>
+        </div>
+
+        <!-- Dedicated Compact Smart QR Passport System Card (No Extra Image) -->
+        <div id="landingSmartTags" class="warm-card rounded-[32px] p-6 sm:p-8 space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-clay pb-5">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta bg-blush/70 px-2.5 py-1 rounded-full">TailPassport Smart Tag System</span>
+              <h3 class="font-serif text-2xl sm:text-3xl font-bold text-bark mt-1.5">
+                If They Ever Slip Out, One Scan Brings Them Back to You.
+              </h3>
+            </div>
+            <button onclick="enterInteractiveDemo('passport')" class="px-4 py-2.5 rounded-full bg-bark text-white text-xs font-extrabold hover:opacity-90 transition self-start md:self-auto shrink-0">
+              See Live Passport →
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+            <div class="p-3 rounded-2xl bg-linen border border-clay text-center space-y-1">
+              <span class="w-5 h-5 rounded-full bg-sage text-sageDark text-[10px] font-black inline-flex items-center justify-center">1</span>
+              <p class="text-[11px] font-bold text-bark leading-tight">Create Pet Profile</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-linen border border-clay text-center space-y-1">
+              <span class="w-5 h-5 rounded-full bg-sage text-sageDark text-[10px] font-black inline-flex items-center justify-center">2</span>
+              <p class="text-[11px] font-bold text-bark leading-tight">Receive TailPassport Smart Tag</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-linen border border-clay text-center space-y-1">
+              <span class="w-5 h-5 rounded-full bg-sage text-sageDark text-[10px] font-black inline-flex items-center justify-center">3</span>
+              <p class="text-[11px] font-bold text-bark leading-tight">Attach To Collar</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-linen border border-clay text-center space-y-1">
+              <span class="w-5 h-5 rounded-full bg-terracotta text-white text-[10px] font-black inline-flex items-center justify-center">4</span>
+              <p class="text-[11px] font-bold text-bark leading-tight">Someone Scans The Tag</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-linen border border-clay text-center space-y-1">
+              <span class="w-5 h-5 rounded-full bg-terracotta text-white text-[10px] font-black inline-flex items-center justify-center">5</span>
+              <p class="text-[11px] font-bold text-bark leading-tight">Pet Passport Opens</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-linen border border-clay text-center space-y-1">
+              <span class="w-5 h-5 rounded-full bg-terracotta text-white text-[10px] font-black inline-flex items-center justify-center">6</span>
+              <p class="text-[11px] font-bold text-bark leading-tight">Owner Contacted</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-sage/60 border border-sageDark/20 text-center space-y-1 col-span-2 sm:col-span-1">
+              <span class="w-5 h-5 rounded-full bg-sageDark text-white text-[10px] font-black inline-flex items-center justify-center">✓</span>
+              <p class="text-[11px] font-extrabold text-bark leading-tight">Pet Reunited ❤️</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: SEE TAILPASSPORT IN ACTION -->
+      <section class="bg-sand/75 border-y border-clay py-14 sm:py-20 px-4 sm:px-6">
+        <div class="max-w-7xl mx-auto space-y-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta bg-white px-2.5 py-1 rounded-full border border-clay">See TailPassport In Action</span>
+              <h2 class="font-serif text-3xl sm:text-4xl font-bold text-bark mt-2">Explore the Member Hub</h2>
+              <p class="text-sm text-warmGray mt-1">Jump straight into our sample household with <strong>Minnie</strong> and <strong>Leo</strong>—no login required.</p>
+            </div>
+            <button onclick="enterInteractiveDemo('home')" class="px-6 py-3.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs sm:text-sm font-extrabold shadow-sm transition self-start md:self-auto">
+              ▶ Launch Interactive Demo
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <button onclick="enterInteractiveDemo('passport')" class="p-5 rounded-[28px] warm-card hover:border-terracotta text-left transition space-y-1.5">
+              <span class="text-xl block">🪪</span>
+              <h3 class="font-serif text-lg font-bold text-bark">TailPassport Smart Pet Passport</h3>
+              <p class="text-xs text-warmGray">Wallet-style ID card with allergies, vet info, microchip &amp; instant share links.</p>
+            </button>
+
+            <button onclick="enterInteractiveDemo('vault')" class="p-5 rounded-[28px] warm-card hover:border-terracotta text-left transition space-y-1.5">
+              <span class="text-xl block">🏥</span>
+              <h3 class="font-serif text-lg font-bold text-bark">Health &amp; Diet Vault</h3>
+              <p class="text-xs text-warmGray">Vaccine dates, daily allergy-safe diet protocol, and medication reminders.</p>
+            </button>
+
+            <button onclick="enterInteractiveDemo('emergency')" class="p-5 rounded-[28px] warm-card hover:border-terracotta text-left transition space-y-1.5">
+              <span class="text-xl block">🆘</span>
+              <h3 class="font-serif text-lg font-bold text-bark">Emergency Help</h3>
+              <p class="text-xs text-warmGray">24/7 urgent triage guidance and 1-tap emergency vet protocols.</p>
+            </button>
+
+            <button onclick="enterInteractiveDemo('emergency')" class="p-5 rounded-[28px] warm-card hover:border-terracotta text-left transition space-y-1.5">
+              <span class="text-xl block">📍</span>
+              <h3 class="font-serif text-lg font-bold text-bark">Lost Pet Alerts &amp; Recovery</h3>
+              <p class="text-xs text-warmGray">With one click, activate an alert on your pet’s TailPassport Smart Tag, generate a printable flyer with reward details, share to Facebook and Nextdoor, and log sightings.</p>
+            </button>
+
+            <button onclick="enterInteractiveDemo('account')" class="p-5 rounded-[28px] warm-card hover:border-terracotta text-left transition space-y-1.5">
+              <span class="text-xl block">🏷️</span>
+              <h3 class="font-serif text-lg font-bold text-bark">Tag Management</h3>
+              <p class="text-xs text-warmGray">Track engraved TailPassport Smart Tag orders and manage membership protection.</p>
+            </button>
+
+            <button onclick="enterInteractiveDemo('home')" class="p-5 rounded-[28px] warm-card hover:border-terracotta text-left transition space-y-1.5">
+              <span class="text-xl block">🥣</span>
+              <h3 class="font-serif text-lg font-bold text-bark">Smart Pantry &amp; Gear Care</h3>
+              <p class="text-xs text-warmGray">Get healthier, allergy-safe food options when your pet’s needs change, plus automated tracking and price watches on essential everyday gear.</p>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: MEMBERSHIP PLANS -->
+      <section id="landingPricing" class="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20 space-y-10">
+        <div class="text-center max-w-2xl mx-auto space-y-2">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta bg-blush/70 px-2.5 py-1 rounded-full">Membership Plans</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-bark">
+            Choose The Level Of Protection That’s Right For Your Family
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+          <!-- FREE -->
+          <div class="p-6 sm:p-7 rounded-[32px] warm-card flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-warmGray">Starter</span>
+                <h3 class="font-serif text-2xl font-bold text-bark mt-0.5">FREE</h3>
+                <p class="font-serif text-4xl font-bold text-bark mt-2">$0</p>
+              </div>
+              <ul class="space-y-2.5 text-xs font-semibold text-bark">
+                <li>✓ Digital Pet Passport</li>
+                <li>✓ QR Code</li>
+                <li>✓ One Pet Profile</li>
+                <li>✓ Basic Records</li>
+              </ul>
+            </div>
+            <button onclick="openAuthModal('signup')" class="w-full py-3 rounded-full bg-sand hover:bg-clay text-bark text-xs font-extrabold transition">
+              Get Started Free
+            </button>
+          </div>
+
+          <!-- TAILPASSPORT PREMIUM -->
+          <div class="p-6 sm:p-7 rounded-[32px] warm-card flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-sageDark bg-sage px-2.5 py-0.5 rounded-full">Complete Care</span>
+                <h3 class="font-serif text-2xl font-bold text-bark mt-1.5">TAILPASSPORT PREMIUM</h3>
+                <p class="font-serif text-4xl font-bold text-bark mt-2">$7.99<span class="font-sans text-xs font-semibold text-warmGray">/month</span></p>
+              </div>
+              <ul class="space-y-2.5 text-xs font-semibold text-bark">
+                <li>✓ Everything Free</li>
+                <li>✓ Lost Pet Recovery Tools</li>
+                <li>✓ Health Vault</li>
+                <li>✓ Emergency Features</li>
+                <li>✓ <strong>2nd Pet Owner Login</strong> (Partner / Co-Owner Access)</li>
+                <li>✓ <strong>FREE TailPassport Smart Tag</strong></li>
+              </ul>
+              <div class="p-3 rounded-2xl bg-linen border border-clay grid grid-cols-2 gap-2 text-center">
+                <div class="p-2 rounded-xl bg-white border border-clay">
+                  <p class="text-[9px] font-bold text-warmGray uppercase">Front</p>
+                  <p class="text-xs font-extrabold text-bark">TAILPASSPORT</p>
+                  <p class="text-[9px] font-extrabold text-terracotta">SCAN IF FOUND</p>
+                </div>
+                <div class="p-2 rounded-xl bg-white border border-clay flex flex-col justify-center">
+                  <p class="text-[9px] font-bold text-warmGray uppercase">Back</p>
+                  <p class="text-[11px] font-bold text-bark">▦ QR Code</p>
+                </div>
+              </div>
+            </div>
+            <button onclick="openAuthModal('signup')" class="w-full py-3 rounded-full bg-bark hover:opacity-90 text-white text-xs font-extrabold transition">
+              Start Premium
+            </button>
+          </div>
+
+          <!-- TAILPASSPORT PREMIUM ANNUAL -->
+          <div class="p-6 sm:p-7 rounded-[32px] warm-card border-2 border-terracotta flex flex-col justify-between space-y-6 relative">
+            <span class="absolute -top-3 right-6 px-3 py-1 rounded-full bg-terracotta text-white text-[10px] font-extrabold uppercase tracking-wider shadow">Best Value</span>
+            <div class="space-y-4">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta">Personalized &amp; Priority</span>
+                <h3 class="font-serif text-2xl font-bold text-bark mt-1">TAILPASSPORT PREMIUM ANNUAL</h3>
+                <p class="font-serif text-4xl font-bold text-bark mt-2">$79<span class="font-sans text-xs font-semibold text-warmGray">/year</span></p>
+              </div>
+              <ul class="space-y-2.5 text-xs font-semibold text-bark">
+                <li>✓ Everything Premium</li>
+                <li>✓ <strong>2nd Pet Owner Login</strong> Included</li>
+                <li>✓ <strong>FREE Personalized TailPassport Smart Tag</strong></li>
+                <li>✓ Pet Name Engraving</li>
+                <li>✓ Priority Features</li>
+                <li>✓ Best Value</li>
+              </ul>
+              <div class="p-3 rounded-2xl bg-blush/40 border border-terracotta/25 grid grid-cols-2 gap-2 text-center">
+                <div class="p-2 rounded-xl bg-white border border-clay">
+                  <p class="text-[9px] font-bold text-warmGray uppercase">Front</p>
+                  <p class="text-xs font-extrabold text-bark">🐾 PET NAME</p>
+                  <p class="text-[9px] font-extrabold text-sageDark">TAILPASSPORT</p>
+                </div>
+                <div class="p-2 rounded-xl bg-white border border-clay flex flex-col justify-center">
+                  <p class="text-[9px] font-bold text-warmGray uppercase">Back</p>
+                  <p class="text-[10px] font-bold text-bark">▦ QR Code</p>
+                  <p class="text-[9px] text-warmGray">Passport ID</p>
+                </div>
+              </div>
+            </div>
+            <button onclick="openAuthModal('signup')" class="w-full py-3 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold shadow-sm transition">
+              Get Annual Plan
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 6: TRUST & PEACE OF MIND -->
+      <section class="bg-white border-t border-clay py-14 sm:py-20 px-4 sm:px-6">
+        <div class="max-w-3xl mx-auto text-center space-y-4">
+          <span class="text-2xl inline-block">❤️</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-bark">Helping Protect The Pets You Love</h2>
+          <p class="text-sm sm:text-base text-warmGray leading-relaxed">
+            TailPassport was built to help pet owners stay organized, prepared, and connected to the pets they care about most.
+          </p>
+          <div class="text-sm sm:text-base font-extrabold text-bark space-y-0.5">
+            <p>The goal isn’t technology.</p>
+            <p>The goal is confidence.</p>
+            <p class="text-terracotta">The goal is peace of mind.</p>
+          </div>
+          <div class="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button onclick="openAuthModal('signup')" class="px-6 py-3.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+              🐾 Get Started Free
+            </button>
+            <button onclick="enterInteractiveDemo('home')" class="px-6 py-3.5 rounded-full bg-linen hover:bg-sand border border-clay text-bark text-xs sm:text-sm font-extrabold transition">
+              ▶ View Demo
+            </button>
+          </div>
+          <p class="pt-6 text-[11px] font-semibold text-warmGray">
+            © 2026 TailPassport.com • Peace Of Mind For Pet Owners • Smart Pet Passports, Health Vault &amp; Recovery Tools
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- PUBLIC QR SCAN LANDING ROUTE (/pet/[id])                  -->
+    <!-- ========================================================= -->
+    <div id="publicScanRouteExperience" class="hidden min-h-screen bg-linen pb-16">
+      <header class="sticky top-0 z-30 bg-bark text-white border-b border-white/10">
+        <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-8 h-8 rounded-xl bg-terracotta text-white flex items-center justify-center shrink-0">
+              <i data-lucide="paw-print" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0">
+              <p class="font-serif text-base font-bold leading-none truncate">TailPassport.com</p>
+              <p id="scanRouteUrlDisplay" class="text-[10px] font-mono text-butter truncate mt-0.5">tailpassport.com/pet/TP-48291</p>
+            </div>
+          </div>
+          <button onclick="exitPublicScanRoute()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-extrabold transition shrink-0">
+            ← Back to App
+          </button>
+        </div>
+      </header>
+
+      <div class="max-w-xl mx-auto px-4 pt-5 space-y-4">
+        <!-- Dynamic Lost Pet Emergency Banner (Shown when Lost Alert is Active) -->
+        <div id="scanRouteLostBanner" class="hidden rounded-[24px] bg-rose-600 text-white p-4 sm:p-5 shadow-lg space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-white text-rose-700 text-[10px] font-extrabold uppercase tracking-wider">🚨 Active Lost Pet Alert</span>
+            <span id="scanRouteRewardBadge" class="text-xs font-extrabold text-butter">REWARD: $250</span>
+          </div>
+          <h2 class="font-serif text-xl font-bold leading-snug">Please Help Bring Me Home!</h2>
+          <p id="scanRouteLastSeenText" class="text-xs text-white/95">Last seen near South Congress &amp; Elizabeth St, Austin, TX. Please call or share my location below.</p>
+        </div>
+
+        <!-- Pet Identity & Immediate Contact Card -->
+        <div class="warm-card rounded-[28px] overflow-hidden border-2 border-terracotta/30">
+          <div class="p-5 sm:p-6 space-y-4">
+            <div class="flex items-center gap-4">
+              <img id="scanRoutePetPhoto" src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=300&q=80" alt="Pet Portrait" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-terracotta shrink-0" />
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span id="scanRoutePassportId" class="px-2 py-0.5 rounded-md bg-bark text-butter font-mono text-[11px] font-extrabold">TP-48291</span>
+                  <span class="px-2 py-0.5 rounded-full bg-sage text-sageDark text-[10px] font-extrabold">✓ Verified Smart Tag</span>
+                </div>
+                <h1 id="scanRoutePetName" class="font-serif text-2xl sm:text-3xl font-bold text-bark leading-tight">Minnie</h1>
+                <p id="scanRoutePetMeta" class="text-xs font-semibold text-warmGray">French Bulldog Mix • 3 yrs • 24 lbs</p>
+              </div>
+            </div>
+
+            <!-- 1-Tap Finder Action Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <a id="scanRouteCallBtn" href="tel:5125550199" class="py-3.5 px-4 rounded-2xl bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold text-center shadow-sm transition flex items-center justify-center gap-2">
+                <span>📞 Call Owner Immediately</span>
+              </a>
+              <button onclick="shareFinderLocationPin()" class="py-3.5 px-4 rounded-2xl bg-bark hover:opacity-90 text-white text-xs font-extrabold text-center shadow-sm transition flex items-center justify-center gap-2">
+                <span>📍 Share My GPS Location</span>
+              </button>
+            </div>
+
+            <button onclick="openReportSightingModal()" class="w-full py-2.5 px-4 rounded-2xl bg-sand hover:bg-clay text-bark text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+              <span>👀 Report a Sighting / Leave Message for Owner</span>
+            </button>
+
+            <!-- Critical Medical & Care Strip -->
+            <div class="grid grid-cols-3 gap-2">
+              <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200">
+                <p class="text-[9px] font-extrabold uppercase text-rose-700">Allergies</p>
+                <p id="scanRouteAllergies" class="text-xs font-extrabold text-bark mt-0.5 break-words">Chicken, Wheat</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-butter/40 border border-butterDark/20">
+                <p class="text-[9px] font-extrabold uppercase text-butterDark">Medications</p>
+                <p id="scanRouteMeds" class="text-xs font-extrabold text-bark mt-0.5 break-words">Heartgard Plus</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-sage/50 border border-sageDark/20">
+                <p class="text-[9px] font-extrabold uppercase text-sageDark">Vaccines</p>
+                <p id="scanRouteVaccines" class="text-xs font-extrabold text-bark mt-0.5 break-words">Current</p>
+              </div>
+            </div>
+
+            <!-- Emergency Contacts & Vet Directory -->
+            <div class="rounded-2xl bg-linen border border-clay divide-y divide-clay/70 text-xs">
+              <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <span class="font-bold text-warmGray shrink-0">📞 Primary Contact</span>
+                <span id="scanRouteEmergency" class="font-extrabold text-bark text-right">Michael Mitchell • (512) 555-0199</span>
+              </div>
+              <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <span class="font-bold text-warmGray shrink-0">🏥 Veterinarian</span>
+                <span id="scanRouteVet" class="font-extrabold text-bark text-right">Oakridge Animal Clinic • (512) 555-0142</span>
+              </div>
+              <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <span class="font-bold text-warmGray shrink-0">📡 Microchip ID</span>
+                <span id="scanRouteMicrochip" class="font-mono font-bold text-bark text-right">985-112-0048291</span>
+              </div>
+              <div class="px-3.5 py-2.5">
+                <span class="font-bold text-warmGray block mb-0.5">📝 Important Care Instructions</span>
+                <p id="scanRouteNotes" class="font-semibold text-bark leading-relaxed">Only salmon-based treats. Keep cool in warm weather.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-sand/70 px-5 py-3 border-t border-clay flex items-center justify-between gap-2 text-[11px]">
+            <span class="font-bold text-warmGray">Protected by <strong class="text-bark">TailPassport.com</strong></span>
+            <button onclick="exitPublicScanRoute()" class="font-extrabold text-terracotta hover:underline">Get a Smart Tag →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MEMBER APP DEMO                                           -->
+    <!-- ========================================================= -->
+    <div id="demoAppExperience" class="hidden min-h-screen pb-24 lg:pb-12">
+      <!-- Top Sticky Header -->
+      <header class="sticky top-0 z-30 bg-linen/95 backdrop-blur-md border-b border-clay">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-1.5">
+          <!-- Brand Mark -->
+          <button onclick="switchTab('home')" class="flex items-center gap-2 text-left min-w-0 shrink">
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl bg-terracotta text-white flex items-center justify-center shadow-sm shrink-0">
+              <i data-lucide="paw-print" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <span class="font-serif text-lg sm:text-xl font-bold tracking-tight text-bark block leading-none truncate">TailPassport</span>
+              <span class="hidden sm:block text-[10px] font-bold uppercase tracking-wider text-warmGray mt-0.5">Peace Of Mind For Pet Owners</span>
+            </div>
+          </button>
+
+          <!-- Right Action Controls -->
+          <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+            <!-- Back to Landing Page Pill -->
+            <button onclick="returnToLandingPage()" class="h-8 sm:h-9 px-2.5 sm:px-3 rounded-full bg-sand hover:bg-clay text-bark text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 border border-clay transition" title="Back to Landing Page">
+              <span>← Landing</span>
+            </button>
+
+            <!-- Customer Account / Auth Status Pill -->
+            <button onclick="openAuthOrAccount()" id="headerAccountBtn" class="h-8 sm:h-9 px-2 sm:px-3.5 rounded-full bg-white hover:bg-sand text-bark text-xs font-extrabold flex items-center justify-center gap-1.5 border border-clay shadow-xs transition" title="Account, Billing & Sign In">
+              <span id="headerUserAvatar" class="w-5 h-5 rounded-full bg-sage text-sageDark text-[10px] font-black flex items-center justify-center shrink-0">SM</span>
+              <span id="headerUserName" class="hidden md:inline max-w-[96px] truncate">Sarah M.</span>
+            </button>
+
+            <!-- TailPassport+ Membership Pill -->
+            <button onclick="switchTab('account')" class="h-8 sm:h-9 px-2 sm:px-3.5 rounded-full bg-blush/80 hover:bg-blush text-terracottaDark text-xs font-extrabold flex items-center justify-center gap-1.5 border border-terracotta/25 transition" title="TailPassport+ Care Shield Membership">
+              <i data-lucide="crown" class="w-3.5 h-3.5 text-terracotta shrink-0"></i>
+              <span class="hidden sm:inline" id="headerPlanBadge">Annual+</span>
+            </button>
+
+            <!-- Admin Portal Toggle Pill -->
+            <button onclick="switchTab('admin')" class="h-8 sm:h-9 px-2 sm:px-3 rounded-full bg-bark hover:opacity-90 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition" title="Admin Operations Portal">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-butter shrink-0"></i>
+              <span class="hidden lg:inline">Admin</span>
+            </button>
+
+            <!-- Fixed 1-Tap Emergency SOS Pill -->
+            <button onclick="switchTab('emergency')" class="h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[11px] sm:text-xs font-extrabold tracking-wide flex items-center justify-center gap-1 shadow-md shadow-rose-600/25 transition active:scale-95">
+              <i data-lucide="siren" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>SOS</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Workspace Grid -->
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 sm:pt-7 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+        <!-- Desktop Persistent Sidebar Navigation (lg+) -->
+        <aside id="desktopSidebar" class="hidden lg:block lg:col-span-3 space-y-4 sticky top-20">
+          <div class="warm-card rounded-[28px] p-3.5 space-y-1">
+            <button onclick="switchTab('home')" id="side-home" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-terracotta text-white font-bold text-xs shadow-sm transition">
+              <i data-lucide="home" class="w-4 h-4 shrink-0"></i>
+              <span>Home Overview</span>
+            </button>
+            <button onclick="switchTab('passport')" id="side-passport" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-bark hover:bg-sand font-semibold text-xs transition">
+              <i data-lucide="id-card" class="w-4 h-4 shrink-0"></i>
+              <span>TailPassport Smart Pet Passport</span>
+            </button>
+            <button onclick="switchTab('vault')" id="side-vault" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-bark hover:bg-sand font-semibold text-xs transition">
+              <i data-lucide="heart-pulse" class="w-4 h-4 shrink-0"></i>
+              <span>Health &amp; Diet Vault</span>
+            </button>
+            <button onclick="switchTab('emergency')" id="side-emergency" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-bark hover:bg-sand font-semibold text-xs transition">
+              <i data-lucide="siren" class="w-4 h-4 shrink-0 text-rose-600"></i>
+              <span>Emergency &amp; Lost Pet</span>
+            </button>
+            <button onclick="switchTab('services')" id="side-services" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-bark hover:bg-sand font-semibold text-xs transition">
+              <i data-lucide="calendar-heart" class="w-4 h-4 shrink-0"></i>
+              <span>Pet Services</span>
+            </button>
+            <button onclick="switchTab('account')" id="side-account" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-bark hover:bg-sand font-semibold text-xs transition">
+              <i data-lucide="user-cog" class="w-4 h-4 shrink-0"></i>
+              <span>Account &amp; Tag Orders</span>
+            </button>
+            <button onclick="switchTab('admin')" id="side-admin" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-bark hover:bg-sand font-semibold text-xs transition">
+              <i data-lucide="shield-check" class="w-4 h-4 shrink-0 text-terracotta"></i>
+              <span>Admin Command Center</span>
+            </button>
+          </div>
+
+          <!-- Account Status Card -->
+          <div class="warm-card rounded-[28px] p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-8 h-8 rounded-xl bg-terracotta text-white flex items-center justify-center shrink-0">
+                  <i data-lucide="crown" class="w-4 h-4"></i>
+                </span>
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold text-bark truncate" id="sidebarCustomerName">Sarah Mitchell</p>
+                  <p class="text-[11px] text-sageDark font-bold truncate" id="sidebarSubStatus">TailPassport+ Annual • Active</p>
+                </div>
+              </div>
+              <button onclick="openAuthModal('signin')" class="text-[10px] font-bold text-warmGray hover:text-bark underline shrink-0">Auth</button>
+            </div>
+            <p class="text-[11px] text-warmGray leading-relaxed">
+              Connected to live Supabase Cloud. Sign in to sync pet passports, health records &amp; tag shipments.
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="switchTab('account')" class="py-2 rounded-xl bg-bark text-white text-[11px] font-bold hover:opacity-90 transition">
+                Subscription
+              </button>
+              <button onclick="switchTab('account')" class="py-2 rounded-xl bg-white border border-clay text-bark text-[11px] font-bold hover:border-terracotta transition">
+                Tag Orders
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main Tab Content Column -->
+        <main id="mainContentColumn" class="lg:col-span-9 space-y-4 sm:space-y-6 min-w-0">
+          <!-- Pet Switcher Strip -->
+          <div class="flex items-center justify-between gap-1.5 flex-wrap">
+            <div id="petSwitcherPills" class="flex items-center gap-1.5 min-w-0 flex-wrap">
+              <button onclick="selectPresetPet('minnie')" id="petPill-minnie" class="flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-bark text-white text-xs font-extrabold shadow-xs transition">
+                <img src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=100&q=80" alt="Minnie" class="w-6 h-6 rounded-full object-cover shrink-0" />
+                <span>Minnie</span>
+                <span class="text-[10px] text-butter font-mono">TP-48291</span>
+              </button>
+              <button onclick="selectPresetPet('leo')" id="petPill-leo" class="flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-white border border-clay hover:border-terracotta text-bark text-xs font-bold transition">
+                <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=100&q=80" alt="Leo" class="w-6 h-6 rounded-full object-cover shrink-0" />
+                <span>Leo</span>
+                <span class="text-[10px] text-warmGray font-mono">TP-11387</span>
+              </button>
+              <button onclick="openPetProfileWizard('create')" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-blush/70 hover:bg-blush text-terracottaDark text-xs font-extrabold border border-terracotta/25 transition">
+                <span>+ Add Pet</span>
+              </button>
+            </div>
+            <button onclick="startDeepOnboarding()" class="px-3 py-1.5 rounded-full bg-white border border-clay hover:border-terracotta text-bark text-[11px] font-bold flex items-center gap-1 transition shrink-0">
+              <i data-lucide="sparkles" class="w-3 h-3 text-terracotta"></i>
+              <span>Edit Profile</span>
+            </button>
+          </div>
+
+          <!-- ==================== TAB 1: HOME DASHBOARD ==================== -->
+          <section id="tab-home" class="space-y-4 sm:space-y-6">
+            <div id="homeTopGrid" class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 items-start">
+              <!-- Left Column: Welcome & Today's Status -->
+              <div id="homeWelcomeCol" class="md:col-span-6 warm-card rounded-[24px] sm:rounded-[32px] p-4 sm:p-7 space-y-4">
+                <div class="flex justify-between items-start gap-2.5">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-sageDark bg-sage px-2.5 py-0.5 rounded-full" id="homeAuthStatusPill">
+                        ● Demo Mode • Cloud Ready
+                      </span>
+                      <button onclick="openAuthModal('signin')" class="text-[10px] font-bold text-warmGray hover:text-terracotta underline">Account</button>
+                    </div>
+                    <h1 class="font-serif text-xl sm:text-3xl font-bold text-bark mt-1.5 leading-tight" id="homeCustomerWelcome">Welcome Back, Sarah</h1>
+                    <p class="text-xs sm:text-sm text-warmGray mt-0.5" id="homeWelcomeTitle">Active Pet: Minnie • French Bulldog Mix (24 lbs)</p>
+                  </div>
+                  <img id="homePetPhoto" src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=200&q=80" alt="Pet" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover border-2 border-clay shrink-0" />
+                </div>
+
+                <!-- Today's Protection Status -->
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-warmGray">Today's Protection Status</p>
+                    <button onclick="switchTab('vault')" class="text-[10px] font-extrabold text-terracotta hover:underline">Manage Vault →</button>
+                  </div>
+                  <div id="homeProtectionStatusList" class="space-y-2">
+                    <div class="p-2.5 sm:p-3 rounded-2xl bg-sage/45 border border-sageDark/15 flex items-center justify-between gap-2 text-xs">
+                      <span class="font-bold text-bark truncate">✅ Vaccinations Current</span>
+                      <span class="text-[10px] sm:text-[11px] font-semibold text-sageDark shrink-0">Rabies &amp; DHPP</span>
+                    </div>
+                    <div class="p-2.5 sm:p-3 rounded-2xl bg-sage/45 border border-sageDark/15 flex items-center justify-between gap-2 text-xs">
+                      <span class="font-bold text-bark truncate">✅ Heartworm &amp; Flea Active</span>
+                      <span class="text-[10px] sm:text-[11px] font-semibold text-sageDark shrink-0">1st of month</span>
+                    </div>
+                    <div class="p-2.5 sm:p-3 rounded-2xl bg-butter/45 border border-butterDark/20 flex items-center justify-between gap-2 text-xs">
+                      <span class="font-bold text-bark truncate">⏰ Grooming Due Soon</span>
+                      <button onclick="switchTab('services')" class="text-[11px] font-extrabold text-terracotta hover:underline shrink-0">Book →</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- TailPassport Smart Tag Quick Banner -->
+                <div class="p-3.5 rounded-2xl bg-linen border border-clay flex items-center gap-3">
+                  <div id="homeQrCodeBox" onclick="openPublicQrPreview()" class="w-14 h-14 sm:w-16 sm:h-16 p-1.5 rounded-xl bg-white border border-clay shrink-0 cursor-pointer hover:border-terracotta transition"></div>
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <p class="text-xs font-extrabold text-bark">TailPassport Smart Pet Passport Active</p>
+                    <p class="text-[11px] text-warmGray leading-snug">One phone camera scan shows allergies, vet &amp; emergency contacts—no app needed.</p>
+                    <div class="flex items-center gap-2 pt-0.5 flex-wrap">
+                      <button onclick="openPublicQrPreview()" class="text-[11px] font-extrabold text-terracotta hover:underline">Test QR Scan</button>
+                      <span class="text-clay">•</span>
+                      <button onclick="copyPassportUrl()" class="text-[11px] font-bold text-bark hover:underline">Copy Link</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: Quick Actions -->
+              <div id="homeActionsCol" class="md:col-span-6 space-y-4">
+                <div class="warm-card rounded-[24px] sm:rounded-[32px] p-4 sm:p-7 space-y-3.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta bg-blush/70 px-2.5 py-0.5 rounded-full">Customer Hub</span>
+                      <h2 class="font-serif text-lg sm:text-2xl font-bold text-bark mt-1">Quick Actions</h2>
+                    </div>
+                    <button onclick="startDeepOnboarding()" class="px-3 py-1.5 rounded-full bg-sand hover:bg-clay text-bark text-[11px] font-bold flex items-center gap-1 transition">
+                      <i data-lucide="plus" class="w-3 h-3 text-terracotta"></i> Edit Pet
+                    </button>
+                  </div>
+
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <button onclick="switchTab('passport')" class="p-3 rounded-2xl warm-card-soft hover:border-terracotta text-left transition active:scale-95">
+                      <span class="text-base block">📋</span>
+                      <p class="text-xs font-extrabold text-bark mt-1">Pet Passport</p>
+                    </button>
+                    <button onclick="switchTab('vault')" class="p-3 rounded-2xl warm-card-soft hover:border-terracotta text-left transition active:scale-95">
+                      <span class="text-base block">🏥</span>
+                      <p class="text-xs font-extrabold text-bark mt-1">Health Vault</p>
+                    </button>
+                    <button onclick="switchTab('emergency')" class="p-3 rounded-2xl bg-rose-50 border border-rose-200 hover:border-rose-500 text-left transition active:scale-95">
+                      <span class="text-base block">🆘</span>
+                      <p class="text-xs font-extrabold text-rose-800 mt-1">Emergency Help</p>
+                    </button>
+                    <button onclick="openLostPetCenter()" class="p-3 rounded-2xl bg-butter/40 border border-butterDark/25 hover:border-terracotta text-left transition active:scale-95">
+                      <span class="text-base block">📍</span>
+                      <p class="text-xs font-extrabold text-bark mt-1">Lost Pet Alert</p>
+                    </button>
+                    <button onclick="switchTab('account')" class="p-3 rounded-2xl warm-card-soft hover:border-terracotta text-left transition active:scale-95">
+                      <span class="text-base block">⚙️</span>
+                      <p class="text-xs font-extrabold text-bark mt-1">Account</p>
+                    </button>
+                    <button onclick="switchTab('account')" class="p-3 rounded-2xl warm-card-soft hover:border-terracotta text-left transition active:scale-95">
+                      <span class="text-base block">👑</span>
+                      <p class="text-xs font-extrabold text-bark mt-1">Subscription</p>
+                    </button>
+                    <button onclick="switchTab('account')" class="p-3 rounded-2xl warm-card-soft hover:border-terracotta text-left transition active:scale-95">
+                      <span class="text-base block">🏷️</span>
+                      <p class="text-xs font-extrabold text-bark mt-1">Tag Orders</p>
+                    </button>
+                    <button onclick="switchTab('admin')" class="p-3 rounded-2xl bg-bark text-white hover:opacity-90 text-left transition active:scale-95">
+                      <span class="text-base block">🛡️</span>
+                      <p class="text-xs font-extrabold text-white mt-1">Admin Portal</p>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Recent Activity Card -->
+                <div class="warm-card rounded-[24px] p-4 sm:p-5 space-y-2.5">
+                  <p class="text-[10px] font-extrabold uppercase tracking-wider text-warmGray">Recent Care Activity</p>
+                  <div id="homeRecentActivityList" class="space-y-2 text-xs">
+                    <div class="flex items-center justify-between gap-2 py-1.5 border-b border-clay/50">
+                      <span class="font-semibold text-bark truncate">🏷️ Leo's TailPassport Smart Tag shipped via USPS</span>
+                      <span class="text-warmGray text-[10px] shrink-0">2d ago</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 py-1">
+                      <span class="font-semibold text-bark truncate">🩺 Rabies Certificate added to Health Vault</span>
+                      <span class="text-warmGray text-[10px] shrink-0">Sep 12</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Secondary Supporting Section: Personalized Pantry & Gear -->
+            <div class="warm-card rounded-[24px] sm:rounded-[32px] p-4 sm:p-7 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-warmGray bg-sand px-2.5 py-0.5 rounded-full">Nutrition &amp; Gear</span>
+                  <h2 class="font-serif text-lg sm:text-xl font-bold text-bark mt-1">Tailored Pantry &amp; Comfort Picks</h2>
+                </div>
+                <button onclick="startDeepOnboarding()" class="text-xs font-extrabold text-terracotta hover:underline">Update Diet →</button>
+              </div>
+
+              <!-- Current Pet Food Baseline Banner (Comparison Reference) -->
+              <div id="currentFoodBaselineCard" class="p-3.5 sm:p-4 rounded-2xl bg-sand/75 border border-clay flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="flex items-start gap-2.5 min-w-0 w-full">
+                  <div class="w-9 h-9 rounded-xl bg-white border border-clay flex items-center justify-center text-base shrink-0 mt-0.5">🥣</div>
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <span class="text-[10px] font-extrabold uppercase tracking-wider text-warmGray">Current Daily Food</span>
+                      <span class="px-2 py-0.5 rounded-full bg-white border border-clay text-[10px] font-bold text-bark">Baseline</span>
+                    </div>
+                    <p id="homeCurrentFoodName" class="text-xs sm:text-sm font-extrabold text-bark leading-snug break-words">Blue Buffalo Life Protection Chicken &amp; Brown Rice</p>
+                    <p id="homeCurrentFoodNote" class="text-[11px] text-terracottaDark font-semibold leading-snug break-words">⚠️ Contains Chicken (Triggering mild ear &amp; paw itching)</p>
+                  </div>
+                </div>
+                <span class="self-start sm:self-center px-2.5 py-1 rounded-full bg-white border border-clay text-[10px] font-bold text-bark shrink-0">Comparing 2 Safer Matches</span>
+              </div>
+
+              <div class="grid grid-cols-1 xl:grid-cols-3 gap-3.5">
+                <div class="p-4 rounded-2xl warm-card-soft recommendation-pulse space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 rounded-full bg-terracotta text-white text-[10px] font-extrabold">#1 UPGRADE VS CURRENT</span>
+                    <span class="text-[10px] font-bold text-sageDark">100% Chicken-Free</span>
+                  </div>
+                  <h3 class="text-base sm:text-lg font-extrabold text-bark w-full">Purina Pro Plan Sensitive Skin &amp; Stomach</h3>
+                  <p class="text-xs font-bold text-terracotta w-full">Salmon &amp; Rice Formula • Replaces Poultry Protein</p>
+                  <p id="foodMatch1Reason" class="text-xs text-warmGray leading-relaxed">Eliminates the chicken protein in Minnie’s current kibble while adding omega-3 fatty acids for calmer skin.</p>
+                  <a href="https://www.chewy.com" target="_blank" rel="noopener" class="block w-full text-center py-2.5 rounded-xl bg-bark text-white text-xs font-extrabold hover:opacity-90 transition">Compare on Chewy →</a>
+                </div>
+
+                <div class="p-4 rounded-2xl warm-card-soft recommendation-pulse space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 rounded-full bg-bark text-white text-[10px] font-extrabold">#2 GENTLE DIGESTION</span>
+                    <span class="text-[10px] font-bold text-warmGray">Vet Recommended</span>
+                  </div>
+                  <h3 class="text-base sm:text-lg font-extrabold text-bark w-full">Hill's Science Diet Sensitive Stomach &amp; Skin</h3>
+                  <p class="text-xs font-bold text-terracotta w-full">Pollock Meal &amp; Insect Protein • Prebiotic Fiber</p>
+                  <p id="foodMatch2Reason" class="text-xs text-warmGray leading-relaxed">Easier on sensitive stomachs than Minnie’s current recipe with zero chicken by-products and added prebiotics.</p>
+                  <a href="https://www.chewy.com" target="_blank" rel="noopener" class="block w-full text-center py-2.5 rounded-xl bg-white border border-clay text-bark text-xs font-extrabold hover:border-terracotta transition">View Formula Details →</a>
+                </div>
+
+                <!-- Distinct Sage-Tinted Gear Card -->
+                <div class="p-4 rounded-2xl bg-sage/40 border border-sageDark/25 recommendation-pulse space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 rounded-full bg-sageDark text-white text-[10px] font-extrabold">TOP WALKING GEAR</span>
+                    <span class="text-[10px] font-bold text-sageDark">Price Watch Active</span>
+                  </div>
+                  <h3 class="text-base sm:text-lg font-extrabold text-bark w-full">Ruffwear Front Range No-Pull Harness</h3>
+                  <p class="text-xs font-bold text-sageDark w-full">Size Small • Padded Chest &amp; ID Tag Pocket</p>
+                  <p class="text-xs text-bark/80 leading-relaxed">Protects French Bulldog airway during neighborhood walks and includes a quiet ID tag pocket.</p>
+                  <a href="https://www.amazon.com" target="_blank" rel="noopener" class="block w-full text-center py-2.5 rounded-xl bg-sageDark text-white text-xs font-extrabold hover:opacity-90 transition">Check Price on Amazon →</a>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== TAB 2: TAILPASSPORT SMART PET PASSPORT ==================== -->
+          <section id="tab-passport" class="hidden space-y-4">
+            <!-- Flagship Wallet-Style TailPassport Smart Pet Passport ID Card -->
+            <div class="warm-card rounded-[24px] sm:rounded-[32px] overflow-hidden border-2 border-terracotta/30">
+              <!-- Passport Top Header Strip -->
+              <div class="bg-bark text-white px-4 py-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-7 h-7 rounded-lg bg-terracotta text-white flex items-center justify-center shrink-0">
+                    <i data-lucide="paw-print" class="w-4 h-4"></i>
+                  </span>
+                  <div class="min-w-0">
+                    <p class="text-[11px] font-extrabold tracking-wide uppercase truncate">TailPassport Smart Pet Passport</p>
+                    <p class="text-[10px] text-white/70 truncate">One scan reconnects them home</p>
+                  </div>
+                </div>
+                <span id="passportIdBadge" class="px-2 py-1 rounded-lg bg-white/15 font-mono text-[11px] font-extrabold text-butter shrink-0">TP-48291</span>
+              </div>
+
+              <!-- Compact Pet Identity & Medical Strip -->
+              <div class="p-4 sm:p-6 space-y-3.5">
+                <div class="flex items-center gap-3">
+                  <img id="passportPetPhoto" src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=300&q=80" alt="Pet Photo" class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-terracotta/30 shrink-0" />
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <h2 id="passportPetName" class="font-serif text-xl sm:text-2xl font-bold text-bark leading-none">Minnie</h2>
+                      <span class="px-2 py-0.5 rounded-full bg-sage text-sageDark text-[9px] font-extrabold">VERIFIED</span>
+                    </div>
+                    <p id="passportPetMeta" class="text-[11px] sm:text-xs font-semibold text-warmGray mt-1 truncate">French Bulldog Mix • 3 yrs • 24 lbs</p>
+                    <p id="passportUrlText" class="text-[10px] sm:text-[11px] font-mono text-terracotta font-bold mt-0.5 truncate">https://tailpassport.com/pet/TP-48291</p>
+                  </div>
+                </div>
+
+                <!-- Horizontal 3-Column Medical Alert Strip -->
+                <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+                  <div class="p-2 rounded-xl bg-rose-50 border border-rose-200 min-w-0">
+                    <p class="text-[9px] font-extrabold uppercase text-rose-700">Allergies</p>
+                    <p id="badgeAllergies" class="text-[11px] font-extrabold text-bark truncate mt-0.5">Chicken, Wheat</p>
+                  </div>
+                  <div class="p-2 rounded-xl bg-butter/40 border border-butterDark/20 min-w-0">
+                    <p class="text-[9px] font-extrabold uppercase text-butterDark">Meds</p>
+                    <p id="badgeMeds" class="text-[11px] font-extrabold text-bark truncate mt-0.5">Heartgard Plus</p>
+                  </div>
+                  <div class="p-2 rounded-xl bg-sage/50 border border-sageDark/20 min-w-0">
+                    <p class="text-[9px] font-extrabold uppercase text-sageDark">Vaccines</p>
+                    <p id="badgeVaccines" class="text-[11px] font-extrabold text-bark truncate mt-0.5">Current</p>
+                  </div>
+                </div>
+
+                <!-- Clean Key-Value Care & Contacts Directory -->
+                <div class="rounded-2xl bg-linen border border-clay divide-y divide-clay/70 text-[11px] sm:text-xs">
+                  <div class="px-3 py-2 flex items-center justify-between gap-2">
+                    <span class="font-bold text-warmGray shrink-0">🏥 Vet</span>
+                    <span id="passportVetInfo" class="font-extrabold text-bark text-right truncate">Oakridge Animal Clinic • (512) 555-0142</span>
+                  </div>
+                  <div class="px-3 py-2 flex items-center justify-between gap-2">
+                    <span class="font-bold text-warmGray shrink-0">📞 Emergency</span>
+                    <span id="passportEmergencyInfo" class="font-extrabold text-bark text-right truncate">Michael Mitchell • (512) 555-0199</span>
+                  </div>
+                  <div class="px-3 py-2 flex items-center justify-between gap-2">
+                    <span class="font-bold text-warmGray shrink-0">📡 Microchip</span>
+                    <span id="passportMicrochipInfo" class="font-mono font-bold text-bark text-right truncate">985-112-0048291</span>
+                  </div>
+                  <div class="px-3 py-2">
+                    <span class="font-bold text-warmGray block mb-0.5">📝 Special Care Notes</span>
+                    <p id="passportCareNotes" class="font-semibold text-bark leading-snug">Only salmon-based treats. Keep cool in warm weather.</p>
+                  </div>
+                </div>
+
+                <!-- QR Tear-Off Footer -->
+                <div class="pt-2 border-t border-dashed border-clay flex items-center gap-3">
+                  <div id="passportQrCodeBox" class="w-14 h-14 sm:w-16 sm:h-16 p-1.5 rounded-xl bg-white border border-clay shrink-0"></div>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-xs font-extrabold text-bark truncate">Scan for Live Emergency Card</p>
+                    <p class="text-[10px] text-warmGray truncate">Works on any phone camera</p>
+                    <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                      <button onclick="openPublicQrPreview()" class="px-2.5 py-1 rounded-lg bg-terracotta text-white text-[10px] font-extrabold">Preview Scan</button>
+                      <button onclick="copyPassportUrl()" class="px-2 py-1 rounded-lg bg-sand text-bark text-[10px] font-bold">Copy Link</button>
+                      <button onclick="window.print()" class="px-2 py-1 rounded-lg bg-sand text-bark text-[10px] font-bold">Print</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Full-Width Passport Privacy Mode Card -->
+            <div class="w-full warm-card rounded-[24px] p-4 sm:p-5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="font-serif text-base sm:text-lg font-bold text-bark">Passport Privacy Mode</h3>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-sageDark bg-sage px-2 py-0.5 rounded-full">Instant</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button onclick="setPassportPrivacy('public')" id="privacy-public" class="py-2 px-2 rounded-xl bg-bark text-white text-xs font-extrabold transition">Public</button>
+                <button onclick="setPassportPrivacy('limited')" id="privacy-limited" class="py-2 px-2 rounded-xl bg-linen border border-clay text-bark text-xs font-bold hover:border-terracotta transition">Limited</button>
+                <button onclick="setPassportPrivacy('emergency')" id="privacy-emergency" class="py-2 px-2 rounded-xl bg-linen border border-clay text-bark text-xs font-bold hover:border-terracotta transition">Emergency</button>
+              </div>
+            </div>
+
+            <!-- Full-Width Share Passport Instantly Card -->
+            <div class="w-full warm-card rounded-[24px] p-4 sm:p-5 space-y-3">
+              <h3 class="font-serif text-base sm:text-lg font-bold text-bark">Share Passport Instantly</h3>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="shareViaChannel('Text Message')" class="py-2.5 px-2.5 rounded-xl bg-linen border border-clay hover:border-terracotta text-xs font-extrabold text-bark flex items-center justify-center gap-1.5">
+                  <span>💬</span><span>Text Message</span>
+                </button>
+                <button onclick="shareViaChannel('WhatsApp')" class="py-2.5 px-2.5 rounded-xl bg-linen border border-clay hover:border-terracotta text-xs font-extrabold text-bark flex items-center justify-center gap-1.5">
+                  <span>📱</span><span>WhatsApp</span>
+                </button>
+                <button onclick="shareViaChannel('Email')" class="py-2.5 px-2.5 rounded-xl bg-linen border border-clay hover:border-terracotta text-xs font-extrabold text-bark flex items-center justify-center gap-1.5">
+                  <span>✉️</span><span>Email</span>
+                </button>
+                <button onclick="shareViaChannel('Messenger')" class="py-2.5 px-2.5 rounded-xl bg-linen border border-clay hover:border-terracotta text-xs font-extrabold text-bark flex items-center justify-center gap-1.5">
+                  <span>⚡</span><span>Messenger</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-0.5">
+                <button onclick="sharePassportPacket('Pet Sitter')" class="py-2 px-2 rounded-xl bg-sand text-bark text-[11px] font-bold hover:bg-clay transition">🏡 Pet Sitter</button>
+                <button onclick="sharePassportPacket('Groomer')" class="py-2 px-2 rounded-xl bg-sand text-bark text-[11px] font-bold hover:bg-clay transition">✂️ Groomer</button>
+                <button onclick="sharePassportPacket('Boarding')" class="py-2 px-2 rounded-xl bg-sand text-bark text-[11px] font-bold hover:bg-clay transition">🏨 Boarding</button>
+                <button onclick="sharePassportPacket('Veterinarian')" class="py-2 px-2 rounded-xl bg-sand text-bark text-[11px] font-bold hover:bg-clay transition">🩺 Vet Clinic</button>
+              </div>
+            </div>
+
+            <!-- Physical TailPassport Smart Tag Program -->
+            <div class="w-full warm-card rounded-[24px] p-4 sm:p-5 space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta bg-blush/70 px-2.5 py-0.5 rounded-full">Physical Tag Program</span>
+                  <h3 class="font-serif text-base sm:text-lg font-bold text-bark mt-1">TailPassport Smart Tags</h3>
+                </div>
+                <div class="flex gap-1.5">
+                  <button onclick="selectTagTierPreview('basic')" class="px-2.5 py-1 rounded-full bg-sand text-bark text-[11px] font-bold">Basic</button>
+                  <button onclick="selectTagTierPreview('premium')" class="px-2.5 py-1 rounded-full bg-bark text-white text-[11px] font-bold">Premium</button>
+                </div>
+              </div>
+
+              <!-- Tag Front/Back Preview -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="p-3.5 rounded-2xl bg-linen border border-clay flex items-center justify-between">
+                  <div>
+                    <p class="text-[10px] font-bold uppercase text-warmGray">Tag Front</p>
+                    <p id="tagPreviewFrontText" class="font-serif text-sm font-bold text-bark mt-0.5">🐾 MINNIE</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full bg-bark text-white text-[10px] font-extrabold">TAILPASSPORT</span>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-linen border border-clay flex items-center justify-between">
+                  <div>
+                    <p class="text-[10px] font-bold uppercase text-warmGray">Tag Back QR</p>
+                    <p id="tagPreviewBackId" class="font-mono text-xs font-extrabold text-terracotta mt-0.5">TP-48291</p>
+                  </div>
+                  <span class="text-[11px] font-bold text-bark">SCAN IF FOUND</span>
+                </div>
+              </div>
+
+              <!-- Membership & Tag Plans -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                <div class="p-3.5 rounded-2xl bg-linen border border-clay space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-bark">Free Plan</span>
+                    <span class="font-extrabold text-warmGray">$0</span>
+                  </div>
+                  <p class="text-[11px] text-warmGray">Digital Pet Passport, QR Code &amp; URL.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-linen border border-clay space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-bark">Premium Monthly</span>
+                    <span class="font-extrabold text-terracotta">$7.99/mo</span>
+                  </div>
+                  <p class="text-[11px] text-warmGray">Full Vault + Lost Pet Alerts + <strong>FREE TailPassport Smart Tag</strong>.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-blush/40 border border-terracotta/30 space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-bark">Premium Annual</span>
+                    <span class="font-extrabold text-terracottaDark">$79/yr</span>
+                  </div>
+                  <p class="text-[11px] text-warmGray">All features + <strong>FREE Personalized TailPassport Smart Tag</strong>.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== TAB 3: HEALTH VAULT ==================== -->
+          <section id="tab-vault" class="hidden space-y-5">
+            <div class="warm-card rounded-[28px] sm:rounded-[32px] p-5 sm:p-7 space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-sageDark bg-sage px-2.5 py-1 rounded-full">Complete Medical, Health &amp; Diet Records</span>
+                  <h2 class="font-serif text-2xl font-bold text-bark mt-1.5">Health &amp; Diet Vault</h2>
+                </div>
+                <button onclick="openAddRecordModal()" class="px-4 py-2 rounded-full bg-terracotta text-white text-xs font-extrabold shadow-xs hover:bg-terracottaDark transition">+ Add Health Record</button>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <!-- Health & Vaccinations Card -->
+                <div class="p-4 rounded-2xl bg-linen border border-clay space-y-2">
+                  <p class="font-extrabold text-bark text-sm">💉 Vaccinations &amp; Preventive Health</p>
+                  <p><span class="text-warmGray">Rabies (3-Yr):</span> <strong class="text-sageDark">Current (Exp Sep 2028)</strong></p>
+                  <p><span class="text-warmGray">DHPP &amp; Bordetella:</span> <strong class="text-sageDark">Current (Exp May 2027)</strong></p>
+                  <p><span class="text-warmGray">Flea/Tick/Heartworm:</span> <strong id="vault_preventatives">Heartgard Plus + NexGard (1st of month)</strong></p>
+                  <p><span class="text-warmGray">Last Wellness Exam:</span> <strong id="vault_lastExam">Sep 12, 2026 • Healthy Weight &amp; Heart</strong></p>
+                </div>
+
+                <!-- Daily Diet & Nutrition Plan Card -->
+                <div class="p-4 rounded-2xl bg-blush/35 border border-terracotta/25 space-y-2">
+                  <p class="font-extrabold text-bark text-sm">🥣 Daily Diet &amp; Allergy Protocol</p>
+                  <p><span class="text-warmGray">Current Diet:</span> <strong id="vault_currentDiet">Blue Buffalo Chicken &amp; Brown Rice (Transitioning)</strong></p>
+                  <p><span class="text-warmGray">Feeding Schedule:</span> <strong id="vault_feedingSchedule">3/4 cup AM + 3/4 cup PM (~520 kcal/day)</strong></p>
+                  <p><span class="text-warmGray">Strict Allergens:</span> <strong class="text-rose-700" id="vault_allergies">Chicken, Wheat</strong></p>
+                  <p><span class="text-warmGray">Approved Treats:</span> <strong id="vault_treats">Freeze-dried wild salmon bites &amp; blueberries</strong></p>
+                </div>
+
+                <!-- Medications & Supplements Card -->
+                <div class="p-4 rounded-2xl bg-linen border border-clay space-y-2">
+                  <p class="font-extrabold text-bark text-sm">💊 Active Medications &amp; Supplements</p>
+                  <p><span class="text-warmGray">Daily Supplement:</span> <strong id="vault_supplements">Wild Alaskan Salmon Oil (1 pump with breakfast)</strong></p>
+                  <p><span class="text-warmGray">Allergy Relief:</span> <strong>Zesty Paws Aller-Immune Bites (as needed)</strong></p>
+                </div>
+
+                <!-- Grooming & Coat Care Card -->
+                <div class="p-4 rounded-2xl bg-linen border border-clay space-y-2">
+                  <p class="font-extrabold text-bark text-sm">✂️ Grooming &amp; Coat Care</p>
+                  <p><span class="text-warmGray">Groomer:</span> <strong id="vault_groomerFacility">Bark &amp; Suds Grooming ($65 every 6 wks)</strong></p>
+                  <p><span class="text-warmGray">Coat &amp; Fold Routine:</span> <strong>Weekly hypoallergenic wipe &amp; nail trim</strong></p>
+                </div>
+              </div>
+
+              <!-- Dynamic Saved Records & Reminders Feed -->
+              <div class="pt-3 border-t border-clay space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 class="font-serif text-lg font-bold text-bark">Saved Vault Records &amp; Reminders</h3>
+                    <p class="text-[11px] text-warmGray">Certificates, prescriptions, lab results &amp; upcoming reminders synced to your Smart Passport.</p>
+                  </div>
+                  <div class="flex items-center gap-1.5 text-[11px] font-bold">
+                    <button onclick="filterVaultRecords('all')" id="vaultFilter-all" class="px-2.5 py-1 rounded-full bg-bark text-white transition">All</button>
+                    <button onclick="filterVaultRecords('Vaccination')" id="vaultFilter-Vaccination" class="px-2.5 py-1 rounded-full bg-sand text-bark hover:bg-clay transition">Vaccines</button>
+                    <button onclick="filterVaultRecords('Medication')" id="vaultFilter-Medication" class="px-2.5 py-1 rounded-full bg-sand text-bark hover:bg-clay transition">Meds</button>
+                    <button onclick="filterVaultRecords('Exam / Lab')" id="vaultFilter-Exam / Lab" class="px-2.5 py-1 rounded-full bg-sand text-bark hover:bg-clay transition">Labs &amp; Exams</button>
+                  </div>
+                </div>
+                <div id="vaultRecordsList" class="space-y-2.5"></div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+
+      <!-- Mobile & Tablet 5-Tab Bottom Navigation Bar -->
+      <nav id="mobileBottomNav" class="fixed bottom-3 inset-x-0 z-40 px-3 pointer-events-none lg:hidden">
+        <div class="max-w-md mx-auto bg-bark/95 backdrop-blur-xl text-white rounded-full p-1.5 shadow-2xl grid grid-cols-5 gap-0.5 pointer-events-auto border border-white/10">
+          <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center py-2 px-1 rounded-full bg-terracotta text-white font-bold text-[10px] leading-none transition">
+            <i data-lucide="home" class="w-4 h-4 mb-1"></i>
+            <span>Home</span>
+          </button>
+          <button onclick="switchTab('passport')" id="nav-passport" class="flex flex-col items-center justify-center py-2 px-1 rounded-full text-white/75 hover:text-white font-semibold text-[10px] leading-none transition">
+            <i data-lucide="id-card" class="w-4 h-4 mb-1"></i>
+            <span>Passport</span>
+          </button>
+          <button onclick="switchTab('vault')" id="nav-vault" class="flex flex-col items-center justify-center py-2 px-1 rounded-full text-white/75 hover:text-white font-semibold text-[10px] leading-none transition">
+            <i data-lucide="heart-pulse" class="w-4 h-4 mb-1"></i>
+            <span>Health</span>
+          </button>
+          <button onclick="switchTab('account')" id="nav-account" class="flex flex-col items-center justify-center py-2 px-1 rounded-full text-white/75 hover:text-white font-semibold text-[10px] leading-none transition">
+            <i data-lucide="user-cog" class="w-4 h-4 mb-1"></i>
+            <span>Account</span>
+          </button>
+          <button onclick="switchTab('admin')" id="nav-admin" class="flex flex-col items-center justify-center py-2 px-1 rounded-full text-butter hover:text-white font-semibold text-[10px] leading-none transition">
+            <i data-lucide="shield-check" class="w-4 h-4 mb-1"></i>
+            <span>Admin</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Floating Viewport Preview Toggle -->
+  <div class="fixed bottom-20 lg:bottom-4 left-3 z-40 bg-white/95 backdrop-blur border border-clay rounded-full px-2.5 py-1 shadow-md flex items-center gap-1 text-[10px] font-bold text-bark">
+    <span class="text-warmGray pr-1">View:</span>
+    <button onclick="setPreviewViewport('desktop')" id="viewBtn-desktop" class="px-2 py-0.5 rounded-full bg-bark text-white transition">PC</button>
+    <button onclick="setPreviewViewport('tablet')" id="viewBtn-tablet" class="px-2 py-0.5 rounded-full hover:bg-sand transition">Tablet</button>
+    <button onclick="setPreviewViewport('mobile')" id="viewBtn-mobile" class="px-2 py-0.5 rounded-full hover:bg-sand transition">Mobile</button>
+  </div>
+
+  <!-- Public Scanned QR Preview Modal -->
+  <div id="publicQrModal" class="fixed inset-0 bg-bark/60 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="warm-card rounded-[32px] max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="px-2.5 py-1 rounded-full bg-sage text-sageDark text-[10px] font-extrabold uppercase">TailPassport Live Scan View</span>
+        <button onclick="closePublicQrPreview()" class="p-1.5 rounded-full bg-sand text-bark">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="text-center space-y-2">
+        <img id="modalQrPetPhoto" src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=200&q=80" alt="Pet" class="w-20 h-20 rounded-full object-cover mx-auto border-2 border-terracotta" />
+        <h3 id="modalQrPetTitle" class="font-serif text-2xl font-bold text-bark">Minnie • TP-48291</h3>
+        <p id="modalQrPetSub" class="text-xs text-warmGray">French Bulldog Mix • 24 lbs • Allergies: Chicken</p>
+      </div>
+      <div class="p-3.5 rounded-2xl bg-linen border border-clay text-xs space-y-1">
+        <p><strong>Emergency Contact:</strong> <span id="modalQrEmergency">Michael Mitchell (512) 555-0199</span></p>
+        <p><strong>Veterinarian:</strong> <span id="modalQrVet">Oakridge Animal Clinic (512) 555-0142</span></p>
+        <p><strong>Care Note:</strong> <span id="modalQrNotes">Only salmon-based treats.</span></p>
+      </div>
+      <a href="tel:5125550199" class="block w-full text-center py-3 rounded-full bg-terracotta text-white text-xs font-extrabold">📞 Call Owner Now</a>
+    </div>
+  </div>
+
+  <!-- Printable Lost Pet Flyer Modal -->
+  <div id="lostFlyerModal" class="fixed inset-0 bg-bark/65 backdrop-blur-md z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="warm-card rounded-[32px] max-w-md w-full p-5 sm:p-6 space-y-4 my-auto border-2 border-rose-500">
+      <div class="flex items-center justify-between">
+        <span class="px-2.5 py-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold uppercase tracking-wider">TailPassport Lost Pet Flyer</span>
+        <button onclick="closeLostFlyerModal()" class="p-1.5 rounded-full bg-sand text-bark">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="printableFlyerCard" class="rounded-2xl border-2 border-rose-600 bg-white overflow-hidden text-center">
+        <div class="bg-rose-600 text-white py-2.5 px-4">
+          <p class="font-serif text-2xl font-bold tracking-wide uppercase">🚨 LOST DOG 🚨</p>
+          <p id="flyerRewardBanner" class="text-xs font-extrabold text-butter uppercase tracking-wider mt-0.5">REWARD: $250 FOR SAFE RETURN</p>
+        </div>
+        <div class="p-4 space-y-3">
+          <img id="flyerPetPhoto" src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=400&q=80" alt="Lost Pet" class="w-36 h-36 rounded-2xl object-cover mx-auto border-2 border-rose-600" />
+          <div>
+            <h3 id="flyerPetName" class="font-serif text-2xl font-bold text-bark">MINNIE (TP-48291)</h3>
+            <p id="flyerPetBreed" class="text-xs font-bold text-warmGray">French Bulldog Mix • 3 yrs • 24 lbs</p>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-left space-y-1">
+            <p><strong class="text-rose-800">Last Seen:</strong> <span id="flyerLastSeen" class="font-bold text-bark">South Congress &amp; Elizabeth St, Austin TX</span></p>
+            <p><strong class="text-rose-800">Medical / Allergies:</strong> <span id="flyerMedical" class="font-bold text-bark">Chicken, Wheat • Only salmon-based treats</span></p>
+          </div>
+          <div class="flex items-center justify-between gap-3 pt-1 text-left">
+            <div class="min-w-0 flex-1">
+              <p class="text-[10px] font-extrabold uppercase text-warmGray">If Found, Scan QR or Call</p>
+              <p id="flyerContactPhone" class="text-sm font-extrabold text-rose-700 truncate">Michael Mitchell • (512) 555-0199</p>
+              <p id="flyerPassportUrl" class="text-[10px] font-mono text-bark truncate">tailpassport.com/pet/TP-48291</p>
+            </div>
+            <div id="flyerQrBox" class="w-16 h-16 p-1 rounded-xl border border-clay bg-white shrink-0"></div>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="window.print()" class="py-2.5 rounded-full bg-rose-600 text-white text-xs font-extrabold hover:bg-rose-700 transition">🖨️ Print / Save PDF</button>
+        <button onclick="copyLostAlertText()" class="py-2.5 rounded-full bg-sand text-bark text-xs font-extrabold hover:bg-clay transition">📋 Copy Post Text</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report Sighting Modal -->
+  <div id="reportSightingModal" class="fixed inset-0 bg-bark/65 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="warm-card rounded-[28px] max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">Community Sighting Log</span>
+          <h3 class="font-serif text-lg font-bold text-bark mt-1">Report a Pet Sighting</h3>
+        </div>
+        <button onclick="closeReportSightingModal()" class="p-1 rounded-full bg-sand text-bark"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="submitPetSighting(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-warmGray mb-1">Where was the pet seen?</label>
+          <input id="sightingLocationInput" type="text" required placeholder="e.g., Near Big Stacy Park trailhead" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+        </div>
+        <div>
+          <label class="block font-bold text-warmGray mb-1">Time &amp; Direction / Notes</label>
+          <input id="sightingNotesInput" type="text" required placeholder="e.g., 10 mins ago heading east, wearing collar" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+        </div>
+        <div>
+          <label class="block font-bold text-warmGray mb-1">Your Name / Phone (Optional)</label>
+          <input id="sightingReporterInput" type="text" placeholder="e.g., Neighbor Alex • (512) 555-0188" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-full bg-rose-600 text-white font-extrabold hover:bg-rose-700 transition">📍 Submit Sighting Alert</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Record Modal -->
+  <div id="addRecordModal" class="fixed inset-0 bg-bark/60 backdrop-blur-md z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="warm-card rounded-[32px] max-w-md w-full p-5 sm:p-6 space-y-4 my-auto border-2 border-terracotta/25">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-sageDark bg-sage px-2.5 py-0.5 rounded-full">Health Vault Upload</span>
+          <h3 class="font-serif text-xl font-bold text-bark mt-1">Add Health Record or Reminder</h3>
+        </div>
+        <button onclick="closeAddRecordModal()" class="p-1.5 rounded-full bg-sand text-bark hover:bg-clay transition"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="addRecordForm" onsubmit="saveNewRecord(event)" class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-warmGray mb-1">Category *</label>
+            <select id="recCategoryInput" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark">
+              <option value="Vaccination">💉 Vaccination</option>
+              <option value="Medication">💊 Medication / Preventative</option>
+              <option value="Exam / Lab">🩺 Wellness Exam / Lab</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-warmGray mb-1">Status *</label>
+            <select id="recStatusInput" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark">
+              <option value="Current">✅ Current / Active</option>
+              <option value="Due Soon">⏰ Reminder / Due Soon</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-warmGray mb-1">Record Title *</label>
+          <input id="recTitleInput" type="text" required placeholder="e.g., Bordetella Annual Booster or Heartgard Dose" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-warmGray mb-1">Expiration / Next Due Date *</label>
+            <input id="recDateInput" type="text" required placeholder="e.g., Exp Dec 2027 or 1st of month" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+          </div>
+          <div>
+            <label class="block font-bold text-warmGray mb-1">Clinic / Provider</label>
+            <input id="recProviderInput" type="text" placeholder="e.g., Oakridge Animal Clinic" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-warmGray mb-1">Attach Vet PDF or Photo (Optional)</label>
+          <input id="recFileInput" type="file" accept="image/*,.pdf" capture="environment" class="w-full px-3 py-2 rounded-xl bg-linen border border-clay text-[11px] font-semibold text-bark" />
+        </div>
+        <div>
+          <label class="block font-bold text-warmGray mb-1">Document Attachment / Notes</label>
+          <input id="recNotesInput" type="text" placeholder="e.g., Lot #4821A • Certificate PDF attached" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-semibold text-bark" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-full bg-terracotta hover:bg-terracottaDark text-white font-extrabold shadow-sm transition">
+          ✓ Save to Health Vault
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Interactive 3-Step Create / Edit Pet Profile Wizard Modal -->
+  <div id="petProfileWizardModal" class="fixed inset-0 bg-bark/65 backdrop-blur-md z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="warm-card rounded-[32px] max-w-lg w-full p-5 sm:p-7 space-y-5 my-auto border-2 border-terracotta/30">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span id="wizardModeBadge" class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta bg-blush/75 px-2.5 py-0.5 rounded-full">Edit Pet Profile</span>
+          <h3 id="wizardModalHeading" class="font-serif text-xl sm:text-2xl font-bold text-bark mt-1">Update Minnie's Smart Passport</h3>
+        </div>
+        <button onclick="closePetProfileWizard()" class="p-1.5 rounded-full bg-sand text-bark hover:bg-clay transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- 3-Step Progress Indicator -->
+      <div class="grid grid-cols-3 gap-1.5 text-[11px] font-extrabold">
+        <button type="button" onclick="setPetWizardStep(1)" id="wizStepTab-1" class="py-2 px-2 rounded-xl bg-bark text-white text-center transition">1. Identity</button>
+        <button type="button" onclick="setPetWizardStep(2)" id="wizStepTab-2" class="py-2 px-2 rounded-xl bg-sand text-warmGray text-center transition">2. Health &amp; Vet</button>
+        <button type="button" onclick="setPetWizardStep(3)" id="wizStepTab-3" class="py-2 px-2 rounded-xl bg-sand text-warmGray text-center transition">3. Diet &amp; Care</button>
+      </div>
+
+      <form id="petProfileWizardForm" onsubmit="savePetProfileWizard(event)" class="space-y-4 text-xs">
+        <!-- STEP 1: Identity & Portrait -->
+        <div id="wizStepPanel-1" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-warmGray mb-1">Pet Name *</label>
+              <input id="wizPetName" type="text" required placeholder="e.g., Bella" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+            </div>
+            <div>
+              <label class="block font-bold text-warmGray mb-1">Breed / Mix *</label>
+              <input id="wizPetBreed" type="text" required placeholder="e.g., Cavalier King Charles" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block font-bold text-warmGray mb-1">Age</label>
+              <input id="wizPetAge" type="text" placeholder="e.g., 2 yrs" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+            </div>
+            <div>
+              <label class="block font-bold text-warmGray mb-1">Weight</label>
+              <input id="wizPetWeight" type="text" placeholder="e.g., 18 lbs" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+            </div>
+            <div>
+              <label class="block font-bold text-warmGray mb-1">Smart Tag ID</label>
+              <input id="wizPetPassportId" type="text" readonly class="w-full px-3 py-2.5 rounded-xl bg-sand border border-clay font-mono font-extrabold text-terracotta" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-warmGray mb-1.5">Choose Portrait Preset or Photo URL</label>
+            <div class="flex items-center gap-2 mb-2 flex-wrap">
+              <button type="button" onclick="selectWizardPhotoPreset('https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=400&q=80')" class="px-2.5 py-1 rounded-full bg-sand hover:bg-clay text-[11px] font-bold text-bark">🐶 Frenchie</button>
+              <button type="button" onclick="selectWizardPhotoPreset('https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=400&q=80')" class="px-2.5 py-1 rounded-full bg-sand hover:bg-clay text-[11px] font-bold text-bark">🦮 Golden</button>
+              <button type="button" onclick="selectWizardPhotoPreset('https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=400&q=80')" class="px-2.5 py-1 rounded-full bg-sand hover:bg-clay text-[11px] font-bold text-bark">🐕 Spaniel</button>
+              <button type="button" onclick="selectWizardPhotoPreset('https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=400&q=80')" class="px-2.5 py-1 rounded-full bg-sand hover:bg-clay text-[11px] font-bold text-bark">🐱 Tabby Cat</button>
+            </div>
+            <input id="wizPetPhoto" type="url" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl bg-linen border border-clay font-semibold text-bark text-[11px]" />
+          </div>
+        </div>
+
+        <!-- STEP 2: Health, Allergies & Emergency Contacts -->
+        <div id="wizStepPanel-2" class="hidden space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-warmGray mb-1">Known Allergies</label>
+              <input id="wizPetAllergies" type="text" placeholder="e.g., Chicken, Wheat or None Known" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+            </div>
+            <div>
+              <label class="block font-bold text-warmGray mb-1">Active Medications</label>
+              <input id="wizPetMeds" type="text" placeholder="e.g., Heartgard Plus" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-warmGray mb-1">Primary Vet Clinic</label>
+              <input id="wizPetVetName" type="text" placeholder="e.g., Oakridge Animal Clinic" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+            </div>
+            <div>
+              <label class="block font-bold text-warmGray mb-1">Vet Phone</label>
+              <input id="wizPetVetPhone" type="text" placeholder="e.g., (512) 555-0142" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-warmGray mb-1">Emergency Contact &amp; Phone</label>
+              <input id="wizPetEmergency" type="text" placeholder="e.g., Michael Mitchell • (512) 555-0199" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+            </div>
+            <div>
+              <label class="block font-bold text-warmGray mb-1">Microchip ID</label>
+              <input id="wizPetMicrochip" type="text" placeholder="e.g., 985-112-0048291" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-mono font-bold text-bark" />
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: Daily Diet & Special Care Notes -->
+        <div id="wizStepPanel-3" class="hidden space-y-3">
+          <div>
+            <label class="block font-bold text-warmGray mb-1">Current Daily Food</label>
+            <input id="wizPetCurrentFood" type="text" placeholder="e.g., Purina Pro Plan Sensitive Skin & Stomach" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-warmGray mb-1">Feeding Schedule</label>
+              <input id="wizPetFeeding" type="text" placeholder="e.g., 3/4 cup AM + 3/4 cup PM" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+            </div>
+            <div>
+              <label class="block font-bold text-warmGray mb-1">Approved Treats</label>
+              <input id="wizPetTreats" type="text" placeholder="e.g., Freeze-dried salmon bites" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-warmGray mb-1">Special Care Notes (Shown on Smart Passport)</label>
+            <textarea id="wizPetCareNotes" rows="2" placeholder="Important temperament, medical, or sitter instructions..." class="w-full px-3.5 py-2 rounded-xl bg-linen border border-clay font-semibold text-bark"></textarea>
+          </div>
+        </div>
+
+        <!-- Wizard Navigation Footer -->
+        <div class="pt-2 border-t border-clay flex items-center justify-between gap-2">
+          <button type="button" id="wizBackBtn" onclick="stepPetWizard(-1)" class="px-4 py-2.5 rounded-full bg-sand hover:bg-clay text-bark font-bold hidden">← Back</button>
+          <div class="ml-auto flex items-center gap-2">
+            <button type="button" id="wizNextBtn" onclick="stepPetWizard(1)" class="px-5 py-2.5 rounded-full bg-bark text-white font-extrabold hover:opacity-90 transition">Next Step →</button>
+            <button type="submit" id="wizSaveBtn" class="hidden px-5 py-2.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white font-extrabold shadow-sm transition">✓ Save Smart Passport</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Customer Authentication Modal -->
+  <div id="authModal" class="fixed inset-0 bg-bark/60 backdrop-blur-md z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="warm-card rounded-[32px] max-w-md w-full p-6 space-y-5 my-auto">
+      <div class="flex justify-between items-start gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-terracotta text-white flex items-center justify-center">
+            <i data-lucide="paw-print" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-sageDark bg-sage px-2 py-0.5 rounded-full">TailPassport Account • Peace Of Mind</span>
+            <h3 id="authModalTitle" class="font-serif text-xl font-bold text-bark mt-0.5">Sign In to TailPassport</h3>
+          </div>
+        </div>
+        <button onclick="closeAuthModal()" class="text-warmGray hover:text-bark p-1.5 rounded-full bg-sand">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1 bg-sand p-1 rounded-full border border-clay text-xs font-bold">
+        <button onclick="setAuthMode('signin')" id="auth-tab-signin" class="py-1.5 rounded-full bg-white text-bark shadow-xs transition">Sign In</button>
+        <button onclick="setAuthMode('signup')" id="auth-tab-signup" class="py-1.5 rounded-full text-warmGray hover:text-bark transition">Create Account</button>
+        <button onclick="setAuthMode('reset')" id="auth-tab-reset" class="py-1.5 rounded-full text-warmGray hover:text-bark transition">Reset Password</button>
+      </div>
+
+      <button onclick="handleGoogleSignIn()" id="googleOAuthBtn" class="w-full py-3 px-4 rounded-2xl bg-white border-2 border-clay hover:border-bark text-bark text-xs font-extrabold flex items-center justify-center gap-2.5 shadow-xs transition">
+        <span>Continue with Google</span>
+      </button>
+
+      <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
+        <div id="authNameField" class="hidden">
+          <label class="block text-xs font-semibold text-warmGray mb-1">Full Name</label>
+          <input id="authFullNameInput" type="text" placeholder="Sarah Mitchell" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay text-xs font-bold text-bark" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-warmGray mb-1">Email Address</label>
+          <input id="authEmailInput" type="email" required value="sarah.mitchell@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay text-xs font-bold text-bark" />
+        </div>
+        <div id="authPasswordField">
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-semibold text-warmGray">Password</label>
+            <button type="button" onclick="setAuthMode('reset')" class="text-[11px] font-bold text-terracotta hover:underline">Forgot password?</button>
+          </div>
+          <input id="authPasswordInput" type="password" placeholder="Enter your password" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay text-xs font-bold text-bark" />
+        </div>
+        <button type="submit" id="authSubmitBtn" class="w-full py-3 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold shadow-sm transition">
+          Sign In to Customer Portal →
+        </button>
+      </form>
+
+      <div id="activeSessionBox" class="p-3 rounded-2xl bg-linen border border-clay flex items-center justify-between gap-2 text-xs">
+        <div class="min-w-0">
+          <p class="font-bold text-bark truncate" id="sessionUserDisplay">Demo Session: sarah.mitchell@example.com</p>
+          <p class="text-[10px] text-sageDark font-bold">Supabase Cloud Connected • Annual+</p>
+        </div>
+        <button onclick="handleSignOut()" class="px-3 py-1.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-extrabold shrink-0 hover:bg-rose-200 transition">
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // SUPABASE LIVE CLIENT CONFIGURATION (TailPassport.com)
+    // =========================================================
+    const SUPABASE_URL = 'https://bdqrjapuvsmdpnndxvwg.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_LpFGbOaEIlq-eb-6uaMFyA_Ay51eYGb';
+
+    const memoryAuthStorage = {};
+    const safeAuthStorage = {
+      getItem: (key) => {
+        try { return window.localStorage.getItem(key); } catch (e) { return memoryAuthStorage[key] || null; }
+      },
+      setItem: (key, value) => {
+        try { window.localStorage.setItem(key, value); } catch (e) { memoryAuthStorage[key] = value; }
+      },
+      removeItem: (key) => {
+        try { window.localStorage.removeItem(key); } catch (e) { delete memoryAuthStorage[key]; }
+      }
+    };
+
+    let supabaseClient = null;
+    function getSupabaseClient() {
+      if (supabaseClient) return supabaseClient;
+      try {
+        if (typeof window !== 'undefined' && window.supabase && typeof window.supabase.createClient === 'function') {
+          supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+            auth: { storage: safeAuthStorage, persistSession: true, autoRefreshToken: true }
+          });
+        }
+      } catch (e) {
+        console.warn('Supabase client init fallback:', e);
+      }
+      return supabaseClient;
+    }
+
+    let liveSupabaseUser = null;
+    let livePetUuidMap = {};
+
+    function renderLucideIcons() {
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    }
+
+    function enterInteractiveDemo(initialTab) {
+      document.getElementById('landingExperience')?.classList.add('hidden');
+      document.getElementById('demoAppExperience')?.classList.remove('hidden');
+      switchTab(initialTab || 'home');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(liveSupabaseUser
+        ? `Connected to live TailPassport Cloud (${customerSession.email})`
+        : 'Interactive Demo loaded with Minnie & Leo');
+    }
+
+    function returnToLandingPage() {
+      document.getElementById('demoAppExperience')?.classList.add('hidden');
+      document.getElementById('landingExperience')?.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    let viewportMode = 'desktop';
+    let authMode = 'signin';
+    let passportPrivacyMode = 'public';
+    let isLostPetActive = false;
+    let lostPetLastSeen = 'South Congress & Elizabeth St, Austin, TX';
+    let lostPetReward = '$250';
+    const petSightingsLog = [
+      {
+        time: '18 mins ago',
+        location: 'Near South Congress & W Mary St',
+        notes: 'Spotted trotting along sidewalk with TailPassport collar tag.',
+        reporter: 'Neighbor Jordan • (512) 555-0164'
+      }
+    ];
+
+    const customerSession = {
+      signedIn: true,
+      name: 'Sarah Mitchell',
+      shortName: 'Sarah M.',
+      initials: 'SM',
+      email: 'sarah.mitchell@example.com',
+      phone: '(512) 555-0194',
+      address: '1408 South Congress Ave, Austin, TX 78704',
+      plan: 'annual',
+      planLabel: 'TailPassport+ Annual ($79/yr)',
+      renewalDate: 'Nov 14, 2027',
+      coOwner: {
+        name: 'Michael Mitchell',
+        email: 'michael.mitchell@example.com',
+        phone: '(512) 555-0199',
+        role: 'Co-Owner / Partner',
+        status: 'Active'
+      }
+    };
+
+    const PRESET_PETS = {
+      minnie: {
+        id: 'minnie',
+        passportId: 'TP-48291',
+        name: 'Minnie',
+        breed: 'French Bulldog Mix',
+        age: '3 yrs',
+        weight: '24 lbs',
+        photo: 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=400&q=80',
+        allergies: 'Chicken, Wheat',
+        medications: 'Heartgard Plus',
+        vaccines: 'Current',
+        vetName: 'Oakridge Animal Clinic',
+        vetPhone: '(512) 555-0142',
+        emergencyContact: 'Michael Mitchell • (512) 555-0199',
+        microchip: '985-112-0048291 (HomeAgain)',
+        careNotes: 'Only salmon-based treats. Keep cool in warm weather.',
+        groomer: 'Bark & Suds Grooming ($65 every 6 wks)',
+        currentFood: 'Blue Buffalo Life Protection Chicken & Brown Rice',
+        currentFoodNote: '⚠️ Contains Chicken (Triggering mild ear & paw itching)',
+        foodReason1: 'Eliminates the chicken protein in Minnie’s current kibble while adding omega-3 fatty acids for calmer skin.',
+        foodReason2: 'Easier on sensitive stomachs than Minnie’s current recipe with zero chicken by-products and added prebiotics.',
+        feedingSchedule: '3/4 cup AM + 3/4 cup PM (~520 kcal/day)',
+        approvedTreats: 'Freeze-dried wild salmon bites & blueberries'
+      },
+      leo: {
+        id: 'leo',
+        passportId: 'TP-11387',
+        name: 'Leo',
+        breed: 'Golden Retriever',
+        age: '5 yrs',
+        weight: '68 lbs',
+        photo: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=400&q=80',
+        allergies: 'None Known',
+        medications: 'NexGard Chewable',
+        vaccines: 'Current',
+        vetName: 'Oakridge Animal Clinic',
+        vetPhone: '(512) 555-0142',
+        emergencyContact: 'Sarah Mitchell • (512) 555-0194',
+        microchip: '985-112-0011387 (AKC Reunite)',
+        careNotes: 'Loves tennis balls; gentle with children and other dogs.',
+        groomer: 'Bark & Suds Grooming ($85 every 8 wks)',
+        currentFood: 'Purina ONE SmartBlend Lamb & Rice Formula',
+        currentFoodNote: '✓ Tolerated well • Looking for higher joint & coat omega support',
+        foodReason1: 'Upgrades Leo’s current kibble with higher EPA/DHA levels for Golden Retriever hip, joint & coat health.',
+        foodReason2: 'Gentle prebiotic formula that supports steady digestion during active outdoor hikes.',
+        feedingSchedule: '1.5 cups AM + 1.5 cups PM (~1,180 kcal/day)',
+        approvedTreats: 'Crunchy sweet potato chews & dental sticks'
+      }
+    };
+
+    let activePetData = Object.assign({}, PRESET_PETS.minnie);
+
+    const customerTagOrders = [
+      {
+        id: 'ORD-9041',
+        petName: 'Minnie',
+        passportId: 'TP-48291',
+        tagType: 'Personalized TailPassport Smart Tag (Brass)',
+        status: 'Delivered',
+        tracking: '9400111899223847102934',
+        orderDate: 'Oct 18, 2026'
+      },
+      {
+        id: 'ORD-9118',
+        petName: 'Leo',
+        passportId: 'TP-11387',
+        tagType: 'TailPassport Smart Tag',
+        status: 'Shipped',
+        tracking: '9400111899223988411022',
+        orderDate: 'Nov 21, 2026'
+      }
+    ];
+
+    const adminUsersDirectory = [
+      { name: 'Sarah Mitchell', email: 'sarah.mitchell@example.com', plan: 'Annual ($79)', pets: 'Minnie (TP-48291), Leo (TP-11387)', records: 14 },
+      { name: 'Marcus Vance', email: 'm.vance@example.com', plan: 'Monthly ($7.99)', pets: 'Cooper (TP-98752)', records: 7 },
+      { name: 'Elena Rostova', email: 'elena.r@example.com', plan: 'Annual ($79)', pets: 'Bella (TP-55210)', records: 19 },
+      { name: 'David Kim', email: 'dkim.austin@example.com', plan: 'Free', pets: 'Mochi (TP-30419)', records: 3 }
+    ];
+
+    let activeVaultFilter = 'all';
+    const petHealthRecords = {
+      minnie: [
+        {
+          id: 'REC-101',
+          category: 'Vaccination',
+          title: 'Rabies (3-Year Certificate)',
+          dueDate: 'Exp Sep 2028',
+          provider: 'Oakridge Animal Clinic',
+          notes: 'Tag #RB-88412 • Official PDF certificate verified',
+          status: 'Current'
+        },
+        {
+          id: 'REC-102',
+          category: 'Vaccination',
+          title: 'DHPP & Bordetella Booster',
+          dueDate: 'Exp May 2027',
+          provider: 'Oakridge Animal Clinic',
+          notes: 'Cleared for boarding & grooming',
+          status: 'Current'
+        },
+        {
+          id: 'REC-103',
+          category: 'Medication',
+          title: 'Heartgard Plus & NexGard Monthly',
+          dueDate: '1st of every month',
+          provider: 'Dr. Hannah Brooks, DVM',
+          notes: 'Give with morning meal (24 lb dosage)',
+          status: 'Current'
+        },
+        {
+          id: 'REC-104',
+          category: 'Exam / Lab',
+          title: 'Annual Wellness & Allergy Panel',
+          dueDate: 'Sep 12, 2026',
+          provider: 'Oakridge Animal Clinic',
+          notes: 'Confirmed chicken & wheat sensitivity; healthy weight',
+          status: 'Current'
+        }
+      ],
+      leo: [
+        {
+          id: 'REC-201',
+          category: 'Vaccination',
+          title: 'Rabies & Lyme Vaccination',
+          dueDate: 'Exp Aug 2028',
+          provider: 'Oakridge Animal Clinic',
+          notes: 'Trail & park protection active',
+          status: 'Current'
+        },
+        {
+          id: 'REC-202',
+          category: 'Medication',
+          title: 'NexGard Chewable & Joint Omega-3',
+          dueDate: '1st of every month',
+          provider: 'Dr. Hannah Brooks, DVM',
+          notes: '68 lb chewable + daily hip support',
+          status: 'Current'
+        }
+      ]
+    };
+
+    const recentCareActivities = [
+      { icon: '🏷️', text: "Leo's TailPassport Smart Tag shipped via USPS", time: '2d ago' },
+      { icon: '🩺', text: 'Rabies Certificate added to Health Vault', time: 'Sep 12' }
+    ];
+
+    function showToast(msg) {
+      let toast = document.getElementById('tailpassportToast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'tailpassportToast';
+        toast.className = 'fixed bottom-20 lg:bottom-6 right-4 z-50 bg-bark text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-xl border border-white/10 transition-opacity duration-300';
+        document.body.appendChild(toast);
+      }
+      toast.textContent = msg;
+      toast.style.opacity = '1';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.style.opacity = '0';
+      }, 3200);
+    }
+
+    function setPassportPrivacy(mode) {
+      passportPrivacyMode = mode;
+      ['public', 'limited', 'emergency'].forEach(m => {
+        const btn = document.getElementById(`privacy-${m}`);
+        if (btn) {
+          btn.className = m === mode
+            ? 'py-2 px-2 rounded-xl bg-bark text-white text-xs font-extrabold transition'
+            : 'py-2 px-2 rounded-xl bg-linen border border-clay text-bark text-xs font-bold hover:border-terracotta transition';
+        }
+      });
+      showToast(`Passport Privacy Mode set to: ${mode.charAt(0).toUpperCase() + mode.slice(1)}`);
+    }
+
+    function renderQrSvg(containerId, urlText) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const hash = Array.from(urlText || 'TP-48291').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+      let cells = '';
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          const isCorner = (r < 3 && c < 3) || (r < 3 && c > 5) || (r > 5 && c < 3);
+          const filled = isCorner || ((r * 7 + c * 13 + hash) % 3 === 0);
+          if (filled) {
+            cells += `<rect x="${c * 10 + 5}" y="${r * 10 + 5}" width="8" height="8" rx="1.5" fill="#261E1B"/>`;
+          }
+        }
+      }
+      el.innerHTML = `<svg viewBox="0 0 100 100" class="w-full h-full">${cells}</svg>`;
+    }
+
+    function renderPetSwitcherPills() {
+      const container = document.getElementById('petSwitcherPills');
+      if (!container) return;
+      const petButtons = Object.values(PRESET_PETS).map(pet => {
+        const isSelected = pet.id === activePetData.id;
+        return `
+          <button onclick="selectPresetPet('${pet.id}')" id="petPill-${pet.id}" class="flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full ${isSelected ? 'bg-bark text-white font-extrabold shadow-xs' : 'bg-white border border-clay hover:border-terracotta text-bark font-bold'} text-xs transition">
+            <img src="${pet.photo}" alt="${pet.name}" class="w-6 h-6 rounded-full object-cover shrink-0" />
+            <span>${pet.name}</span>
+            <span class="text-[10px] ${isSelected ? 'text-butter' : 'text-warmGray'} font-mono">${pet.passportId}</span>
+          </button>
+        `;
+      }).join('');
+      container.innerHTML = `${petButtons}
+        <button onclick="openPetProfileWizard('create')" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-blush/70 hover:bg-blush text-terracottaDark text-xs font-extrabold border border-terracotta/25 transition">
+          <span>+ Add Pet</span>
+        </button>
+      `;
+    }
+
+    function selectPresetPet(petKey) {
+      if (!PRESET_PETS[petKey]) return;
+      activePetData = Object.assign({}, PRESET_PETS[petKey]);
+      renderPetSwitcherPills();
+      syncPetToHub();
+      showToast(`Switched active pet to ${activePetData.name} (${activePetData.passportId})`);
+    }
+
+    function syncPetToHub() {
+      const p = activePetData;
+      const url = `https://tailpassport.com/pet/${p.passportId}`;
+      const textMap = {
+        homeCustomerWelcome: `Welcome Back, ${customerSession.name.split(' ')[0]}`,
+        homeWelcomeTitle: `Active Pet: ${p.name} • ${p.breed} (${p.weight})`,
+        homeCurrentFoodName: p.currentFood,
+        homeCurrentFoodNote: p.currentFoodNote,
+        foodMatch1Reason: p.foodReason1,
+        foodMatch2Reason: p.foodReason2,
+        passportPetName: p.name,
+        passportPetMeta: `${p.breed} • ${p.age} • ${p.weight}`,
+        passportIdBadge: p.passportId,
+        passportUrlText: url,
+        badgeAllergies: p.allergies,
+        badgeMeds: p.medications,
+        badgeVaccines: p.vaccines,
+        passportVetInfo: `${p.vetName} • ${p.vetPhone}`,
+        passportEmergencyInfo: p.emergencyContact,
+        passportMicrochipInfo: p.microchip,
+        passportCareNotes: p.careNotes,
+        vault_groomerFacility: p.groomer,
+        vault_currentDiet: p.currentFood,
+        vault_feedingSchedule: p.feedingSchedule,
+        vault_allergies: p.allergies,
+        vault_treats: p.approvedTreats,
+        modalQrPetTitle: `${p.name} • ${p.passportId}`,
+        modalQrPetSub: `${p.breed} • ${p.weight} • Allergies: ${p.allergies}`,
+        modalQrEmergency: p.emergencyContact,
+        modalQrVet: `${p.vetName} ${p.vetPhone}`,
+        modalQrNotes: p.careNotes
+      };
+      Object.entries(textMap).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      });
+      ['passportPetPhoto', 'homePetPhoto', 'modalQrPetPhoto'].forEach(imgId => {
+        const img = document.getElementById(imgId);
+        if (img) img.src = p.photo;
+      });
+      selectTagTierPreview('premium');
+      renderQrSvg('homeQrCodeBox', url);
+      renderQrSvg('passportQrCodeBox', url);
+      renderVaultRecords();
+      renderHomeProtectionStatus();
+      renderRecentActivityList();
+    }
+
+    function ensureSecondaryTabsMounted() {
+      const mainHost = document.getElementById('mainContentColumn');
+      if (!mainHost) return;
+
+      if (!document.getElementById('tab-emergency')) {
+        const sec = document.createElement('section');
+        sec.id = 'tab-emergency';
+        sec.className = 'hidden space-y-5';
+        sec.innerHTML = `
+          <div class="warm-card rounded-[28px] p-5 sm:p-7 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700 bg-rose-100 px-2.5 py-1 rounded-full">24/7 Urgent Triage &amp; Recovery</span>
+                <h2 class="font-serif text-2xl font-bold text-bark mt-1.5">Emergency Help &amp; Lost Pet Alert</h2>
+              </div>
+              <button onclick="activateLostPetMode()" id="lostPetToggleBtn" class="px-4 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition">
+                🚨 Report Lost Pet
+              </button>
+            </div>
+
+            <!-- Lost Pet Recovery Command Card -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-rose-50/75 border border-rose-200 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="text-xs font-extrabold uppercase tracking-wider text-rose-800">Lost Pet Recovery Toolkit</p>
+                  <p class="text-[11px] text-rose-700">Set last seen location &amp; reward, generate a printable flyer, broadcast locally, or log sightings.</p>
+                </div>
+                <span id="lostAlertStatusBadge" class="px-2.5 py-1 rounded-full bg-white border border-rose-200 text-[10px] font-extrabold text-rose-700">Standby Mode</span>
+              </div>
+
+              <!-- Last Seen Location & Reward Amount Inputs -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] font-extrabold text-bark mb-1">📍 Last Seen Location</label>
+                  <input id="lostLastSeenInput" type="text" oninput="updateLostPetDetails()" value="${lostPetLastSeen}" placeholder="Street intersection, park, or neighborhood" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-rose-200 font-bold text-bark" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-extrabold text-bark mb-1">💵 Reward Amount</label>
+                  <input id="lostRewardInput" type="text" oninput="updateLostPetDetails()" value="${lostPetReward}" placeholder="e.g., $250" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-rose-200 font-bold text-bark" />
+                </div>
+              </div>
+
+              <!-- 4 Core Lost Pet Action Buttons -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button onclick="openLostFlyerModal()" class="py-2.5 px-3 rounded-xl bg-bark text-white text-xs font-extrabold hover:opacity-90 transition flex items-center justify-center gap-1.5">
+                  <span>📄</span><span>Generate Flyer</span>
+                </button>
+                <button onclick="shareLostPetSocial('Facebook')" class="py-2.5 px-3 rounded-xl bg-white border border-clay hover:border-terracotta text-bark text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                  <span>📘</span><span>Share To Facebook</span>
+                </button>
+                <button onclick="shareLostPetSocial('Nextdoor')" class="py-2.5 px-3 rounded-xl bg-white border border-clay hover:border-terracotta text-bark text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                  <span>🏘️</span><span>Share To Nextdoor</span>
+                </button>
+                <button onclick="openReportSightingModal()" class="py-2.5 px-3 rounded-xl bg-rose-600 text-white text-xs font-extrabold hover:bg-rose-700 transition flex items-center justify-center gap-1.5">
+                  <span>👀</span><span>Report Sighting</span>
+                </button>
+              </div>
+
+              <!-- Live Sightings Feed -->
+              <div class="pt-2 border-t border-rose-200/80 space-y-2">
+                <div class="flex items-center justify-between">
+                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-rose-800">Reported Sightings</p>
+                  <button onclick="openReportSightingModal()" class="text-[11px] font-extrabold text-rose-700 hover:underline">+ Log Sighting</button>
+                </div>
+                <div id="lostSightingsList" class="space-y-1.5 text-xs"></div>
+              </div>
+            </div>
+
+            <!-- 24/7 Medical Emergency Triage -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button onclick="triggerTriage('Chocolate or Xylitol Ingestion')" class="p-4 rounded-2xl bg-linen border border-clay text-left hover:border-rose-500 transition">
+                <p class="text-xs font-extrabold text-rose-900">🍫 Ate Chocolate or Human Meds</p>
+                <p class="text-[11px] text-rose-700 mt-1">Instant toxin dosage check &amp; ASPCA Poison Control</p>
+              </button>
+              <button onclick="triggerTriage('Breathing Difficulty or Collapse')" class="p-4 rounded-2xl bg-linen border border-clay text-left hover:border-rose-500 transition">
+                <p class="text-xs font-extrabold text-rose-900">🫁 Trouble Breathing / Cannot Stand</p>
+                <p class="text-[11px] text-rose-700 mt-1">Nearest 24/7 Emergency Vet &amp; stabilization steps</p>
+              </button>
+            </div>
+            <div id="triageResultBox" class="hidden p-4 rounded-2xl bg-linen border border-clay text-xs text-bark space-y-1.5"></div>
+          </div>
+        `;
+        mainHost.appendChild(sec);
+        renderSightingsList();
+      }
+
+      if (!document.getElementById('tab-services')) {
+        const sec = document.createElement('section');
+        sec.id = 'tab-services';
+        sec.className = 'hidden space-y-5';
+        sec.innerHTML = `
+          <div class="warm-card rounded-[28px] p-5 sm:p-7 space-y-4">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-sageDark bg-sage px-2.5 py-1 rounded-full">Verified Local Providers</span>
+            <h2 class="font-serif text-2xl font-bold text-bark">Pet Services Marketplace</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-4 rounded-2xl warm-card-soft flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-sm font-extrabold text-bark">✂️ Bark &amp; Suds Grooming</p>
+                  <p class="text-xs text-warmGray">Full Groom &amp; Deshed • 1.2 mi away</p>
+                </div>
+                <button onclick="showToast('Booking request sent with Minnie’s Passport!')" class="px-3.5 py-2 rounded-full bg-terracotta text-white text-xs font-bold">Book</button>
+              </div>
+              <div class="p-4 rounded-2xl warm-card-soft flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-sm font-extrabold text-bark">🚶 Austin Paws Walkers</p>
+                  <p class="text-xs text-warmGray">Insured GPS Walks • 4.9 ★</p>
+                </div>
+                <button onclick="showToast('Walk inquiry sent with care instructions!')" class="px-3.5 py-2 rounded-full bg-terracotta text-white text-xs font-bold">Book</button>
+              </div>
+            </div>
+          </div>
+        `;
+        mainHost.appendChild(sec);
+      }
+
+      if (!document.getElementById('tab-account')) {
+        const sec = document.createElement('section');
+        sec.id = 'tab-account';
+        sec.className = 'hidden space-y-5';
+        sec.innerHTML = `<div id="accountPortalContent" class="space-y-5"></div>`;
+        mainHost.appendChild(sec);
+      }
+
+      if (!document.getElementById('tab-admin')) {
+        const sec = document.createElement('section');
+        sec.id = 'tab-admin';
+        sec.className = 'hidden space-y-5';
+        sec.innerHTML = `<div id="adminPortalContent" class="space-y-5"></div>`;
+        mainHost.appendChild(sec);
+      }
+    }
+
+    function renderAccountPortal() {
+      const host = document.getElementById('accountPortalContent');
+      if (!host) return;
+      const isPremium = customerSession.plan === 'annual' || customerSession.plan === 'monthly';
+      const co = customerSession.coOwner;
+      host.innerHTML = `
+        <div class="warm-card rounded-[28px] p-5 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta bg-blush/70 px-2.5 py-1 rounded-full">Customer Portal</span>
+              <h2 class="font-serif text-2xl font-bold text-bark mt-1.5">Account, Subscription &amp; Smart Tags</h2>
+            </div>
+            <button onclick="openAuthModal('signin')" class="px-3.5 py-2 rounded-full bg-sand hover:bg-clay text-bark text-xs font-bold">Manage Auth</button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-linen border border-clay space-y-2 text-xs">
+              <p class="font-extrabold text-bark text-sm">Profile &amp; Emergency Contact</p>
+              <p><span class="text-warmGray">Owner:</span> <strong>${customerSession.name}</strong></p>
+              <p><span class="text-warmGray">Email:</span> <strong>${customerSession.email}</strong></p>
+              <p><span class="text-warmGray">Phone:</span> <strong>${customerSession.phone}</strong></p>
+              <p><span class="text-warmGray">Address:</span> <strong>${customerSession.address}</strong></p>
+            </div>
+            <div class="p-4 rounded-2xl bg-blush/40 border border-terracotta/25 space-y-2.5 text-xs">
+              <div class="flex items-center justify-between">
+                <p class="font-extrabold text-bark text-sm">Subscription Plan</p>
+                <span class="px-2.5 py-0.5 rounded-full bg-sage text-sageDark font-extrabold text-[10px]">ACTIVE</span>
+              </div>
+              <p class="text-sm font-extrabold text-terracottaDark">${customerSession.planLabel}</p>
+              <p class="text-warmGray">Next renewal: <strong>${customerSession.renewalDate}</strong></p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button onclick="switchSubscriptionPlan('monthly')" class="px-3 py-1.5 rounded-full bg-white border border-clay text-bark font-bold">Monthly ($7.99)</button>
+                <button onclick="switchSubscriptionPlan('annual')" class="px-3 py-1.5 rounded-full bg-bark text-white font-bold">Annual ($79)</button>
+                <button onclick="switchSubscriptionPlan('free')" class="px-3 py-1.5 rounded-full bg-white border border-clay text-warmGray font-bold">Free Tier</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2nd Pet Owner Login (Co-Owner Management Card) -->
+          <div class="p-4 sm:p-5 rounded-2xl ${isPremium ? 'bg-sage/35 border border-sageDark/25' : 'bg-linen border border-clay'} space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <p class="font-extrabold text-bark text-sm">👥 2nd Pet Owner Login (Co-Owner Access)</p>
+                  <span class="px-2 py-0.5 rounded-full ${isPremium ? 'bg-sage text-sageDark' : 'bg-butter text-butterDark'} font-extrabold text-[10px] uppercase">
+                    ${isPremium ? co.status + ' • Premium Included' : 'Premium Feature'}
+                  </span>
+                </div>
+                <p class="text-[11px] text-warmGray mt-0.5">Give a spouse, partner, or family member their own login to manage Health Vault records, Smart Passports &amp; Lost Pet Alerts.</p>
+              </div>
+              ${isPremium ? `
+                <button onclick="switchToCoOwnerLogin()" class="px-3 py-1.5 rounded-full bg-bark text-white text-[11px] font-extrabold hover:opacity-90 transition shrink-0">
+                  Preview Co-Owner Login →
+                </button>
+              ` : `
+                <button onclick="switchSubscriptionPlan('annual')" class="px-3 py-1.5 rounded-full bg-terracotta text-white text-[11px] font-extrabold hover:bg-terracottaDark transition shrink-0">
+                  Unlock with Premium
+                </button>
+              `}
+            </div>
+
+            ${isPremium ? `
+              <form onsubmit="saveCoOwnerDetails(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                <div>
+                  <label class="block text-[10px] font-extrabold uppercase text-warmGray mb-1">Co-Owner Name</label>
+                  <input id="coOwnerNameInput" type="text" value="${co.name}" required class="w-full px-3 py-2 rounded-xl bg-white border border-clay font-bold text-bark" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-extrabold uppercase text-warmGray mb-1">Login Email</label>
+                  <input id="coOwnerEmailInput" type="email" value="${co.email}" required class="w-full px-3 py-2 rounded-xl bg-white border border-clay font-bold text-bark" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-extrabold uppercase text-warmGray mb-1">Emergency Phone</label>
+                  <input id="coOwnerPhoneInput" type="text" value="${co.phone}" required class="w-full px-3 py-2 rounded-xl bg-white border border-clay font-bold text-bark" />
+                </div>
+                <div class="sm:col-span-3 flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <span class="text-[11px] text-sageDark font-bold">✓ Full access to Minnie &amp; Leo's Passports, Health Vault &amp; Lost Pet Alerts</span>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="sendCoOwnerInvite()" class="px-3 py-1.5 rounded-full bg-white border border-clay hover:border-terracotta text-bark font-bold">Resend Login Invite</button>
+                    <button type="submit" class="px-3.5 py-1.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white font-extrabold">Save Co-Owner</button>
+                  </div>
+                </div>
+              </form>
+            ` : `
+              <div class="p-3 rounded-xl bg-white/80 border border-clay flex flex-wrap items-center justify-between gap-2">
+                <p class="text-[11px] text-warmGray">Upgrade to <strong>TailPassport Premium ($7.99/mo)</strong> or <strong>Annual ($79/yr)</strong> to add a 2nd Pet Owner login.</p>
+              </div>
+            `}
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-serif text-lg font-bold text-bark">Smart Tag Orders &amp; Fulfillment</h3>
+              <button onclick="orderNewTag()" class="px-3.5 py-1.5 rounded-full bg-terracotta text-white text-xs font-bold">+ Order Replacement / Upgrade</button>
+            </div>
+            <div class="space-y-2.5">
+              ${customerTagOrders.map(o => `
+                <div class="p-3.5 rounded-2xl bg-linen border border-clay flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div>
+                    <p class="font-extrabold text-bark">${o.petName} (${o.passportId}) • ${o.tagType}</p>
+                    <p class="text-warmGray">Order ${o.id} • Ordered ${o.orderDate} • Tracking: <span class="font-mono font-bold text-bark">${o.tracking}</span></p>
+                  </div>
+                  <span class="px-3 py-1 rounded-full bg-sage text-sageDark font-extrabold text-[11px]">${o.status}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchSubscriptionPlan(tier) {
+      if (tier === 'annual') {
+        customerSession.plan = 'annual';
+        customerSession.planLabel = 'TailPassport+ Annual ($79/yr)';
+      } else if (tier === 'monthly') {
+        customerSession.plan = 'monthly';
+        customerSession.planLabel = 'TailPassport+ Monthly ($7.99/mo)';
+      } else {
+        customerSession.plan = 'free';
+        customerSession.planLabel = 'TailPassport Free Plan ($0/mo)';
+      }
+      const badge = document.getElementById('headerPlanBadge');
+      if (badge) badge.textContent = tier === 'annual' ? 'Annual+' : tier === 'monthly' ? 'Monthly+' : 'Free';
+      const sub = document.getElementById('sidebarSubStatus');
+      if (sub) sub.textContent = `${customerSession.planLabel} • Active`;
+      renderAccountPortal();
+      showToast(`Subscription updated to ${customerSession.planLabel}`);
+    }
+
+    function orderNewTag() {
+      customerTagOrders.unshift({
+        id: `ORD-${Math.floor(9200 + Math.random() * 700)}`,
+        petName: activePetData.name,
+        passportId: activePetData.passportId,
+        tagType: 'Personalized TailPassport Smart Tag',
+        status: 'Processing',
+        tracking: 'Pending Label',
+        orderDate: 'Nov 24, 2026'
+      });
+      renderAccountPortal();
+      showToast(`TailPassport Smart Tag order placed for ${activePetData.name}!`);
+    }
+
+    function saveCoOwnerDetails(e) {
+      e.preventDefault();
+      const nameVal = document.getElementById('coOwnerNameInput')?.value.trim();
+      const emailVal = document.getElementById('coOwnerEmailInput')?.value.trim();
+      const phoneVal = document.getElementById('coOwnerPhoneInput')?.value.trim();
+      if (!nameVal || !emailVal) return;
+      customerSession.coOwner.name = nameVal;
+      customerSession.coOwner.email = emailVal;
+      customerSession.coOwner.phone = phoneVal || customerSession.coOwner.phone;
+      customerSession.coOwner.status = 'Active';
+      renderAccountPortal();
+      showToast(`Saved 2nd Pet Owner login for ${nameVal} (${emailVal})`);
+    }
+
+    function sendCoOwnerInvite() {
+      customerSession.coOwner.status = 'Invite Sent';
+      renderAccountPortal();
+      showToast(`Magic login invite sent to ${customerSession.coOwner.email}!`);
+    }
+
+    function switchToCoOwnerLogin() {
+      const co = customerSession.coOwner;
+      const parts = co.name.trim().split(/\s+/);
+      const initials = parts.map(p => p[0]).join('').slice(0, 2).toUpperCase();
+      const shortName = parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : parts[0];
+
+      const avatarEl = document.getElementById('headerUserAvatar');
+      const nameEl = document.getElementById('headerUserName');
+      const sideNameEl = document.getElementById('sidebarCustomerName');
+      const welcomeEl = document.getElementById('homeCustomerWelcome');
+      const sessionDisplay = document.getElementById('sessionUserDisplay');
+
+      if (avatarEl) avatarEl.textContent = initials;
+      if (nameEl) nameEl.textContent = shortName;
+      if (sideNameEl) sideNameEl.textContent = `${co.name} (2nd Owner)`;
+      if (welcomeEl) welcomeEl.textContent = `Welcome Back, ${parts[0]}`;
+      if (sessionDisplay) sessionDisplay.textContent = `Signed in (2nd Owner): ${co.email}`;
+
+      switchTab('home');
+      showToast(`Switched session to 2nd Pet Owner: ${co.name}`);
+    }
+
+    function renderAdminPortal() {
+      const host = document.getElementById('adminPortalContent');
+      if (!host) return;
+      host.innerHTML = `
+        <div class="warm-card rounded-[28px] p-5 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-bark bg-butter px-2.5 py-1 rounded-full">Admin Operations &amp; Supabase Architecture</span>
+              <h2 class="font-serif text-2xl font-bold text-bark mt-1.5">TailPassport Command Center</h2>
+            </div>
+            <span class="text-xs font-bold text-sageDark bg-sage px-3 py-1 rounded-full">Next.js + Supabase + Stripe</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-linen border border-clay">
+              <p class="text-warmGray font-semibold">Total Users</p>
+              <p class="font-serif text-2xl font-bold text-bark mt-0.5">1,428</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-linen border border-clay">
+              <p class="text-warmGray font-semibold">Active Passports</p>
+              <p class="font-serif text-2xl font-bold text-bark mt-0.5">1,894</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-linen border border-clay">
+              <p class="text-warmGray font-semibold">Paid Subscribers</p>
+              <p class="font-serif text-2xl font-bold text-terracotta mt-0.5">612</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-linen border border-clay">
+              <p class="text-warmGray font-semibold">Tags Pending</p>
+              <p class="font-serif text-2xl font-bold text-bark mt-0.5">${customerTagOrders.filter(t => t.status !== 'Delivered').length}</p>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <h3 class="font-serif text-lg font-bold text-bark">Customer &amp; Passport Directory</h3>
+            ${adminUsersDirectory.map(u => `
+              <div class="p-3.5 rounded-2xl bg-linen border border-clay flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <p class="font-extrabold text-bark">${u.name} <span class="text-warmGray font-normal">(${u.email})</span></p>
+                  <p class="text-warmGray">Pets: <strong class="text-bark">${u.pets}</strong> • Vault Records: ${u.records}</p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-white border border-clay font-extrabold text-bark">${u.plan}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="space-y-2.5">
+            <h3 class="font-serif text-lg font-bold text-bark">Tag Fulfillment Queue</h3>
+            ${customerTagOrders.map((o, idx) => `
+              <div class="p-3.5 rounded-2xl bg-linen border border-clay flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <p class="font-extrabold text-bark">${o.id} • ${o.petName} (${o.passportId})</p>
+                  <p class="text-warmGray">${o.tagType} • Tracking: ${o.tracking}</p>
+                </div>
+                <button onclick="advanceTagStatus(${idx})" class="px-3 py-1.5 rounded-full bg-bark text-white font-bold">
+                  Status: ${o.status} (Advance →)
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function advanceTagStatus(idx) {
+      const stages = ['Processing', 'Produced', 'Shipped', 'Delivered'];
+      const order = customerTagOrders[idx];
+      if (!order) return;
+      const next = stages[(stages.indexOf(order.status) + 1) % stages.length];
+      order.status = next;
+      if (next === 'Shipped' && order.tracking === 'Pending Label') {
+        order.tracking = '9400111899223999182736';
+      }
+      renderAdminPortal();
+      showToast(`Order ${order.id} updated to ${next}`);
+    }
+
+    function switchTab(tabName) {
+      ensureSecondaryTabsMounted();
+      const allTabs = ['home', 'passport', 'vault', 'emergency', 'services', 'account', 'admin'];
+      allTabs.forEach(t => {
+        const panel = document.getElementById(`tab-${t}`);
+        if (panel) panel.classList.toggle('hidden', t !== tabName);
+
+        const sideBtn = document.getElementById(`side-${t}`);
+        if (sideBtn) {
+          sideBtn.className = t === tabName
+            ? 'w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-terracotta text-white font-bold text-xs shadow-sm transition'
+            : 'w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-bark hover:bg-sand font-semibold text-xs transition';
+        }
+
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (navBtn) {
+          navBtn.className = t === tabName
+            ? 'flex flex-col items-center justify-center py-2 px-1 rounded-full bg-terracotta text-white font-bold text-[10px] leading-none transition'
+            : 'flex flex-col items-center justify-center py-2 px-1 rounded-full text-white/75 hover:text-white font-semibold text-[10px] leading-none transition';
+        }
+      });
+
+      if (tabName === 'account') renderAccountPortal();
+      if (tabName === 'admin') renderAdminPortal();
+      renderLucideIcons();
+    }
+
+    function openAuthOrAccount() {
+      if (customerSession.signedIn) {
+        switchTab('account');
+      } else {
+        openAuthModal('signin');
+      }
+    }
+
+    function openAuthModal(mode) {
+      setAuthMode(mode || 'signin');
+      document.getElementById('authModal')?.classList.remove('hidden');
+      renderLucideIcons();
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal')?.classList.add('hidden');
+    }
+
+    function setAuthMode(mode) {
+      const title = document.getElementById('authModalTitle');
+      const nameField = document.getElementById('authNameField');
+      const passField = document.getElementById('authPasswordField');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      ['signin', 'signup', 'reset'].forEach(m => {
+        const el = document.getElementById(`auth-tab-${m}`);
+        if (el) {
+          el.className = m === mode
+            ? 'py-1.5 rounded-full bg-white text-bark shadow-xs transition'
+            : 'py-1.5 rounded-full text-warmGray hover:text-bark transition';
+        }
+      });
+      if (mode === 'signin') {
+        if (title) title.textContent = 'Sign In to TailPassport';
+        nameField?.classList.add('hidden');
+        passField?.classList.remove('hidden');
+        if (submitBtn) submitBtn.textContent = 'Sign In to Customer Portal →';
+      } else if (mode === 'signup') {
+        if (title) title.textContent = 'Create Your TailPassport Account';
+        nameField?.classList.remove('hidden');
+        passField?.classList.remove('hidden');
+        if (submitBtn) submitBtn.textContent = 'Create Free Account →';
+      } else {
+        if (title) title.textContent = 'Reset Password';
+        nameField?.classList.add('hidden');
+        passField?.classList.add('hidden');
+        if (submitBtn) submitBtn.textContent = 'Send Password Reset Link';
+      }
+      authMode = mode;
+    }
+
+    async function bootstrapLiveSupabaseSession(user) {
+      const sb = getSupabaseClient();
+      if (!sb || !user) return;
+      liveSupabaseUser = user;
+      const metaName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'Pet Owner';
+      const parts = metaName.trim().split(/\s+/);
+      customerSession.signedIn = true;
+      customerSession.name = metaName;
+      customerSession.shortName = parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : parts[0];
+      customerSession.initials = parts.map(p => p[0]).join('').slice(0, 2).toUpperCase();
+      customerSession.email = user.email || customerSession.email;
+
+      const avatarEl = document.getElementById('headerUserAvatar');
+      const nameEl = document.getElementById('headerUserName');
+      const sideNameEl = document.getElementById('sidebarCustomerName');
+      const authPillEl = document.getElementById('homeAuthStatusPill');
+      const sessionDisplay = document.getElementById('sessionUserDisplay');
+      if (avatarEl) avatarEl.textContent = customerSession.initials;
+      if (nameEl) nameEl.textContent = customerSession.shortName;
+      if (sideNameEl) sideNameEl.textContent = customerSession.name;
+      if (authPillEl) authPillEl.textContent = '● Live Supabase Sync';
+      if (sessionDisplay) sessionDisplay.textContent = `Live Session: ${customerSession.email}`;
+
+      try {
+        await sb.from('profiles').upsert({
+          id: user.id,
+          email: user.email,
+          full_name: metaName
+        }, { onConflict: 'id' });
+
+        const { data: petsRows } = await sb
+          .from('pets')
+          .select('*')
+          .eq('owner_id', user.id)
+          .order('created_at', { ascending: true });
+
+        if (petsRows && petsRows.length > 0) {
+          Object.keys(PRESET_PETS).forEach(k => delete PRESET_PETS[k]);
+          petsRows.forEach(row => {
+            const key = row.id;
+            livePetUuidMap[key] = row.id;
+            PRESET_PETS[key] = {
+              id: key,
+              dbId: row.id,
+              passportId: row.passport_code,
+              name: row.name,
+              breed: row.breed || 'Companion Pet',
+              age: row.age || '2 yrs',
+              weight: row.weight || '25 lbs',
+              photo: row.photo_url || 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=400&q=80',
+              allergies: row.allergies || 'None Known',
+              medications: row.medications || 'Preventative Active',
+              vaccines: row.vaccines_status || 'Current',
+              vetName: row.vet_name || 'Oakridge Animal Clinic',
+              vetPhone: row.vet_phone || '(512) 555-0142',
+              emergencyContact: row.emergency_contact || `${metaName} • ${customerSession.phone}`,
+              microchip: row.microchip_id || 'Pending Microchip',
+              careNotes: row.care_notes || 'Scan TailPassport Smart Tag to contact owner.',
+              groomer: 'Local Grooming Partner',
+              currentFood: row.current_food || 'Balanced Daily Diet',
+              currentFoodNote: row.allergies && row.allergies !== 'None Known'
+                ? `⚠️ Allergy Guard Active (${row.allergies})`
+                : '✓ Synced with TailPassport Cloud',
+              foodReason1: 'Allergy-safe formula tailored to your pet’s live Health Vault profile.',
+              foodReason2: 'Gentle digestion & skin support recommended for daily wellness.',
+              feedingSchedule: row.feeding_schedule || '1 cup AM + 1 cup PM',
+              approvedTreats: row.approved_treats || 'Vet-approved healthy treats'
+            };
+          });
+          activePetData = Object.assign({}, Object.values(PRESET_PETS)[0]);
+          renderPetSwitcherPills();
+          syncPetToHub();
+        }
+      } catch (err) {
+        console.warn('Supabase profile/pets sync note:', err);
+      }
+    }
+
+    async function handleGoogleSignIn() {
+      const sb = getSupabaseClient();
+      if (!sb) {
+        customerSession.signedIn = true;
+        closeAuthModal();
+        enterInteractiveDemo('home');
+        syncPetToHub();
+        return;
+      }
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin }
+      });
+      if (error) {
+        showToast(`Google OAuth notice: ${error.message}`);
+      }
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const emailVal = document.getElementById('authEmailInput')?.value.trim() || customerSession.email;
+      const passVal = document.getElementById('authPasswordInput')?.value || '';
+      const nameVal = document.getElementById('authFullNameInput')?.value.trim();
+      const sb = getSupabaseClient();
+
+      if (!sb) {
+        if (authMode === 'signup' && nameVal) customerSession.name = nameVal;
+        customerSession.email = emailVal;
+        customerSession.signedIn = true;
+        closeAuthModal();
+        enterInteractiveDemo('home');
+        syncPetToHub();
+        return;
+      }
+
+      if (authMode === 'reset') {
+        const { error } = await sb.auth.resetPasswordForEmail(emailVal, {
+          redirectTo: window.location.origin
+        });
+        if (error) {
+          showToast(`Reset error: ${error.message}`);
+        } else {
+          showToast('Password reset link sent to your email!');
+          setAuthMode('signin');
+        }
+        return;
+      }
+
+      if (authMode === 'signup') {
+        const { data, error } = await sb.auth.signUp({
+          email: emailVal,
+          password: passVal,
+          options: { data: { full_name: nameVal || emailVal.split('@')[0] } }
+        });
+        if (error) {
+          showToast(`Sign up notice: ${error.message}`);
+          return;
+        }
+        if (data?.user) {
+          await bootstrapLiveSupabaseSession(data.user);
+        }
+        closeAuthModal();
+        enterInteractiveDemo('home');
+        syncPetToHub();
+        showToast('Account created & connected to TailPassport Cloud!');
+        return;
+      }
+
+      const { data, error } = await sb.auth.signInWithPassword({
+        email: emailVal,
+        password: passVal
+      });
+      if (error) {
+        showToast(`Sign in notice: ${error.message}`);
+        return;
+      }
+      if (data?.user) {
+        await bootstrapLiveSupabaseSession(data.user);
+      }
+      closeAuthModal();
+      enterInteractiveDemo('home');
+      syncPetToHub();
+      showToast(`Signed in to live TailPassport account (${emailVal})!`);
+    }
+
+    async function handleSignOut() {
+      const sb = getSupabaseClient();
+      if (sb) {
+        try { await sb.auth.signOut(); } catch (err) {}
+      }
+      liveSupabaseUser = null;
+      customerSession.signedIn = false;
+      closeAuthModal();
+      returnToLandingPage();
+      showToast('Signed out of TailPassport session');
+    }
+
+    async function openPublicQrPreview(passportIdOverride) {
+      const targetId = (passportIdOverride || activePetData.passportId || '').toUpperCase();
+      let matchedPet = Object.values(PRESET_PETS).find(p => p.passportId.toUpperCase() === targetId) || activePetData;
+
+      const sb = getSupabaseClient();
+      if (sb && targetId) {
+        try {
+          const { data: liveRow } = await sb
+            .from('pets')
+            .select('*')
+            .ilike('passport_code', targetId)
+            .maybeSingle();
+
+          if (liveRow) {
+            matchedPet = {
+              id: liveRow.id,
+              dbId: liveRow.id,
+              passportId: liveRow.passport_code,
+              name: liveRow.name,
+              breed: liveRow.breed || 'Companion Pet',
+              age: liveRow.age || '',
+              weight: liveRow.weight || '',
+              photo: liveRow.photo_url || matchedPet.photo,
+              allergies: liveRow.allergies || 'None Known',
+              medications: liveRow.medications || 'None',
+              vaccines: liveRow.vaccines_status || 'Current',
+              vetName: liveRow.vet_name || 'Primary Vet',
+              vetPhone: liveRow.vet_phone || '',
+              emergencyContact: liveRow.emergency_contact || '',
+              microchip: liveRow.microchip_id || '',
+              careNotes: liveRow.care_notes || ''
+            };
+            if (liveRow.is_lost) {
+              isLostPetActive = true;
+              if (liveRow.last_seen_location) lostPetLastSeen = liveRow.last_seen_location;
+              if (liveRow.reward_amount) lostPetReward = liveRow.reward_amount;
+            }
+          }
+        } catch (err) {
+          console.warn('Public QR lookup fallback:', err);
+        }
+      }
+
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setText('scanRouteUrlDisplay', `tailpassport.com/pet/${matchedPet.passportId}`);
+      setText('scanRoutePassportId', matchedPet.passportId);
+      setText('scanRoutePetName', matchedPet.name);
+      setText('scanRoutePetMeta', `${matchedPet.breed} • ${matchedPet.age} • ${matchedPet.weight}`);
+      setText('scanRouteAllergies', matchedPet.allergies);
+      setText('scanRouteMeds', matchedPet.medications);
+      setText('scanRouteVaccines', matchedPet.vaccines);
+      setText('scanRouteEmergency', matchedPet.emergencyContact);
+      setText('scanRouteVet', `${matchedPet.vetName} • ${matchedPet.vetPhone}`);
+      setText('scanRouteMicrochip', matchedPet.microchip);
+      setText('scanRouteNotes', matchedPet.careNotes);
+
+      const photoEl = document.getElementById('scanRoutePetPhoto');
+      if (photoEl) photoEl.src = matchedPet.photo;
+
+      const digits = (matchedPet.emergencyContact.match(/\d+/g) || ['5125550199']).join('');
+      const callBtn = document.getElementById('scanRouteCallBtn');
+      if (callBtn) callBtn.href = `tel:${digits}`;
+
+      const lostBanner = document.getElementById('scanRouteLostBanner');
+      if (lostBanner) {
+        lostBanner.classList.toggle('hidden', !isLostPetActive);
+        setText('scanRouteRewardBadge', `REWARD: ${lostPetReward.toUpperCase()}`);
+        setText('scanRouteLastSeenText', `Last seen near ${lostPetLastSeen}. Please call immediately or tap Share My GPS Location below.`);
+      }
+
+      try {
+        window.history.replaceState({}, '', `#/pet/${matchedPet.passportId}`);
+      } catch (err) {}
+
+      document.getElementById('landingExperience')?.classList.add('hidden');
+      document.getElementById('demoAppExperience')?.classList.add('hidden');
+      document.getElementById('publicScanRouteExperience')?.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderLucideIcons();
+    }
+
+    function exitPublicScanRoute() {
+      try {
+        window.history.replaceState({}, '', window.location.pathname + window.location.search.replace(/([?&])pet=[^&]+(&|$)/, '$1').replace(/[?&]$/, ''));
+      } catch (err) {}
+      document.getElementById('publicScanRouteExperience')?.classList.add('hidden');
+      document.getElementById('demoAppExperience')?.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function shareFinderLocationPin() {
+      const sendAlert = async (coordsLabel, lat, lng) => {
+        const sb = getSupabaseClient();
+        const petDbId = activePetData.dbId || livePetUuidMap[activePetData.id];
+        if (sb && petDbId) {
+          try {
+            await sb.from('pet_sightings').insert({
+              pet_id: petDbId,
+              location_text: coordsLabel,
+              latitude: lat || null,
+              longitude: lng || null,
+              notes: `Smart Tag scanned via TailPassport.com/pet/${activePetData.passportId}`,
+              reporter_contact: 'Smart Tag Finder (GPS Verified)'
+            });
+          } catch (err) {}
+        }
+
+        petSightingsLog.unshift({
+          time: 'Just now (GPS Scan)',
+          location: coordsLabel,
+          notes: `Smart Tag scanned at ${coordsLabel} via TailPassport.com/pet/${activePetData.passportId}`,
+          reporter: 'Smart Tag Finder (GPS Verified)'
+        });
+        renderSightingsList();
+        showToast(`📍 GPS location (${coordsLabel}) sent to ${activePetData.name}'s owner!`);
+      };
+
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const lat = pos.coords.latitude.toFixed(4);
+            const lng = pos.coords.longitude.toFixed(4);
+            sendAlert(`GPS ${lat}, ${lng}`, pos.coords.latitude, pos.coords.longitude);
+          },
+          () => sendAlert('South Congress & Elizabeth St, Austin, TX (Approx.)'),
+          { timeout: 4000 }
+        );
+      } else {
+        sendAlert('South Congress & Elizabeth St, Austin, TX (Approx.)');
+      }
+    }
+
+    function checkInitialScanRoute() {
+      const pathMatch = window.location.pathname.match(/\/pet\/([A-Za-z0-9-]+)/i);
+      const hashMatch = window.location.hash.match(/\/pet\/([A-Za-z0-9-]+)/i);
+      const queryPet = new URLSearchParams(window.location.search).get('pet');
+      const scannedId = (pathMatch && pathMatch[1]) || (hashMatch && hashMatch[1]) || queryPet;
+      if (scannedId) {
+        openPublicQrPreview(scannedId);
+      }
+    }
+
+    function closePublicQrPreview() {
+      document.getElementById('publicQrModal')?.classList.add('hidden');
+    }
+
+    function copyPassportUrl() {
+      const url = `https://tailpassport.com/pet/${activePetData.passportId}`;
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(ta);
+      showToast(`Copied Passport URL: ${url}`);
+    }
+
+    function sharePassportPacket(role) {
+      showToast(`Prepared ${role} Care Packet for ${activePetData.name} (${activePetData.passportId})`);
+    }
+
+    function shareViaChannel(channel) {
+      showToast(`Opening ${channel} with ${activePetData.name}’s TailPassport Smart Pet Passport link...`);
+    }
+
+    function openLostPetCenter() {
+      switchTab('emergency');
+    }
+
+    function updateLostPetDetails() {
+      const locInput = document.getElementById('lostLastSeenInput');
+      const rewInput = document.getElementById('lostRewardInput');
+      if (locInput) lostPetLastSeen = locInput.value.trim() || 'Not specified';
+      if (rewInput) lostPetReward = rewInput.value.trim() || 'Reward Offered';
+    }
+
+    function renderSightingsList() {
+      const list = document.getElementById('lostSightingsList');
+      if (!list) return;
+      if (!petSightingsLog.length) {
+        list.innerHTML = `<p class="text-[11px] text-warmGray">No sightings reported yet.</p>`;
+        return;
+      }
+      list.innerHTML = petSightingsLog.map(s => `
+        <div class="p-2.5 rounded-xl bg-white border border-rose-200/80 flex flex-wrap items-center justify-between gap-1.5">
+          <div class="min-w-0">
+            <p class="font-extrabold text-bark truncate">📍 ${s.location} <span class="text-[10px] font-semibold text-rose-700">(${s.time})</span></p>
+            <p class="text-[11px] text-warmGray truncate">${s.notes} — <span class="font-semibold text-bark">${s.reporter}</span></p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openLostFlyerModal() {
+      updateLostPetDetails();
+      const p = activePetData;
+      const url = `https://tailpassport.com/pet/${p.passportId}`;
+      const photoEl = document.getElementById('flyerPetPhoto');
+      const nameEl = document.getElementById('flyerPetName');
+      const breedEl = document.getElementById('flyerPetBreed');
+      const rewardEl = document.getElementById('flyerRewardBanner');
+      const seenEl = document.getElementById('flyerLastSeen');
+      const medEl = document.getElementById('flyerMedical');
+      const contactEl = document.getElementById('flyerContactPhone');
+      const urlEl = document.getElementById('flyerPassportUrl');
+
+      if (photoEl) photoEl.src = p.photo;
+      if (nameEl) nameEl.textContent = `${p.name.toUpperCase()} (${p.passportId})`;
+      if (breedEl) breedEl.textContent = `${p.breed} • ${p.age} • ${p.weight}`;
+      if (rewardEl) rewardEl.textContent = `REWARD: ${lostPetReward.toUpperCase()} FOR SAFE RETURN`;
+      if (seenEl) seenEl.textContent = lostPetLastSeen;
+      if (medEl) medEl.textContent = `Allergies: ${p.allergies} • ${p.careNotes}`;
+      if (contactEl) contactEl.textContent = p.emergencyContact;
+      if (urlEl) urlEl.textContent = `tailpassport.com/pet/${p.passportId}`;
+      renderQrSvg('flyerQrBox', url);
+
+      document.getElementById('lostFlyerModal')?.classList.remove('hidden');
+      renderLucideIcons();
+    }
+
+    function closeLostFlyerModal() {
+      document.getElementById('lostFlyerModal')?.classList.add('hidden');
+    }
+
+    function buildLostPetShareCopy() {
+      updateLostPetDetails();
+      const p = activePetData;
+      return `🚨 LOST DOG ALERT: ${p.name} (${p.breed}, ${p.weight}). Last seen near ${lostPetLastSeen}. Reward: ${lostPetReward}. Please scan TailPassport Smart Tag or view live emergency passport: https://tailpassport.com/pet/${p.passportId}`;
+    }
+
+    function copyLostAlertText() {
+      const text = buildLostPetShareCopy();
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(ta);
+      showToast('Lost Pet Alert post copied to clipboard!');
+    }
+
+    function shareLostPetSocial(platform) {
+      updateLostPetDetails();
+      const shareText = encodeURIComponent(buildLostPetShareCopy());
+      const passportUrl = encodeURIComponent(`https://tailpassport.com/pet/${activePetData.passportId}`);
+      copyLostAlertText();
+      if (platform === 'Facebook') {
+        window.open(`https://www.facebook.com/sharer/sharer.php?u=${passportUrl}&quote=${shareText}`, '_blank', 'noopener');
+      } else if (platform === 'Nextdoor') {
+        window.open(`https://nextdoor.com/`, '_blank', 'noopener');
+      }
+      showToast(`Prepared ${platform} Lost Pet post for ${activePetData.name} (text copied)!`);
+    }
+
+    function openReportSightingModal() {
+      document.getElementById('reportSightingModal')?.classList.remove('hidden');
+      renderLucideIcons();
+    }
+
+    function closeReportSightingModal() {
+      document.getElementById('reportSightingModal')?.classList.add('hidden');
+    }
+
+    async function submitPetSighting(e) {
+      e.preventDefault();
+      const loc = document.getElementById('sightingLocationInput')?.value.trim();
+      const notes = document.getElementById('sightingNotesInput')?.value.trim();
+      const reporter = document.getElementById('sightingReporterInput')?.value.trim() || 'Community Member';
+      if (!loc) return;
+
+      const sb = getSupabaseClient();
+      const petDbId = activePetData.dbId || livePetUuidMap[activePetData.id];
+      if (sb && petDbId) {
+        try {
+          await sb.from('pet_sightings').insert({
+            pet_id: petDbId,
+            location_text: loc,
+            notes: notes || 'Spotted in area',
+            reporter_contact: reporter
+          });
+        } catch (err) {}
+      }
+
+      petSightingsLog.unshift({
+        time: 'Just now',
+        location: loc,
+        notes: notes || 'Spotted in area',
+        reporter: reporter
+      });
+      lostPetLastSeen = loc;
+      const lastSeenField = document.getElementById('lostLastSeenInput');
+      if (lastSeenField) lastSeenField.value = loc;
+      renderSightingsList();
+      closeReportSightingModal();
+      e.target.reset();
+      showToast(`🚨 Sighting logged at ${loc} & Last Seen Location updated!`);
+    }
+
+    async function activateLostPetMode() {
+      updateLostPetDetails();
+      isLostPetActive = !isLostPetActive;
+      const sb = getSupabaseClient();
+      const petDbId = activePetData.dbId || livePetUuidMap[activePetData.id];
+      if (sb && liveSupabaseUser && petDbId) {
+        try {
+          await sb.from('pets').update({
+            is_lost: isLostPetActive,
+            last_seen_location: lostPetLastSeen,
+            reward_amount: lostPetReward
+          }).eq('id', petDbId);
+        } catch (err) {}
+      }
+
+      const btn = document.getElementById('lostPetToggleBtn');
+      const badge = document.getElementById('lostAlertStatusBadge');
+      if (btn) {
+        btn.textContent = isLostPetActive ? '✅ Mark Pet Found (Deactivate Alert)' : '🚨 Report Lost Pet';
+      }
+      if (badge) {
+        badge.textContent = isLostPetActive ? `🚨 ACTIVE • ${lostPetReward} Reward` : 'Standby Mode';
+        badge.className = isLostPetActive
+          ? 'px-2.5 py-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold'
+          : 'px-2.5 py-1 rounded-full bg-white border border-rose-200 text-[10px] font-extrabold text-rose-700';
+      }
+      showToast(isLostPetActive
+        ? `🚨 LOST PET ALERT ACTIVE (${lostPetReward} reward • Last seen: ${lostPetLastSeen})`
+        : `Lost Pet Alert deactivated for ${activePetData.name}.`);
+    }
+
+    function triggerTriage(topic) {
+      const box = document.getElementById('triageResultBox');
+      if (!box) return;
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <p class="font-extrabold text-rose-800">Protocol: ${topic}</p>
+        <p>1. Keep ${activePetData.name} calm and check airway/gums. Do NOT induce vomiting unless instructed by a vet.</p>
+        <p>2. Primary Vet: <strong>${activePetData.vetName} (${activePetData.vetPhone})</strong> • ASPCA Poison Control: <strong>(888) 426-4435</strong>.</p>
+      `;
+    }
+
+    function selectTagTierPreview(tier) {
+      const front = document.getElementById('tagPreviewFrontText');
+      const back = document.getElementById('tagPreviewBackId');
+      if (front) front.textContent = tier === 'premium' ? `🐾 ${activePetData.name.toUpperCase()}` : 'TAILPASSPORT • SCAN IF FOUND';
+      if (back) back.textContent = activePetData.passportId;
+    }
+
+    let petWizardMode = 'edit';
+    let petWizardStep = 1;
+
+    function openPetProfileWizard(mode) {
+      petWizardMode = mode || 'edit';
+      const isCreate = petWizardMode === 'create';
+      const badge = document.getElementById('wizardModeBadge');
+      const heading = document.getElementById('wizardModalHeading');
+
+      if (badge) badge.textContent = isCreate ? 'New Pet Passport' : 'Edit Pet Profile';
+      if (heading) heading.textContent = isCreate ? 'Create a TailPassport Smart Profile' : `Update ${activePetData.name}'s Smart Passport`;
+
+      const p = isCreate ? {
+        name: '',
+        breed: '',
+        age: '2 yrs',
+        weight: '22 lbs',
+        passportId: `TP-${Math.floor(10000 + Math.random() * 89999)}`,
+        photo: 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=400&q=80',
+        allergies: 'None Known',
+        medications: 'Heartgard Plus',
+        vetName: activePetData.vetName,
+        vetPhone: activePetData.vetPhone,
+        emergencyContact: activePetData.emergencyContact,
+        microchip: `985-112-00${Math.floor(10000 + Math.random() * 89999)}`,
+        currentFood: 'Purina Pro Plan Sensitive Skin & Stomach',
+        feedingSchedule: '3/4 cup AM + 3/4 cup PM',
+        approvedTreats: 'Freeze-dried salmon bites',
+        careNotes: 'Friendly with people and pets. Scan tag to contact owner.'
+      } : activePetData;
+
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+      setVal('wizPetName', p.name);
+      setVal('wizPetBreed', p.breed);
+      setVal('wizPetAge', p.age);
+      setVal('wizPetWeight', p.weight);
+      setVal('wizPetPassportId', p.passportId);
+      setVal('wizPetPhoto', p.photo);
+      setVal('wizPetAllergies', p.allergies);
+      setVal('wizPetMeds', p.medications);
+      setVal('wizPetVetName', p.vetName);
+      setVal('wizPetVetPhone', p.vetPhone);
+      setVal('wizPetEmergency', p.emergencyContact);
+      setVal('wizPetMicrochip', p.microchip);
+      setVal('wizPetCurrentFood', p.currentFood);
+      setVal('wizPetFeeding', p.feedingSchedule);
+      setVal('wizPetTreats', p.approvedTreats);
+      setVal('wizPetCareNotes', p.careNotes);
+
+      setPetWizardStep(1);
+      document.getElementById('petProfileWizardModal')?.classList.remove('hidden');
+      renderLucideIcons();
+    }
+
+    function closePetProfileWizard() {
+      document.getElementById('petProfileWizardModal')?.classList.add('hidden');
+    }
+
+    function selectWizardPhotoPreset(url) {
+      const input = document.getElementById('wizPetPhoto');
+      if (input) input.value = url;
+      showToast('Portrait photo selected');
+    }
+
+    function setPetWizardStep(step) {
+      petWizardStep = Math.max(1, Math.min(3, step));
+      [1, 2, 3].forEach(s => {
+        const panel = document.getElementById(`wizStepPanel-${s}`);
+        const tab = document.getElementById(`wizStepTab-${s}`);
+        if (panel) panel.classList.toggle('hidden', s !== petWizardStep);
+        if (tab) {
+          tab.className = s === petWizardStep
+            ? 'py-2 px-2 rounded-xl bg-bark text-white text-center transition'
+            : 'py-2 px-2 rounded-xl bg-sand text-warmGray hover:text-bark text-center transition';
+        }
+      });
+      document.getElementById('wizBackBtn')?.classList.toggle('hidden', petWizardStep === 1);
+      document.getElementById('wizNextBtn')?.classList.toggle('hidden', petWizardStep === 3);
+      document.getElementById('wizSaveBtn')?.classList.toggle('hidden', petWizardStep !== 3);
+    }
+
+    function stepPetWizard(delta) {
+      setPetWizardStep(petWizardStep + delta);
+    }
+
+    async function savePetProfileWizard(e) {
+      e.preventDefault();
+      const getVal = (id, fallback) => {
+        const el = document.getElementById(id);
+        return (el && el.value.trim()) ? el.value.trim() : fallback;
+      };
+
+      const name = getVal('wizPetName', 'Bella');
+      const breed = getVal('wizPetBreed', 'Mixed Breed');
+      const passportId = getVal('wizPetPassportId', `TP-${Math.floor(10000 + Math.random() * 89999)}`);
+      const petKey = petWizardMode === 'create'
+        ? name.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + passportId.slice(-3)
+        : activePetData.id;
+
+      const updatedPet = {
+        id: petKey,
+        dbId: activePetData.dbId || livePetUuidMap[petKey] || null,
+        passportId: passportId,
+        name: name,
+        breed: breed,
+        age: getVal('wizPetAge', '2 yrs'),
+        weight: getVal('wizPetWeight', '25 lbs'),
+        photo: getVal('wizPetPhoto', 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=400&q=80'),
+        allergies: getVal('wizPetAllergies', 'None Known'),
+        medications: getVal('wizPetMeds', 'Heartgard Plus'),
+        vaccines: 'Current',
+        vetName: getVal('wizPetVetName', 'Oakridge Animal Clinic'),
+        vetPhone: getVal('wizPetVetPhone', '(512) 555-0142'),
+        emergencyContact: getVal('wizPetEmergency', 'Sarah Mitchell • (512) 555-0194'),
+        microchip: getVal('wizPetMicrochip', '985-112-0048291'),
+        groomer: activePetData.groomer || 'Bark & Suds Grooming ($65 every 6 wks)',
+        currentFood: getVal('wizPetCurrentFood', 'Purina Pro Plan Sensitive Skin & Stomach'),
+        currentFoodNote: `✓ Tailored daily diet protocol for ${name}`,
+        foodReason1: `Formulated to match ${name}'s sensitivity profile (${getVal('wizPetAllergies', 'None Known')}) with omega-3 support.`,
+        foodReason2: `Gentle prebiotic digestion support tailored for ${breed} daily energy needs.`,
+        feedingSchedule: getVal('wizPetFeeding', '3/4 cup AM + 3/4 cup PM'),
+        approvedTreats: getVal('wizPetTreats', 'Freeze-dried salmon bites'),
+        careNotes: getVal('wizPetCareNotes', 'Scan TailPassport Smart Tag for immediate owner contact.')
+      };
+
+      const sb = getSupabaseClient();
+      if (sb && liveSupabaseUser) {
+        try {
+          const { data: savedRow, error } = await sb
+            .from('pets')
+            .upsert({
+              owner_id: liveSupabaseUser.id,
+              passport_code: updatedPet.passportId,
+              name: updatedPet.name,
+              breed: updatedPet.breed,
+              age: updatedPet.age,
+              weight: updatedPet.weight,
+              photo_url: updatedPet.photo,
+              allergies: updatedPet.allergies,
+              medications: updatedPet.medications,
+              vet_name: updatedPet.vetName,
+              vet_phone: updatedPet.vetPhone,
+              emergency_contact: updatedPet.emergencyContact,
+              microchip_id: updatedPet.microchip,
+              current_food: updatedPet.currentFood,
+              feeding_schedule: updatedPet.feedingSchedule,
+              approved_treats: updatedPet.approvedTreats,
+              care_notes: updatedPet.careNotes
+            }, { onConflict: 'passport_code' })
+            .select()
+            .single();
+          if (!error && savedRow) {
+            updatedPet.dbId = savedRow.id;
+            livePetUuidMap[petKey] = savedRow.id;
+          }
+        } catch (err) {
+          console.warn('Supabase pet save note:', err);
+        }
+      }
+
+      PRESET_PETS[petKey] = updatedPet;
+      activePetData = Object.assign({}, updatedPet);
+      renderPetSwitcherPills();
+      syncPetToHub();
+      closePetProfileWizard();
+      showToast(petWizardMode === 'create'
+        ? `🎉 Created Smart Passport ${passportId} for ${name}!`
+        : `✓ Updated ${name}'s TailPassport profile!`);
+    }
+
+    function startDeepOnboarding() {
+      openPetProfileWizard('edit');
+    }
+
+    function openAddRecordModal() {
+      const form = document.getElementById('addRecordForm');
+      if (form) form.reset();
+      const prov = document.getElementById('recProviderInput');
+      if (prov) prov.value = activePetData.vetName || 'Oakridge Animal Clinic';
+      document.getElementById('addRecordModal')?.classList.remove('hidden');
+      renderLucideIcons();
+    }
+
+    function closeAddRecordModal() {
+      document.getElementById('addRecordModal')?.classList.add('hidden');
+    }
+
+    function filterVaultRecords(category) {
+      activeVaultFilter = category;
+      ['all', 'Vaccination', 'Medication', 'Exam / Lab'].forEach(cat => {
+        const btn = document.getElementById(`vaultFilter-${cat}`);
+        if (btn) {
+          btn.className = cat === category
+            ? 'px-2.5 py-1 rounded-full bg-bark text-white transition'
+            : 'px-2.5 py-1 rounded-full bg-sand text-bark hover:bg-clay transition';
+        }
+      });
+      renderVaultRecords();
+    }
+
+    function renderVaultRecords() {
+      const list = document.getElementById('vaultRecordsList');
+      if (!list) return;
+      const petKey = activePetData.id;
+      if (!petHealthRecords[petKey]) petHealthRecords[petKey] = [];
+      const records = petHealthRecords[petKey].filter(r => activeVaultFilter === 'all' || r.category === activeVaultFilter);
+
+      if (!records.length) {
+        list.innerHTML = `<div class="p-4 rounded-2xl bg-linen border border-clay text-xs text-warmGray text-center">No records in this category for ${activePetData.name} yet. Click <strong>+ Add Health Record</strong> above to log one.</div>`;
+        return;
+      }
+
+      const categoryIcon = {
+        'Vaccination': '💉',
+        'Medication': '💊',
+        'Exam / Lab': '🩺'
+      };
+
+      list.innerHTML = records.map(rec => {
+        const isDueSoon = rec.status === 'Due Soon';
+        return `
+          <div class="p-3.5 rounded-2xl bg-linen border border-clay flex flex-wrap items-center justify-between gap-2.5 text-xs">
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span>${categoryIcon[rec.category] || '📋'}</span>
+                <p class="font-extrabold text-bark">${rec.title}</p>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isDueSoon ? 'bg-butter text-butterDark' : 'bg-sage text-sageDark'}">${rec.status}</span>
+                ${rec.fileName ? `<span class="px-2 py-0.5 rounded-full bg-white border border-clay text-[10px] font-bold text-bark">📎 ${rec.fileName}</span>` : ''}
+              </div>
+              <p class="text-[11px] text-warmGray"><strong class="text-bark">${rec.dueDate}</strong> • ${rec.provider}${rec.notes ? ` • ${rec.notes}` : ''}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="toggleRecordStatus('${rec.id}')" class="px-2.5 py-1 rounded-full bg-white border border-clay hover:border-terracotta text-[10px] font-extrabold text-bark transition">
+                ${isDueSoon ? 'Mark Current' : 'Set Reminder'}
+              </button>
+              <button onclick="deleteVaultRecord('${rec.id}')" class="px-2 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold transition" title="Remove Record">
+                ✕
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleRecordStatus(recId) {
+      const records = petHealthRecords[activePetData.id] || [];
+      const item = records.find(r => r.id === recId);
+      if (!item) return;
+      item.status = item.status === 'Due Soon' ? 'Current' : 'Due Soon';
+      renderVaultRecords();
+      renderHomeProtectionStatus();
+      showToast(`Updated "${item.title}" to ${item.status}`);
+    }
+
+    function deleteVaultRecord(recId) {
+      const records = petHealthRecords[activePetData.id] || [];
+      const idx = records.findIndex(r => r.id === recId);
+      if (idx === -1) return;
+      const removed = records.splice(idx, 1)[0];
+      renderVaultRecords();
+      renderHomeProtectionStatus();
+      showToast(`Removed "${removed.title}" from Health Vault`);
+    }
+
+    function renderHomeProtectionStatus() {
+      const container = document.getElementById('homeProtectionStatusList');
+      if (!container) return;
+      const records = petHealthRecords[activePetData.id] || [];
+      const dueReminders = records.filter(r => r.status === 'Due Soon');
+      const currentVaccines = records.filter(r => r.category === 'Vaccination' && r.status === 'Current');
+
+      const vaccineSummary = currentVaccines.length
+        ? currentVaccines.map(v => v.title.split(' ')[0]).slice(0, 2).join(' & ')
+        : 'Up to date';
+
+      let html = `
+        <div class="p-2.5 sm:p-3 rounded-2xl bg-sage/45 border border-sageDark/15 flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-bark truncate">✅ Vaccinations Current (${currentVaccines.length})</span>
+          <span class="text-[10px] sm:text-[11px] font-semibold text-sageDark shrink-0">${vaccineSummary}</span>
+        </div>
+        <div class="p-2.5 sm:p-3 rounded-2xl bg-sage/45 border border-sageDark/15 flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-bark truncate">✅ ${activePetData.medications || 'Preventatives Active'}</span>
+          <span class="text-[10px] sm:text-[11px] font-semibold text-sageDark shrink-0">Active</span>
+        </div>
+      `;
+
+      if (dueReminders.length) {
+        html += dueReminders.slice(0, 2).map(rem => `
+          <div class="p-2.5 sm:p-3 rounded-2xl bg-butter/45 border border-butterDark/20 flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-bark truncate">⏰ ${rem.title} (${rem.dueDate})</span>
+            <button onclick="switchTab('vault')" class="text-[11px] font-extrabold text-terracotta hover:underline shrink-0">Review →</button>
+          </div>
+        `).join('');
+      } else {
+        html += `
+          <div class="p-2.5 sm:p-3 rounded-2xl bg-butter/45 border border-butterDark/20 flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-bark truncate">⏰ Grooming Due Soon</span>
+            <button onclick="switchTab('services')" class="text-[11px] font-extrabold text-terracotta hover:underline shrink-0">Book →</button>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function renderRecentActivityList() {
+      const container = document.getElementById('homeRecentActivityList');
+      if (!container) return;
+      container.innerHTML = recentCareActivities.slice(0, 3).map((act, idx) => `
+        <div class="flex items-center justify-between gap-2 py-1.5 ${idx < Math.min(recentCareActivities.length, 3) - 1 ? 'border-b border-clay/50' : ''}">
+          <span class="font-semibold text-bark truncate">${act.icon} ${act.text}</span>
+          <span class="text-warmGray text-[10px] shrink-0">${act.time}</span>
+        </div>
+      `).join('');
+    }
+
+    async function saveNewRecord(e) {
+      if (e) e.preventDefault();
+      const category = document.getElementById('recCategoryInput')?.value || 'Vaccination';
+      const status = document.getElementById('recStatusInput')?.value || 'Current';
+      const title = document.getElementById('recTitleInput')?.value.trim();
+      const dueDate = document.getElementById('recDateInput')?.value.trim();
+      const provider = document.getElementById('recProviderInput')?.value.trim() || activePetData.vetName || 'Oakridge Animal Clinic';
+      const notes = document.getElementById('recNotesInput')?.value.trim();
+      const fileInput = document.getElementById('recFileInput');
+      const attachedFile = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+      if (!title || !dueDate) return;
+
+      let uploadedStoragePath = null;
+      const sb = getSupabaseClient();
+      if (sb && liveSupabaseUser) {
+        try {
+          const petDbId = activePetData.dbId || livePetUuidMap[activePetData.id];
+          if (attachedFile && petDbId) {
+            const safeName = attachedFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+            const storagePath = `${liveSupabaseUser.id}/${petDbId}/${Date.now()}_${safeName}`;
+            const { error: uploadErr } = await sb.storage.from('health-records').upload(storagePath, attachedFile);
+            if (!uploadErr) uploadedStoragePath = storagePath;
+          }
+          if (petDbId) {
+            await sb.from('health_records').insert({
+              pet_id: petDbId,
+              category,
+              title,
+              due_date: dueDate,
+              provider,
+              notes,
+              status,
+              file_path: uploadedStoragePath,
+              file_name: attachedFile ? attachedFile.name : null
+            });
+          }
+        } catch (err) {
+          console.warn('Supabase health record sync note:', err);
+        }
+      }
+
+      const petKey = activePetData.id;
+      if (!petHealthRecords[petKey]) petHealthRecords[petKey] = [];
+      petHealthRecords[petKey].unshift({
+        id: `REC-${Math.floor(300 + Math.random() * 699)}`,
+        category,
+        title,
+        dueDate,
+        provider,
+        notes,
+        status,
+        fileName: attachedFile ? attachedFile.name : null
+      });
+
+      if (category === 'Medication') {
+        activePetData.medications = title;
+        const medBadge = document.getElementById('badgeMeds');
+        if (medBadge) medBadge.textContent = title;
+      }
+
+      recentCareActivities.unshift({
+        icon: category === 'Medication' ? '💊' : category === 'Vaccination' ? '💉' : '🩺',
+        text: `${title} added to ${activePetData.name}'s Health Vault`,
+        time: 'Just now'
+      });
+
+      renderVaultRecords();
+      renderHomeProtectionStatus();
+      renderRecentActivityList();
+      closeAddRecordModal();
+      showToast(`✓ Saved "${title}" to ${activePetData.name}'s Health Vault!`);
+    }
+
+    function setPreviewViewport(mode) {
+      viewportMode = mode;
+      const root = document.getElementById('appViewportWrapper');
+      if (!root) return;
+      root.classList.remove('preview-mobile', 'preview-tablet');
+      ['desktop', 'tablet', 'mobile'].forEach(m => {
+        const btn = document.getElementById(`viewBtn-${m}`);
+        if (btn) {
+          btn.className = m === mode
+            ? 'px-2 py-0.5 rounded-full bg-bark text-white transition'
+            : 'px-2 py-0.5 rounded-full hover:bg-sand transition';
+        }
+      });
+      if (mode === 'mobile') {
+        root.classList.add('preview-mobile');
+        root.style.maxWidth = '414px';
+        root.style.margin = '0 auto';
+      } else if (mode === 'tablet') {
+        root.classList.add('preview-tablet');
+        root.style.maxWidth = '820px';
+        root.style.margin = '0 auto';
+      } else {
+        root.style.maxWidth = '';
+        root.style.margin = '';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.onload = async function () {
+      ensureSecondaryTabsMounted();
+      renderPetSwitcherPills();
+      syncPetToHub();
+      selectTagTierPreview('premium');
+      renderLucideIcons();
+
+      const sb = getSupabaseClient();
+      if (sb) {
+        try {
+          const { data: { session } } = await sb.auth.getSession();
+          if (session?.user) {
+            await bootstrapLiveSupabaseSession(session.user);
+          }
+        } catch (err) {
+          console.warn('Supabase session check:', err);
+        }
+      }
+
+      checkInitialScanRoute();
+    };
+  </script>
+</body>
+</html>

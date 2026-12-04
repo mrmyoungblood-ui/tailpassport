@@ -1,0 +1,5 @@
+{
+       "rewrites": [
+         { "source": "/pet/:id", "destination": "/index.html" }
+       ]
+     }

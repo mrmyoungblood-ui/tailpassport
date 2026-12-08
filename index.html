@@ -22,8 +22,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <!-- Lucide Icons (Deferred so it never blocks app scripts) -->
+  <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   <!-- Supabase JS Client (Deferred so preview renders immediately) -->
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
@@ -171,22 +171,20 @@
           </a>
 
           <nav class="hidden md:flex items-center gap-6 text-xs font-bold text-warmGray">
-            <a href="#landingTop" class="text-bark hover:text-terracotta transition">Home</a>
             <a href="#landingFeatures" class="hover:text-terracotta transition">Features</a>
-            <a href="#landingSmartTags" class="hover:text-terracotta transition">Smart Tags</a>
             <a href="#landingPricing" class="hover:text-terracotta transition">Pricing</a>
-            <button onclick="enterInteractiveDemo('home')" class="hover:text-terracotta transition">Demo</button>
           </nav>
 
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5 sm:gap-2">
             <button onclick="enterInteractiveDemo('home')" class="px-3 py-2 rounded-full bg-white border border-clay hover:border-terracotta text-bark text-xs font-extrabold transition">
               ▶ View Demo
             </button>
-            <button onclick="openAuthModal('signin')" class="hidden sm:inline-flex px-3.5 py-2 rounded-full text-bark hover:bg-sand text-xs font-extrabold transition">
+            <button onclick="openAuthModal('signin')" class="px-3 sm:px-3.5 py-2 rounded-full text-bark hover:bg-sand text-xs font-extrabold transition">
               Login
             </button>
-            <button onclick="openAuthModal('signup')" class="px-4 py-2 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold shadow-sm transition">
-              Get Started
+            <button onclick="enterInteractiveDemo('admin')" class="px-3 py-2 rounded-full bg-bark hover:opacity-90 text-white text-xs font-extrabold flex items-center gap-1.5 transition" title="Admin Command Center">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-butter shrink-0"></i>
+              <span class="hidden sm:inline">Admin</span>
             </button>
           </div>
         </div>
@@ -682,8 +680,8 @@
       <!-- Top Sticky Header -->
       <header class="sticky top-0 z-30 bg-linen/95 backdrop-blur-md border-b border-clay">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-1.5">
-          <!-- Brand Mark -->
-          <button onclick="switchTab('home')" class="flex items-center gap-2 text-left min-w-0 shrink">
+          <!-- Brand Mark (Links back to Main Landing Page) -->
+          <button onclick="returnToLandingPage()" class="flex items-center gap-2 text-left min-w-0 shrink hover:opacity-85 transition" title="Back to TailPassport Landing Page">
             <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl bg-terracotta text-white flex items-center justify-center shadow-sm shrink-0">
               <i data-lucide="paw-print" class="w-4 h-4 sm:w-5 sm:h-5"></i>
             </div>
@@ -695,27 +693,16 @@
 
           <!-- Right Action Controls -->
           <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-            <!-- Back to Landing Page Pill -->
-            <button onclick="returnToLandingPage()" class="h-8 sm:h-9 px-2.5 sm:px-3 rounded-full bg-sand hover:bg-clay text-bark text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 border border-clay transition" title="Back to Landing Page">
-              <span>← Landing</span>
+            <!-- Sticky Back to Main Dashboard Pill (Shown on sub-views) -->
+            <button onclick="switchTab('home')" id="headerBackToHomeBtn" class="hidden h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-full bg-bark hover:opacity-90 text-white text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 shadow-xs transition active:scale-95" title="Back to Main Dashboard">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Back</span>
             </button>
 
             <!-- Customer Account / Auth Status Pill -->
             <button onclick="openAuthOrAccount()" id="headerAccountBtn" class="h-8 sm:h-9 px-2 sm:px-3.5 rounded-full bg-white hover:bg-sand text-bark text-xs font-extrabold flex items-center justify-center gap-1.5 border border-clay shadow-xs transition" title="Account, Billing & Sign In">
               <span id="headerUserAvatar" class="w-5 h-5 rounded-full bg-sage text-sageDark text-[10px] font-black flex items-center justify-center shrink-0">SM</span>
               <span id="headerUserName" class="hidden md:inline max-w-[96px] truncate">Sarah M.</span>
-            </button>
-
-            <!-- TailPassport+ Membership Pill -->
-            <button onclick="switchTab('account')" class="h-8 sm:h-9 px-2 sm:px-3.5 rounded-full bg-blush/80 hover:bg-blush text-terracottaDark text-xs font-extrabold flex items-center justify-center gap-1.5 border border-terracotta/25 transition" title="TailPassport+ Care Shield Membership">
-              <i data-lucide="crown" class="w-3.5 h-3.5 text-terracotta shrink-0"></i>
-              <span class="hidden sm:inline" id="headerPlanBadge">Annual+</span>
-            </button>
-
-            <!-- Admin Portal Toggle Pill -->
-            <button onclick="switchTab('admin')" class="h-8 sm:h-9 px-2 sm:px-3 rounded-full bg-bark hover:opacity-90 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition" title="Admin Operations Portal">
-              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-butter shrink-0"></i>
-              <span class="hidden lg:inline">Admin</span>
             </button>
 
             <!-- Fixed 1-Tap Emergency SOS Pill -->
@@ -742,23 +729,15 @@
             </button>
             <button onclick="switchTab('vault')" id="side-vault" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-bark hover:bg-sand font-semibold text-xs transition">
               <i data-lucide="heart-pulse" class="w-4 h-4 shrink-0"></i>
-              <span>Health &amp; Diet Vault</span>
+              <span>Health &amp; Care Vault</span>
             </button>
             <button onclick="switchTab('emergency')" id="side-emergency" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-bark hover:bg-sand font-semibold text-xs transition">
               <i data-lucide="siren" class="w-4 h-4 shrink-0 text-rose-600"></i>
               <span>Emergency &amp; Lost Pet</span>
             </button>
-            <button onclick="switchTab('services')" id="side-services" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-bark hover:bg-sand font-semibold text-xs transition">
-              <i data-lucide="calendar-heart" class="w-4 h-4 shrink-0"></i>
-              <span>Pet Services</span>
-            </button>
             <button onclick="switchTab('account')" id="side-account" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-bark hover:bg-sand font-semibold text-xs transition">
               <i data-lucide="user-cog" class="w-4 h-4 shrink-0"></i>
-              <span>Account &amp; Tag Orders</span>
-            </button>
-            <button onclick="switchTab('admin')" id="side-admin" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-bark hover:bg-sand font-semibold text-xs transition">
-              <i data-lucide="shield-check" class="w-4 h-4 shrink-0 text-terracotta"></i>
-              <span>Admin Command Center</span>
+              <span>Account &amp; Smart Tags</span>
             </button>
           </div>
 
@@ -792,6 +771,15 @@
 
         <!-- Main Tab Content Column -->
         <main id="mainContentColumn" class="lg:col-span-9 space-y-4 sm:space-y-6 min-w-0">
+          <!-- Contextual Back-to-Dashboard Bar (Shown on all sub-views) -->
+          <div id="subViewBackBar" class="hidden flex items-center justify-between gap-2">
+            <button onclick="switchTab('home')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-clay hover:border-terracotta hover:bg-sand text-bark text-xs font-extrabold shadow-xs transition active:scale-95">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-terracotta shrink-0"></i>
+              <span>Back to Dashboard</span>
+            </button>
+            <span id="subViewBreadcrumb" class="text-[11px] font-bold text-warmGray truncate">Home / Smart Pet Passport</span>
+          </div>
+
           <!-- Pet Switcher Strip -->
           <div class="flex items-center justify-between gap-1.5 flex-wrap">
             <div id="petSwitcherPills" class="flex items-center gap-1.5 min-w-0 flex-wrap">
@@ -851,7 +839,7 @@
                     </div>
                     <div class="p-2.5 sm:p-3 rounded-2xl bg-butter/45 border border-butterDark/20 flex items-center justify-between gap-2 text-xs">
                       <span class="font-bold text-bark truncate">⏰ Grooming Due Soon</span>
-                      <button onclick="switchTab('services')" class="text-[11px] font-extrabold text-terracotta hover:underline shrink-0">Book →</button>
+                      <button onclick="switchTab('vault')" class="text-[11px] font-extrabold text-terracotta hover:underline shrink-0">Book →</button>
                     </div>
                   </div>
                 </div>
@@ -884,38 +872,26 @@
                     </button>
                   </div>
 
-                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <button onclick="switchTab('passport')" class="p-3 rounded-2xl warm-card-soft hover:border-terracotta text-left transition active:scale-95">
-                      <span class="text-base block">📋</span>
-                      <p class="text-xs font-extrabold text-bark mt-1">Pet Passport</p>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="switchTab('passport')" class="p-3.5 rounded-2xl warm-card-soft hover:border-terracotta text-left transition active:scale-95 space-y-1">
+                      <span class="text-lg block">📋</span>
+                      <p class="text-xs font-extrabold text-bark">Smart Pet Passport</p>
+                      <p class="text-[10px] text-warmGray leading-snug">QR ID, sharing &amp; privacy</p>
                     </button>
-                    <button onclick="switchTab('vault')" class="p-3 rounded-2xl warm-card-soft hover:border-terracotta text-left transition active:scale-95">
-                      <span class="text-base block">🏥</span>
-                      <p class="text-xs font-extrabold text-bark mt-1">Health Vault</p>
+                    <button onclick="switchTab('vault')" class="p-3.5 rounded-2xl warm-card-soft hover:border-terracotta text-left transition active:scale-95 space-y-1">
+                      <span class="text-lg block">🏥</span>
+                      <p class="text-xs font-extrabold text-bark">Health &amp; Care Vault</p>
+                      <p class="text-[10px] text-warmGray leading-snug">Vaccines, diet &amp; pet services</p>
                     </button>
-                    <button onclick="switchTab('emergency')" class="p-3 rounded-2xl bg-rose-50 border border-rose-200 hover:border-rose-500 text-left transition active:scale-95">
-                      <span class="text-base block">🆘</span>
-                      <p class="text-xs font-extrabold text-rose-800 mt-1">Emergency Help</p>
+                    <button onclick="switchTab('emergency')" class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 hover:border-rose-500 text-left transition active:scale-95 space-y-1">
+                      <span class="text-lg block">🆘</span>
+                      <p class="text-xs font-extrabold text-rose-800">Emergency &amp; Lost Pet</p>
+                      <p class="text-[10px] text-rose-700 leading-snug">Urgent triage, alerts &amp; flyers</p>
                     </button>
-                    <button onclick="openLostPetCenter()" class="p-3 rounded-2xl bg-butter/40 border border-butterDark/25 hover:border-terracotta text-left transition active:scale-95">
-                      <span class="text-base block">📍</span>
-                      <p class="text-xs font-extrabold text-bark mt-1">Lost Pet Alert</p>
-                    </button>
-                    <button onclick="switchTab('account')" class="p-3 rounded-2xl warm-card-soft hover:border-terracotta text-left transition active:scale-95">
-                      <span class="text-base block">⚙️</span>
-                      <p class="text-xs font-extrabold text-bark mt-1">Account</p>
-                    </button>
-                    <button onclick="switchTab('account')" class="p-3 rounded-2xl warm-card-soft hover:border-terracotta text-left transition active:scale-95">
-                      <span class="text-base block">👑</span>
-                      <p class="text-xs font-extrabold text-bark mt-1">Subscription</p>
-                    </button>
-                    <button onclick="switchTab('account')" class="p-3 rounded-2xl warm-card-soft hover:border-terracotta text-left transition active:scale-95">
-                      <span class="text-base block">🏷️</span>
-                      <p class="text-xs font-extrabold text-bark mt-1">Tag Orders</p>
-                    </button>
-                    <button onclick="switchTab('admin')" class="p-3 rounded-2xl bg-bark text-white hover:opacity-90 text-left transition active:scale-95">
-                      <span class="text-base block">🛡️</span>
-                      <p class="text-xs font-extrabold text-white mt-1">Admin Portal</p>
+                    <button onclick="switchTab('account')" class="p-3.5 rounded-2xl warm-card-soft hover:border-terracotta text-left transition active:scale-95 space-y-1">
+                      <span class="text-lg block">⚙️</span>
+                      <p class="text-xs font-extrabold text-bark">Account &amp; Smart Tags</p>
+                      <p class="text-[10px] text-warmGray leading-snug">Plan, 2nd owner &amp; tag orders</p>
                     </button>
                   </div>
                 </div>
@@ -1186,8 +1162,8 @@
             <div class="warm-card rounded-[28px] sm:rounded-[32px] p-5 sm:p-7 space-y-5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-sageDark bg-sage px-2.5 py-1 rounded-full">Complete Medical, Health &amp; Diet Records</span>
-                  <h2 class="font-serif text-2xl font-bold text-bark mt-1.5">Health &amp; Diet Vault</h2>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-sageDark bg-sage px-2.5 py-1 rounded-full">Medical Records, Diet &amp; Pet Services</span>
+                  <h2 class="font-serif text-2xl font-bold text-bark mt-1.5">Health &amp; Care Vault</h2>
                 </div>
                 <button onclick="openAddRecordModal()" class="px-4 py-2 rounded-full bg-terracotta text-white text-xs font-extrabold shadow-xs hover:bg-terracottaDark transition">+ Add Health Record</button>
               </div>
@@ -1242,14 +1218,41 @@
                 </div>
                 <div id="vaultRecordsList" class="space-y-2.5"></div>
               </div>
+
+              <!-- Pet Services & Local Care Providers (Integrated inside Health & Care Vault) -->
+              <div class="pt-4 border-t border-clay space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-sageDark bg-sage px-2.5 py-0.5 rounded-full">Verified Local Providers</span>
+                    <h3 class="font-serif text-lg font-bold text-bark mt-1">Pet Services &amp; Care</h3>
+                    <p class="text-[11px] text-warmGray">Book trusted groomers and walkers and share your pet’s Smart Passport in one tap.</p>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="p-4 rounded-2xl warm-card-soft flex items-center justify-between gap-3">
+                    <div>
+                      <p class="text-sm font-extrabold text-bark">✂️ Bark &amp; Suds Grooming</p>
+                      <p class="text-xs text-warmGray">Full Groom &amp; Deshed • 1.2 mi away</p>
+                    </div>
+                    <button onclick="showToast(`Booking request sent with ${activePetData.name}’s Passport!`)" class="px-3.5 py-2 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-bold transition shrink-0">Book</button>
+                  </div>
+                  <div class="p-4 rounded-2xl warm-card-soft flex items-center justify-between gap-3">
+                    <div>
+                      <p class="text-sm font-extrabold text-bark">🚶 Austin Paws Walkers</p>
+                      <p class="text-xs text-warmGray">Insured GPS Walks • 4.9 ★</p>
+                    </div>
+                    <button onclick="showToast(`Walk inquiry sent with ${activePetData.name}’s care instructions!`)" class="px-3.5 py-2 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-bold transition shrink-0">Book</button>
+                  </div>
+                </div>
+              </div>
             </div>
           </section>
         </main>
       </div>
 
-      <!-- Mobile & Tablet 5-Tab Bottom Navigation Bar -->
+      <!-- Mobile & Tablet 4-Tab Bottom Navigation Bar -->
       <nav id="mobileBottomNav" class="fixed bottom-3 inset-x-0 z-40 px-3 pointer-events-none lg:hidden">
-        <div class="max-w-md mx-auto bg-bark/95 backdrop-blur-xl text-white rounded-full p-1.5 shadow-2xl grid grid-cols-5 gap-0.5 pointer-events-auto border border-white/10">
+        <div class="max-w-md mx-auto bg-bark/95 backdrop-blur-xl text-white rounded-full p-1.5 shadow-2xl grid grid-cols-4 gap-0.5 pointer-events-auto border border-white/10">
           <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center py-2 px-1 rounded-full bg-terracotta text-white font-bold text-[10px] leading-none transition">
             <i data-lucide="home" class="w-4 h-4 mb-1"></i>
             <span>Home</span>
@@ -1266,21 +1269,9 @@
             <i data-lucide="user-cog" class="w-4 h-4 mb-1"></i>
             <span>Account</span>
           </button>
-          <button onclick="switchTab('admin')" id="nav-admin" class="flex flex-col items-center justify-center py-2 px-1 rounded-full text-butter hover:text-white font-semibold text-[10px] leading-none transition">
-            <i data-lucide="shield-check" class="w-4 h-4 mb-1"></i>
-            <span>Admin</span>
-          </button>
         </div>
       </nav>
     </div>
-  </div>
-
-  <!-- Floating Viewport Preview Toggle -->
-  <div class="fixed bottom-20 lg:bottom-4 left-3 z-40 bg-white/95 backdrop-blur border border-clay rounded-full px-2.5 py-1 shadow-md flex items-center gap-1 text-[10px] font-bold text-bark">
-    <span class="text-warmGray pr-1">View:</span>
-    <button onclick="setPreviewViewport('desktop')" id="viewBtn-desktop" class="px-2 py-0.5 rounded-full bg-bark text-white transition">PC</button>
-    <button onclick="setPreviewViewport('tablet')" id="viewBtn-tablet" class="px-2 py-0.5 rounded-full hover:bg-sand transition">Tablet</button>
-    <button onclick="setPreviewViewport('mobile')" id="viewBtn-mobile" class="px-2 py-0.5 rounded-full hover:bg-sand transition">Mobile</button>
   </div>
 
   <!-- Public Scanned QR Preview Modal -->
@@ -1583,18 +1574,20 @@
         <button onclick="setAuthMode('reset')" id="auth-tab-reset" class="py-1.5 rounded-full text-warmGray hover:text-bark transition">Reset Password</button>
       </div>
 
-      <button onclick="handleGoogleSignIn()" id="googleOAuthBtn" class="w-full py-3 px-4 rounded-2xl bg-white border-2 border-clay hover:border-bark text-bark text-xs font-extrabold flex items-center justify-center gap-2.5 shadow-xs transition">
+      <div id="authErrorBanner" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold leading-relaxed"></div>
+
+      <button type="button" onclick="handleGoogleSignIn()" id="googleOAuthBtn" class="w-full py-3 px-4 rounded-2xl bg-white border-2 border-clay hover:border-bark text-bark text-xs font-extrabold flex items-center justify-center gap-2.5 shadow-xs transition">
         <span>Continue with Google</span>
       </button>
 
       <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
         <div id="authNameField" class="hidden">
           <label class="block text-xs font-semibold text-warmGray mb-1">Full Name</label>
-          <input id="authFullNameInput" type="text" placeholder="Sarah Mitchell" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay text-xs font-bold text-bark" />
+          <input id="authFullNameInput" type="text" placeholder="Your Full Name" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay text-xs font-bold text-bark" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-warmGray mb-1">Email Address</label>
-          <input id="authEmailInput" type="email" required value="sarah.mitchell@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay text-xs font-bold text-bark" />
+          <input id="authEmailInput" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay text-xs font-bold text-bark" />
         </div>
         <div id="authPasswordField">
           <div class="flex items-center justify-between mb-1">
@@ -1608,12 +1601,8 @@
         </button>
       </form>
 
-      <div id="activeSessionBox" class="p-3 rounded-2xl bg-linen border border-clay flex items-center justify-between gap-2 text-xs">
-        <div class="min-w-0">
-          <p class="font-bold text-bark truncate" id="sessionUserDisplay">Demo Session: sarah.mitchell@example.com</p>
-          <p class="text-[10px] text-sageDark font-bold">Supabase Cloud Connected • Annual+</p>
-        </div>
-        <button onclick="handleSignOut()" class="px-3 py-1.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-extrabold shrink-0 hover:bg-rose-200 transition">
+      <div id="activeSessionBox" class="pt-1 flex justify-center">
+        <button type="button" onclick="handleSignOut()" class="w-full py-2.5 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold hover:bg-rose-200 transition">
           Sign Out
         </button>
       </div>
@@ -1677,6 +1666,7 @@
     function returnToLandingPage() {
       document.getElementById('demoAppExperience')?.classList.add('hidden');
       document.getElementById('landingExperience')?.classList.remove('hidden');
+      setPreviewViewport('desktop');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -2071,35 +2061,6 @@
         renderSightingsList();
       }
 
-      if (!document.getElementById('tab-services')) {
-        const sec = document.createElement('section');
-        sec.id = 'tab-services';
-        sec.className = 'hidden space-y-5';
-        sec.innerHTML = `
-          <div class="warm-card rounded-[28px] p-5 sm:p-7 space-y-4">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-sageDark bg-sage px-2.5 py-1 rounded-full">Verified Local Providers</span>
-            <h2 class="font-serif text-2xl font-bold text-bark">Pet Services Marketplace</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="p-4 rounded-2xl warm-card-soft flex items-center justify-between gap-3">
-                <div>
-                  <p class="text-sm font-extrabold text-bark">✂️ Bark &amp; Suds Grooming</p>
-                  <p class="text-xs text-warmGray">Full Groom &amp; Deshed • 1.2 mi away</p>
-                </div>
-                <button onclick="showToast('Booking request sent with Minnie’s Passport!')" class="px-3.5 py-2 rounded-full bg-terracotta text-white text-xs font-bold">Book</button>
-              </div>
-              <div class="p-4 rounded-2xl warm-card-soft flex items-center justify-between gap-3">
-                <div>
-                  <p class="text-sm font-extrabold text-bark">🚶 Austin Paws Walkers</p>
-                  <p class="text-xs text-warmGray">Insured GPS Walks • 4.9 ★</p>
-                </div>
-                <button onclick="showToast('Walk inquiry sent with care instructions!')" class="px-3.5 py-2 rounded-full bg-terracotta text-white text-xs font-bold">Book</button>
-              </div>
-            </div>
-          </div>
-        `;
-        mainHost.appendChild(sec);
-      }
-
       if (!document.getElementById('tab-account')) {
         const sec = document.createElement('section');
         sec.id = 'tab-account';
@@ -2291,13 +2252,11 @@
       const nameEl = document.getElementById('headerUserName');
       const sideNameEl = document.getElementById('sidebarCustomerName');
       const welcomeEl = document.getElementById('homeCustomerWelcome');
-      const sessionDisplay = document.getElementById('sessionUserDisplay');
 
       if (avatarEl) avatarEl.textContent = initials;
       if (nameEl) nameEl.textContent = shortName;
       if (sideNameEl) sideNameEl.textContent = `${co.name} (2nd Owner)`;
       if (welcomeEl) welcomeEl.textContent = `Welcome Back, ${parts[0]}`;
-      if (sessionDisplay) sessionDisplay.textContent = `Signed in (2nd Owner): ${co.email}`;
 
       switchTab('home');
       showToast(`Switched session to 2nd Pet Owner: ${co.name}`);
@@ -2381,7 +2340,8 @@
 
     function switchTab(tabName) {
       ensureSecondaryTabsMounted();
-      const allTabs = ['home', 'passport', 'vault', 'emergency', 'services', 'account', 'admin'];
+      if (tabName === 'services') tabName = 'vault';
+      const allTabs = ['home', 'passport', 'vault', 'emergency', 'account', 'admin'];
       allTabs.forEach(t => {
         const panel = document.getElementById(`tab-${t}`);
         if (panel) panel.classList.toggle('hidden', t !== tabName);
@@ -2401,8 +2361,24 @@
         }
       });
 
+      const isSubView = tabName !== 'home';
+      document.getElementById('subViewBackBar')?.classList.toggle('hidden', !isSubView);
+      document.getElementById('headerBackToHomeBtn')?.classList.toggle('hidden', !isSubView);
+      const crumb = document.getElementById('subViewBreadcrumb');
+      if (crumb && isSubView) {
+        const labels = {
+          passport: 'Smart Pet Passport',
+          vault: 'Health & Care Vault',
+          emergency: 'Emergency & Lost Pet',
+          account: 'Account & Smart Tags',
+          admin: 'Admin Command Center'
+        };
+        crumb.textContent = `Home / ${labels[tabName] || tabName}`;
+      }
+
       if (tabName === 'account') renderAccountPortal();
       if (tabName === 'admin') renderAdminPortal();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       renderLucideIcons();
     }
 
@@ -2416,6 +2392,11 @@
 
     function openAuthModal(mode) {
       setAuthMode(mode || 'signin');
+      const errBanner = document.getElementById('authErrorBanner');
+      if (errBanner) {
+        errBanner.textContent = '';
+        errBanner.classList.add('hidden');
+      }
       document.getElementById('authModal')?.classList.remove('hidden');
       renderLucideIcons();
     }
@@ -2425,6 +2406,11 @@
     }
 
     function setAuthMode(mode) {
+      const errBanner = document.getElementById('authErrorBanner');
+      if (errBanner) {
+        errBanner.textContent = '';
+        errBanner.classList.add('hidden');
+      }
       const title = document.getElementById('authModalTitle');
       const nameField = document.getElementById('authNameField');
       const passField = document.getElementById('authPasswordField');
@@ -2472,12 +2458,10 @@
       const nameEl = document.getElementById('headerUserName');
       const sideNameEl = document.getElementById('sidebarCustomerName');
       const authPillEl = document.getElementById('homeAuthStatusPill');
-      const sessionDisplay = document.getElementById('sessionUserDisplay');
       if (avatarEl) avatarEl.textContent = customerSession.initials;
       if (nameEl) nameEl.textContent = customerSession.shortName;
       if (sideNameEl) sideNameEl.textContent = customerSession.name;
       if (authPillEl) authPillEl.textContent = '● Live Supabase Sync';
-      if (sessionDisplay) sessionDisplay.textContent = `Live Session: ${customerSession.email}`;
 
       try {
         await sb.from('profiles').upsert({
@@ -2526,6 +2510,32 @@
             };
           });
           activePetData = Object.assign({}, Object.values(PRESET_PETS)[0]);
+
+          // Load saved Health Vault records for the user's pets
+          const petIds = petsRows.map(r => r.id);
+          const { data: recRows } = await sb
+            .from('health_records')
+            .select('*')
+            .in('pet_id', petIds)
+            .order('created_at', { ascending: false });
+
+          if (recRows) {
+            petIds.forEach(pid => { petHealthRecords[pid] = []; });
+            recRows.forEach(rec => {
+              if (!petHealthRecords[rec.pet_id]) petHealthRecords[rec.pet_id] = [];
+              petHealthRecords[rec.pet_id].push({
+                id: rec.id,
+                category: rec.category,
+                title: rec.title,
+                dueDate: rec.due_date || '',
+                provider: rec.provider || '',
+                notes: rec.notes || '',
+                status: rec.status || 'Current',
+                fileName: rec.file_name || null
+              });
+            });
+          }
+
           renderPetSwitcherPills();
           syncPetToHub();
         }
@@ -2534,21 +2544,50 @@
       }
     }
 
+    function showAuthError(message) {
+      const errBanner = document.getElementById('authErrorBanner');
+      if (errBanner) {
+        errBanner.textContent = message;
+        errBanner.classList.remove('hidden');
+      }
+      showToast(message);
+    }
+
     async function handleGoogleSignIn() {
+      const errBanner = document.getElementById('authErrorBanner');
+      if (errBanner) {
+        errBanner.textContent = '';
+        errBanner.classList.add('hidden');
+      }
       const sb = getSupabaseClient();
       if (!sb) {
-        customerSession.signedIn = true;
-        closeAuthModal();
-        enterInteractiveDemo('home');
-        syncPetToHub();
+        showAuthError('Supabase Auth is still initializing—please refresh the page and try again.');
         return;
       }
-      const { error } = await sb.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: window.location.origin }
-      });
-      if (error) {
-        showToast(`Google OAuth notice: ${error.message}`);
+      try {
+        const redirectUrl = window.location.origin + window.location.pathname;
+        const { data, error } = await sb.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: redirectUrl,
+            queryParams: {
+              prompt: 'select_account',
+              access_type: 'offline'
+            }
+          }
+        });
+        if (error) {
+          const msg = error.message && error.message.toLowerCase().includes('provider')
+            ? 'Google Sign-In is not enabled in Supabase yet. Go to Supabase → Authentication → Sign In / Providers → Google and toggle it ON with your Google Client ID & Secret.'
+            : `Google Sign-In error: ${error.message}`;
+          showAuthError(msg);
+          return;
+        }
+        if (data && data.url) {
+          window.location.assign(data.url);
+        }
+      } catch (err) {
+        showAuthError(`Google Sign-In could not start: ${err.message || err}`);
       }
     }
 
@@ -3275,7 +3314,7 @@
         html += `
           <div class="p-2.5 sm:p-3 rounded-2xl bg-butter/45 border border-butterDark/20 flex items-center justify-between gap-2 text-xs">
             <span class="font-bold text-bark truncate">⏰ Grooming Due Soon</span>
-            <button onclick="switchTab('services')" class="text-[11px] font-extrabold text-terracotta hover:underline shrink-0">Book →</button>
+            <button onclick="switchTab('vault')" class="text-[11px] font-extrabold text-terracotta hover:underline shrink-0">Book →</button>
           </div>
         `;
       }
@@ -3372,26 +3411,8 @@
       const root = document.getElementById('appViewportWrapper');
       if (!root) return;
       root.classList.remove('preview-mobile', 'preview-tablet');
-      ['desktop', 'tablet', 'mobile'].forEach(m => {
-        const btn = document.getElementById(`viewBtn-${m}`);
-        if (btn) {
-          btn.className = m === mode
-            ? 'px-2 py-0.5 rounded-full bg-bark text-white transition'
-            : 'px-2 py-0.5 rounded-full hover:bg-sand transition';
-        }
-      });
-      if (mode === 'mobile') {
-        root.classList.add('preview-mobile');
-        root.style.maxWidth = '414px';
-        root.style.margin = '0 auto';
-      } else if (mode === 'tablet') {
-        root.classList.add('preview-tablet');
-        root.style.maxWidth = '820px';
-        root.style.margin = '0 auto';
-      } else {
-        root.style.maxWidth = '';
-        root.style.margin = '';
-      }
+      root.style.maxWidth = '';
+      root.style.margin = '';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -3402,12 +3423,30 @@
       selectTagTierPreview('premium');
       renderLucideIcons();
 
+      const hasScanRoute = Boolean(
+        window.location.pathname.match(/\/pet\/([A-Za-z0-9-]+)/i) ||
+        window.location.hash.match(/\/pet\/([A-Za-z0-9-]+)/i) ||
+        new URLSearchParams(window.location.search).get('pet')
+      );
+
       const sb = getSupabaseClient();
       if (sb) {
         try {
+          sb.auth.onAuthStateChange(async (event, session) => {
+            if (event === 'SIGNED_IN' && session?.user) {
+              await bootstrapLiveSupabaseSession(session.user);
+              if (!hasScanRoute) {
+                enterInteractiveDemo('home');
+              }
+            }
+          });
+
           const { data: { session } } = await sb.auth.getSession();
           if (session?.user) {
             await bootstrapLiveSupabaseSession(session.user);
+            if (!hasScanRoute) {
+              enterInteractiveDemo('home');
+            }
           }
         } catch (err) {
           console.warn('Supabase session check:', err);

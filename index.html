@@ -2767,6 +2767,291 @@
       });
     }
 
+    function renderObGearChipsState() {
+      document.querySelectorAll('[data-ob-gear]').forEach(btn => {
+        const name = btn.getAttribute('data-ob-gear');
+        const active = onboardingState.gearItems.includes(name);
+        btn.className = active
+          ? 'px-3 py-2 rounded-full bg-bark text-white font-extrabold transition'
+          : 'px-3 py-2 rounded-full bg-linen border border-clay text-bark font-bold hover:border-terracotta transition';
+      });
+    }
+
+    function formatOnboardingAge() {
+      if (onboardingState.ageMode === 'birthday' && onboardingState.birthday) {
+        const bday = new Date(onboardingState.birthday);
+        if (!isNaN(bday.getTime())) {
+          const diffYears = Math.max(0, Math.floor((Date.now() - bday.getTime()) / (365.25 * 24 * 60 * 60 * 1000)));
+          return diffYears === 0 ? 'Under 1 yr' : `${diffYears} ${diffYears === 1 ? 'yr' : 'yrs'}`;
+        }
+      }
+      if (onboardingState.ageMode === 'age' && (onboardingState.ageYears || onboardingState.ageMonths)) {
+        const y = onboardingState.ageYears ? `${onboardingState.ageYears} yrs` : '';
+        const m = onboardingState.ageMonths ? `${onboardingState.ageMonths} mos` : '';
+        return [y, m].filter(Boolean).join(' ') || '2 yrs';
+      }
+      return onboardingState.estimatedAge || 'Young Adult (1–3 yrs)';
+    }
+
+    function buildPetObjectFromOnboarding() {
+      const petName = onboardingState.petName || 'My Pet';
+      const passportId = onboardingState.passportCode || `TP-${Math.floor(10000 + Math.random() * 89999)}`;
+      const petKey = onboardingState.petDbId || (petName.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + passportId.slice(-3));
+      const ownerFullName = [onboardingState.firstName, onboardingState.lastName].filter(Boolean).join(' ') || customerSession.name;
+      const emergencyLine = onboardingState.emergencyPrimary
+        ? `${onboardingState.emergencyPrimary}${onboardingState.emergencyRelationship ? ` (${onboardingState.emergencyRelationship})` : ''}${onboardingState.emergencyPhone ? ` • ${onboardingState.emergencyPhone}` : ''}`
+        : `${ownerFullName}${onboardingState.mobile ? ` • ${onboardingState.mobile}` : ''}`;
+
+      const careBits = [];
+      if (onboardingState.color) careBits.push(`Color: ${onboardingState.color}`);
+      if (onboardingState.gender) careBits.push(`Gender: ${onboardingState.gender}`);
+      if (onboardingState.spayedNeutered) careBits.push(`Spayed/Neutered: ${onboardingState.spayedNeutered}`);
+      if (onboardingState.conditions && onboardingState.conditions !== 'None') careBits.push(`Conditions: ${onboardingState.conditions}`);
+      if (onboardingState.emergencySecondary) careBits.push(`Backup Contact: ${onboardingState.emergencySecondary}`);
+
+      const foodSummary = onboardingState.foodBrand
+        ? `${onboardingState.foodBrand}${onboardingState.foodType ? ` (${onboardingState.foodType})` : ''}`
+        : 'Balanced Daily Diet';
+      const scheduleSummary = [onboardingState.portionSize, onboardingState.feedingSchedule].filter(Boolean).join(' • ') || 'Daily feeding schedule';
+
+      return {
+        id: petKey,
+        dbId: onboardingState.petDbId || livePetUuidMap[petKey] || null,
+        passportId: passportId,
+        name: petName,
+        breed: onboardingState.breed || onboardingState.petType || 'Companion Pet',
+        age: formatOnboardingAge(),
+        weight: onboardingState.weight || 'Weight optional',
+        photo: onboardingState.photoUrl || 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=400&q=80',
+        allergies: onboardingState.allergies || 'None Known',
+        medications: onboardingState.medications || 'None',
+        vaccines: 'Current',
+        vetName: onboardingState.clinicName || onboardingState.vetName || 'Primary Vet Clinic',
+        vetPhone: onboardingState.vetPhone || 'Not added yet',
+        emergencyContact: emergencyLine,
+        microchip: onboardingState.microchip || 'Not added yet',
+        careNotes: careBits.length ? careBits.join(' • ') : 'Scan TailPassport Smart Tag to contact owner.',
+        groomer: onboardingState.wellnessItems.length ? `Routine: ${onboardingState.wellnessItems.join(', ')}` : 'Local Grooming Partner',
+        currentFood: foodSummary,
+        currentFoodNote: onboardingState.allergies && onboardingState.allergies !== 'None' && onboardingState.allergies !== 'None Known'
+          ? `⚠️ Allergy Guard Active (${onboardingState.allergies})`
+          : '✓ Saved from TailPassport Onboarding',
+        foodReason1: 'Allergy-safe formula tailored to your pet’s TailPassport profile.',
+        foodReason2: 'Gentle digestion & skin support recommended for daily wellness.',
+        feedingSchedule: scheduleSummary,
+        approvedTreats: 'Vet-approved healthy treats'
+      };
+    }
+
+    async function autoSaveOnboardingProgress() {
+      collectCurrentOnboardingStep();
+
+      const fullName = [onboardingState.firstName, onboardingState.lastName].filter(Boolean).join(' ');
+      if (fullName) {
+        const parts = fullName.split(/\s+/);
+        customerSession.name = fullName;
+        customerSession.shortName = parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : parts[0];
+        customerSession.initials = parts.map(p => p[0]).join('').slice(0, 2).toUpperCase();
+        const avatarEl = document.getElementById('headerUserAvatar');
+        const nameEl = document.getElementById('headerUserName');
+        const sideNameEl = document.getElementById('sidebarCustomerName');
+        if (avatarEl) avatarEl.textContent = customerSession.initials;
+        if (nameEl) nameEl.textContent = customerSession.shortName;
+        if (sideNameEl) sideNameEl.textContent = customerSession.name;
+      }
+      if (onboardingState.mobile) customerSession.phone = onboardingState.mobile;
+      const addrParts = [onboardingState.address, onboardingState.city, onboardingState.state, onboardingState.zip].filter(Boolean);
+      if (addrParts.length) customerSession.address = addrParts.join(', ');
+
+      const petObj = buildPetObjectFromOnboarding();
+      if (onboardingState.petName || onboardingState.step >= 2) {
+        PRESET_PETS[petObj.id] = petObj;
+        activePetData = Object.assign({}, petObj);
+      }
+
+      const sb = getSupabaseClient();
+      if (sb && liveSupabaseUser) {
+        try {
+          await sb.from('profiles').upsert({
+            id: liveSupabaseUser.id,
+            email: liveSupabaseUser.email,
+            full_name: fullName || customerSession.name,
+            phone: onboardingState.mobile || null,
+            shipping_address: addrParts.length ? addrParts.join(', ') : null
+          }, { onConflict: 'id' });
+        } catch (err) {
+          console.warn('Onboarding profile auto-save note:', err);
+        }
+
+        if (onboardingState.petName || onboardingState.step >= 12) {
+          try {
+            const { data: savedPet, error } = await sb
+              .from('pets')
+              .upsert({
+                owner_id: liveSupabaseUser.id,
+                passport_code: petObj.passportId,
+                name: petObj.name,
+                breed: petObj.breed,
+                age: petObj.age,
+                weight: petObj.weight,
+                photo_url: petObj.photo,
+                allergies: petObj.allergies,
+                medications: petObj.medications,
+                vet_name: petObj.vetName,
+                vet_phone: petObj.vetPhone,
+                emergency_contact: petObj.emergencyContact,
+                microchip_id: petObj.microchip,
+                current_food: petObj.currentFood,
+                feeding_schedule: petObj.feedingSchedule,
+                approved_treats: petObj.approvedTreats,
+                care_notes: petObj.careNotes
+              }, { onConflict: 'passport_code' })
+              .select()
+              .single();
+
+            if (!error && savedPet) {
+              onboardingState.petDbId = savedPet.id;
+              petObj.id = savedPet.id;
+              petObj.dbId = savedPet.id;
+              livePetUuidMap[savedPet.id] = savedPet.id;
+              Object.keys(PRESET_PETS).forEach(k => {
+                if (PRESET_PETS[k].passportId === petObj.passportId && k !== savedPet.id) {
+                  delete PRESET_PETS[k];
+                }
+              });
+              PRESET_PETS[savedPet.id] = petObj;
+              activePetData = Object.assign({}, petObj);
+            }
+          } catch (err) {
+            console.warn('Onboarding pet auto-save note:', err);
+          }
+        }
+      }
+
+      const saveBadge = document.getElementById('obAutoSaveBadge');
+      if (saveBadge) {
+        saveBadge.textContent = '✓ Auto-Saved';
+        saveBadge.classList.remove('hidden');
+      }
+    }
+
+    function renderOnboardingStep(stepNum) {
+      onboardingState.step = Math.max(1, Math.min(13, stepNum));
+      const s = onboardingState.step;
+
+      for (let i = 1; i <= 13; i++) {
+        document.getElementById(`obStep-${i}`)?.classList.toggle('hidden', i !== s);
+      }
+
+      const counterEl = document.getElementById('obStepCounter');
+      const pillEl = document.getElementById('obPassportCodePill');
+      const barEl = document.getElementById('obProgressBar');
+      if (counterEl) counterEl.textContent = `Step ${s} of 13 • ${OB_STEP_TITLES[s] || ''}`;
+      if (pillEl) pillEl.textContent = `Passport #${onboardingState.passportCode}`;
+      if (barEl) barEl.style.width = `${Math.round((s / 13) * 100)}%`;
+
+      const step12Id = document.getElementById('obStep12PassportId');
+      if (step12Id) step12Id.textContent = onboardingState.passportCode;
+
+      document.getElementById('obBackBtn')?.classList.toggle('hidden', s === 1 || s === 13);
+      document.getElementById('obSkipBtn')?.classList.toggle('hidden', s >= 12);
+      document.getElementById('obNextBtn')?.classList.toggle('hidden', s >= 12);
+      document.getElementById('obFooterNav')?.classList.toggle('hidden', s === 13);
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderLucideIcons();
+    }
+
+    function startTailPassportOnboarding(prefillName) {
+      resetOnboardingState(prefillName || customerSession.name);
+      hydrateOnboardingInputs();
+      document.getElementById('landingExperience')?.classList.add('hidden');
+      document.getElementById('demoAppExperience')?.classList.add('hidden');
+      document.getElementById('publicScanRouteExperience')?.classList.add('hidden');
+      document.getElementById('onboardingExperience')?.classList.remove('hidden');
+      renderOnboardingStep(1);
+    }
+
+    async function stepOnboarding(delta) {
+      await autoSaveOnboardingProgress();
+      renderOnboardingStep(onboardingState.step + delta);
+    }
+
+    async function skipOnboardingStep() {
+      await autoSaveOnboardingProgress();
+      if (onboardingState.step >= 12) {
+        await generateMyTailPassport();
+      } else {
+        renderOnboardingStep(onboardingState.step + 1);
+      }
+    }
+
+    async function generateMyTailPassport() {
+      await autoSaveOnboardingProgress();
+      onboardingState.completed = true;
+      onboardingState.inProgress = false;
+
+      const petObj = buildPetObjectFromOnboarding();
+      PRESET_PETS[petObj.id] = petObj;
+      activePetData = Object.assign({}, petObj);
+
+      const url = `https://tailpassport.com/pet/${petObj.passportId}`;
+      const photoEl = document.getElementById('obSuccessPetPhoto');
+      const nameEl = document.getElementById('obSuccessPetName');
+      const idEl = document.getElementById('obSuccessPassportId');
+      const urlEl = document.getElementById('obSuccessUrl');
+      if (photoEl) photoEl.src = petObj.photo;
+      if (nameEl) nameEl.textContent = petObj.name;
+      if (idEl) idEl.textContent = petObj.passportId;
+      if (urlEl) urlEl.textContent = url;
+      renderQrSvg('obSuccessQrBox', url);
+
+      renderOnboardingStep(13);
+      showToast(`🎉 TailPassport ${petObj.passportId} created for ${petObj.name}!`);
+    }
+
+    function completeOnboardingDestination(targetTab) {
+      onboardingState.completed = true;
+      onboardingState.inProgress = false;
+      document.getElementById('onboardingExperience')?.classList.add('hidden');
+      document.getElementById('onboardingResumeBanner')?.classList.add('hidden');
+      document.getElementById('demoAppExperience')?.classList.remove('hidden');
+      renderPetSwitcherPills();
+      syncPetToHub();
+      switchTab(targetTab || 'home');
+    }
+
+    async function exitOnboardingToHub() {
+      await autoSaveOnboardingProgress();
+      const petObj = buildPetObjectFromOnboarding();
+      if (Object.keys(PRESET_PETS).length === 0) {
+        PRESET_PETS[petObj.id] = petObj;
+        activePetData = Object.assign({}, petObj);
+      }
+      document.getElementById('onboardingExperience')?.classList.add('hidden');
+      document.getElementById('demoAppExperience')?.classList.remove('hidden');
+
+      const resumeBanner = document.getElementById('onboardingResumeBanner');
+      const resumeText = document.getElementById('onboardingResumeText');
+      if (resumeBanner && !onboardingState.completed) {
+        resumeBanner.classList.remove('hidden');
+        if (resumeText) {
+          resumeText.textContent = `Paused at Step ${onboardingState.step} of 13 (${OB_STEP_TITLES[onboardingState.step]}). Pick up anytime.`;
+        }
+      }
+      renderPetSwitcherPills();
+      syncPetToHub();
+      switchTab('home');
+      showToast('Progress saved! You can continue setup anytime.');
+    }
+
+    function resumeTailPassportOnboarding() {
+      hydrateOnboardingInputs();
+      document.getElementById('demoAppExperience')?.classList.add('hidden');
+      document.getElementById('onboardingExperience')?.classList.remove('hidden');
+      renderOnboardingStep(onboardingState.step || 1);
+    }
+
     const customerTagOrders = [
       {
         id: 'ORD-9041',
@@ -4458,30 +4743,30 @@
 
       const sb = getSupabaseClient();
       if (sb) {
+        let initialRouteHandled = false;
+        const routeAuthenticatedUser = async (user) => {
+          if (initialRouteHandled || !user) return;
+          initialRouteHandled = true;
+          const res = await bootstrapLiveSupabaseSession(user);
+          if (!hasScanRoute) {
+            if (res?.needsOnboarding) {
+              startTailPassportOnboarding(user.user_metadata?.full_name || '');
+            } else {
+              enterInteractiveDemo('home');
+            }
+          }
+        };
+
         try {
           sb.auth.onAuthStateChange(async (event, session) => {
             if (event === 'SIGNED_IN' && session?.user) {
-              const res = await bootstrapLiveSupabaseSession(session.user);
-              if (!hasScanRoute) {
-                if (res?.needsOnboarding) {
-                  startTailPassportOnboarding(session.user.user_metadata?.full_name || '');
-                } else {
-                  enterInteractiveDemo('home');
-                }
-              }
+              await routeAuthenticatedUser(session.user);
             }
           });
 
           const { data: { session } } = await sb.auth.getSession();
           if (session?.user) {
-            const res = await bootstrapLiveSupabaseSession(session.user);
-            if (!hasScanRoute) {
-              if (res?.needsOnboarding) {
-                startTailPassportOnboarding(session.user.user_metadata?.full_name || '');
-              } else {
-                enterInteractiveDemo('home');
-              }
-            }
+            await routeAuthenticatedUser(session.user);
           }
         } catch (err) {
           console.warn('Supabase session check:', err);

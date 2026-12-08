@@ -674,6 +674,403 @@
     </div>
 
     <!-- ========================================================= -->
+    <!-- 9-STEP CONVERSATIONAL TAILPASSPORT ONBOARDING             -->
+    <!-- ========================================================= -->
+    <div id="onboardingExperience" class="hidden min-h-screen bg-linen pb-16">
+      <!-- Calm Onboarding Top Header -->
+      <header class="sticky top-0 z-30 bg-linen/95 backdrop-blur-md border-b border-clay">
+        <div class="max-w-2xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-2xl bg-terracotta text-white flex items-center justify-center shadow-sm shrink-0">
+              <i data-lucide="paw-print" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <span class="font-serif text-lg font-bold tracking-tight text-bark block leading-none truncate">TailPassport</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-warmGray block mt-0.5 truncate">Peace Of Mind For Pet Owners</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="obAutoSaveBadge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sage text-sageDark text-[10px] font-extrabold">
+              ✓ Auto-Saved
+            </span>
+            <button type="button" onclick="exitOnboardingToHub()" class="px-3 py-1.5 rounded-full bg-white border border-clay hover:border-terracotta text-bark text-[11px] font-extrabold transition">
+              Save &amp; Exit
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="max-w-2xl mx-auto px-4 pt-6 sm:pt-8 space-y-5">
+        <!-- Progress Header & Live Mini Passport Chip -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span id="obStepCounter" class="font-extrabold text-terracotta uppercase tracking-wider text-[11px]">Step 1 of 9 • Owner Profile</span>
+            <span id="obPassportCodePill" class="px-2.5 py-0.5 rounded-full bg-bark text-butter font-mono text-[10px] font-extrabold">Passport #TP-NEW</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-clay/70 overflow-hidden">
+            <div id="obProgressBar" class="h-full rounded-full bg-terracotta transition-all duration-300" style="width: 11%;"></div>
+          </div>
+        </div>
+
+        <!-- Main Conversational Step Card -->
+        <div class="warm-card rounded-[28px] sm:rounded-[32px] p-5 sm:p-8 space-y-6">
+          <!-- STEP 1: OWNER PROFILE -->
+          <div id="obStep-1" class="space-y-5">
+            <div class="space-y-1.5">
+              <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-sageDark bg-sage px-2.5 py-0.5 rounded-full">Step 1 • Owner Profile</span>
+              <h1 class="font-serif text-2xl sm:text-3xl font-bold text-bark">Tell Us About You</h1>
+              <p class="text-xs sm:text-sm text-warmGray leading-relaxed">
+                We'll use this information to help reunite lost pets and build your TailPassport profile.
+              </p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block font-bold text-warmGray mb-1">First Name</label>
+                <input id="obFirstName" type="text" placeholder="e.g., Sarah" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+              </div>
+              <div>
+                <label class="block font-bold text-warmGray mb-1">Last Name</label>
+                <input id="obLastName" type="text" placeholder="e.g., Mitchell" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-warmGray mb-1">Mobile Number</label>
+                <input id="obMobile" type="tel" placeholder="(512) 555-0194" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-warmGray mb-1">Address <span class="font-normal text-warmGray/80">(Optional)</span></label>
+                <input id="obAddress" type="text" placeholder="Street address" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+              </div>
+              <div>
+                <label class="block font-bold text-warmGray mb-1">City</label>
+                <input id="obCity" type="text" placeholder="e.g., Austin" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-bold text-warmGray mb-1">State</label>
+                  <input id="obState" type="text" placeholder="TX" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+                </div>
+                <div>
+                  <label class="block font-bold text-warmGray mb-1">Zip Code</label>
+                  <input id="obZip" type="text" placeholder="78704" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 2: PET PROFILE -->
+          <div id="obStep-2" class="hidden space-y-5">
+            <div class="space-y-1.5">
+              <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-terracotta bg-blush/70 px-2.5 py-0.5 rounded-full">Step 2 • Pet Profile</span>
+              <h1 class="font-serif text-2xl sm:text-3xl font-bold text-bark">Let's Meet Your Pet</h1>
+              <p class="text-xs sm:text-sm text-warmGray">Just the essentials to create their digital TailPassport ID right away.</p>
+            </div>
+            <div class="space-y-3.5 text-xs">
+              <div>
+                <label class="block font-bold text-warmGray mb-1">Pet Name *</label>
+                <input id="obPetName" type="text" placeholder="e.g., Bella, Max, Luna" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+              </div>
+              <div>
+                <label class="block font-bold text-warmGray mb-1.5">Pet Type</label>
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="obPetTypeGroup">
+                  <button type="button" onclick="selectObPetType('Dog')" data-ob-type="Dog" class="py-2.5 px-2 rounded-xl bg-bark text-white font-extrabold text-center transition">🐶 Dog</button>
+                  <button type="button" onclick="selectObPetType('Cat')" data-ob-type="Cat" class="py-2.5 px-2 rounded-xl bg-linen border border-clay text-bark font-bold text-center hover:border-terracotta transition">🐱 Cat</button>
+                  <button type="button" onclick="selectObPetType('Bird')" data-ob-type="Bird" class="py-2.5 px-2 rounded-xl bg-linen border border-clay text-bark font-bold text-center hover:border-terracotta transition">🦜 Bird</button>
+                  <button type="button" onclick="selectObPetType('Rabbit')" data-ob-type="Rabbit" class="py-2.5 px-2 rounded-xl bg-linen border border-clay text-bark font-bold text-center hover:border-terracotta transition">🐰 Rabbit</button>
+                  <button type="button" onclick="selectObPetType('Reptile')" data-ob-type="Reptile" class="py-2.5 px-2 rounded-xl bg-linen border border-clay text-bark font-bold text-center hover:border-terracotta transition">🦎 Reptile</button>
+                  <button type="button" onclick="selectObPetType('Other')" data-ob-type="Other" class="py-2.5 px-2 rounded-xl bg-linen border border-clay text-bark font-bold text-center hover:border-terracotta transition">🐾 Other</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-bold text-warmGray mb-1">Breed</label>
+                  <input id="obPetBreed" type="text" placeholder="e.g., Golden Retriever, Mixed" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+                </div>
+                <div>
+                  <label class="block font-bold text-warmGray mb-1">Gender</label>
+                  <select id="obPetGender" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark">
+                    <option value="">Select gender (optional)</option>
+                    <option value="Female">Female</option>
+                    <option value="Male">Male</option>
+                    <option value="Not Sure">Not Sure</option>
+                  </select>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-linen border border-clay flex items-center gap-3.5">
+                <img id="obPetPhotoPreview" src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=240&q=80" alt="Pet Preview" class="w-16 h-16 rounded-2xl object-cover border-2 border-terracotta/30 shrink-0" />
+                <div class="min-w-0 flex-1 space-y-1.5">
+                  <label class="block font-extrabold text-bark">Pet Photo Upload</label>
+                  <input id="obPetPhotoFile" type="file" accept="image/*" onchange="handleObPhotoUpload(event)" class="w-full text-[11px] font-semibold text-warmGray" />
+                  <p class="text-[10px] text-warmGray">Tip: A clear face photo helps neighbors recognize your pet instantly.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 3: AGE & BIRTHDAY -->
+          <div id="obStep-3" class="hidden space-y-5">
+            <div class="space-y-1.5">
+              <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-terracotta bg-blush/70 px-2.5 py-0.5 rounded-full">Step 3 • Age &amp; Birthday</span>
+              <h1 class="font-serif text-2xl sm:text-3xl font-bold text-bark">How Old Is Your Pet?</h1>
+              <p class="text-xs sm:text-sm text-warmGray">No worries if you adopted them and don't know the exact date—an estimate works great.</p>
+            </div>
+            <div class="space-y-3 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button type="button" onclick="selectObAgeMode('birthday')" id="obAgeMode-birthday" class="py-3 px-3 rounded-2xl bg-bark text-white font-extrabold text-center transition">🎂 I know their birthday</button>
+                <button type="button" onclick="selectObAgeMode('age')" id="obAgeMode-age" class="py-3 px-3 rounded-2xl bg-linen border border-clay text-bark font-bold text-center hover:border-terracotta transition">📅 I know their age</button>
+                <button type="button" onclick="selectObAgeMode('unsure')" id="obAgeMode-unsure" class="py-3 px-3 rounded-2xl bg-linen border border-clay text-bark font-bold text-center hover:border-terracotta transition">💛 I'm not sure</button>
+              </div>
+
+              <div id="obAgePanel-birthday" class="p-4 rounded-2xl bg-linen border border-clay space-y-2">
+                <label class="block font-bold text-warmGray">Birthday</label>
+                <input id="obBirthdayInput" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-clay font-bold text-bark" />
+              </div>
+
+              <div id="obAgePanel-age" class="hidden p-4 rounded-2xl bg-linen border border-clay grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-bold text-warmGray mb-1">Years</label>
+                  <input id="obAgeYearsInput" type="number" min="0" max="40" placeholder="e.g., 3" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-clay font-bold text-bark" />
+                </div>
+                <div>
+                  <label class="block font-bold text-warmGray mb-1">Months (Optional)</label>
+                  <input id="obAgeMonthsInput" type="number" min="0" max="11" placeholder="e.g., 6" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-clay font-bold text-bark" />
+                </div>
+              </div>
+
+              <div id="obAgePanel-unsure" class="hidden p-4 rounded-2xl bg-linen border border-clay space-y-2">
+                <label class="block font-bold text-warmGray">Estimated Age / Life Stage</label>
+                <select id="obEstimatedAgeInput" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-clay font-bold text-bark">
+                  <option value="Puppy / Kitten (Under 1 yr)">Puppy / Kitten (Under 1 yr)</option>
+                  <option value="Young Adult (1–3 yrs)" selected>Young Adult (1–3 yrs)</option>
+                  <option value="Adult (4–7 yrs)">Adult (4–7 yrs)</option>
+                  <option value="Senior (8+ yrs)">Senior (8+ yrs)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 4: TAILPASSPORT PROFILE -->
+          <div id="obStep-4" class="hidden space-y-5">
+            <div class="space-y-1.5">
+              <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-sageDark bg-sage px-2.5 py-0.5 rounded-full">Step 4 • TailPassport Profile</span>
+              <h1 class="font-serif text-2xl sm:text-3xl font-bold text-bark">Let's Build Their TailPassport</h1>
+              <p class="text-xs sm:text-sm text-warmGray">All fields below are optional—add whatever you have handy right now.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block font-bold text-warmGray mb-1">Weight</label>
+                <input id="obWeight" type="text" placeholder="e.g., 28 lbs" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+              </div>
+              <div>
+                <label class="block font-bold text-warmGray mb-1">Color / Markings</label>
+                <input id="obColor" type="text" placeholder="e.g., Golden / White chest" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+              </div>
+              <div>
+                <label class="block font-bold text-warmGray mb-1">Microchip Number</label>
+                <input id="obMicrochip" type="text" placeholder="e.g., 985-112-0048291" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-mono font-bold text-bark" />
+              </div>
+              <div>
+                <label class="block font-bold text-warmGray mb-1">Spayed / Neutered</label>
+                <select id="obSpayedNeutered" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark">
+                  <option value="">Prefer not to say / Skip</option>
+                  <option value="Yes">Yes</option>
+                  <option value="No">No</option>
+                  <option value="Not Sure">Not Sure</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 5: VETERINARY INFORMATION -->
+          <div id="obStep-5" class="hidden space-y-5">
+            <div class="space-y-1.5">
+              <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-sageDark bg-sage px-2.5 py-0.5 rounded-full">Step 5 • Veterinary Information</span>
+              <h1 class="font-serif text-2xl sm:text-3xl font-bold text-bark">Who Takes Care Of Your Pet?</h1>
+              <p class="text-xs sm:text-sm text-warmGray">Adding your vet puts their clinic number one tap away during emergencies.</p>
+            </div>
+            <div class="space-y-3 text-xs">
+              <div>
+                <label class="block font-bold text-warmGray mb-1">Vet Name</label>
+                <input id="obVetName" type="text" placeholder="e.g., Dr. Hannah Brooks" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+              </div>
+              <div>
+                <label class="block font-bold text-warmGray mb-1">Clinic Name</label>
+                <input id="obClinicName" type="text" placeholder="e.g., Oakridge Animal Clinic" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+              </div>
+              <div>
+                <label class="block font-bold text-warmGray mb-1">Phone Number</label>
+                <input id="obVetPhone" type="tel" placeholder="(512) 555-0142" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 6: HEALTH RECORDS -->
+          <div id="obStep-6" class="hidden space-y-5">
+            <div class="space-y-1.5">
+              <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-sageDark bg-sage px-2.5 py-0.5 rounded-full">Step 6 • Health Records</span>
+              <h1 class="font-serif text-2xl sm:text-3xl font-bold text-bark">Upload Health Records</h1>
+              <p class="text-xs sm:text-sm text-warmGray">Keep important paperwork safe in your private Health Vault. <strong>You can upload records later anytime.</strong></p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <label class="p-3.5 rounded-2xl bg-linen border border-clay hover:border-terracotta cursor-pointer text-center space-y-1 transition">
+                <span class="text-xl block">📷</span>
+                <span class="font-extrabold text-bark block">Camera Scan</span>
+                <span class="text-[10px] text-warmGray block">Snap a photo</span>
+                <input type="file" accept="image/*" capture="environment" onchange="handleObRecordFiles(event, 'Camera Scan')" class="hidden" />
+              </label>
+              <label class="p-3.5 rounded-2xl bg-linen border border-clay hover:border-terracotta cursor-pointer text-center space-y-1 transition">
+                <span class="text-xl block">📄</span>
+                <span class="font-extrabold text-bark block">PDF Upload</span>
+                <span class="text-[10px] text-warmGray block">Vet PDFs</span>
+                <input type="file" accept=".pdf,application/pdf" multiple onchange="handleObRecordFiles(event, 'PDF Upload')" class="hidden" />
+              </label>
+              <label class="p-3.5 rounded-2xl bg-linen border border-clay hover:border-terracotta cursor-pointer text-center space-y-1 transition">
+                <span class="text-xl block">🖼️</span>
+                <span class="font-extrabold text-bark block">Image Upload</span>
+                <span class="text-[10px] text-warmGray block">Gallery photos</span>
+                <input type="file" accept="image/*" multiple onchange="handleObRecordFiles(event, 'Image Upload')" class="hidden" />
+              </label>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-sand/70 border border-clay text-[11px] text-warmGray space-y-1">
+              <p class="font-extrabold text-bark">Great records to keep handy:</p>
+              <p>• Vaccination Records • Prescriptions • Medical Records • Adoption Papers</p>
+            </div>
+            <div id="obUploadedRecordsList" class="space-y-1.5 text-xs"></div>
+          </div>
+
+          <!-- STEP 7: MEDICATIONS & ALLERGIES -->
+          <div id="obStep-7" class="hidden space-y-5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="space-y-1.5">
+                <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-full">Step 7 • Medications &amp; Allergies</span>
+                <h1 class="font-serif text-2xl sm:text-3xl font-bold text-bark">Anything We Should Know?</h1>
+                <p class="text-xs sm:text-sm text-warmGray">Shown prominently on your pet's emergency passport if they ever need urgent care.</p>
+              </div>
+              <button type="button" onclick="fillObHealthNone()" class="px-3 py-1.5 rounded-full bg-sage text-sageDark text-[11px] font-extrabold hover:opacity-90 transition shrink-0">
+                ✓ None
+              </button>
+            </div>
+            <div class="space-y-3 text-xs">
+              <div>
+                <label class="block font-bold text-warmGray mb-1">Allergies</label>
+                <input id="obAllergies" type="text" placeholder="e.g., Chicken, Wheat, Pollen (or None)" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+              </div>
+              <div>
+                <label class="block font-bold text-warmGray mb-1">Current Medications</label>
+                <input id="obMedications" type="text" placeholder="e.g., Heartgard Plus, Apoquel (or None)" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+              </div>
+              <div>
+                <label class="block font-bold text-warmGray mb-1">Medical Conditions</label>
+                <input id="obConditions" type="text" placeholder="e.g., Sensitive stomach, Mild arthritis (or None)" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 8: FEEDING PROFILE -->
+          <div id="obStep-8" class="hidden space-y-5">
+            <div class="space-y-1.5">
+              <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-terracotta bg-blush/70 px-2.5 py-0.5 rounded-full">Step 8 • Feeding Profile</span>
+              <h1 class="font-serif text-2xl sm:text-3xl font-bold text-bark">What's In Their Bowl?</h1>
+              <p class="text-xs sm:text-sm text-warmGray">Great for pet sitters, boarding, and spotting allergy-safe upgrades.</p>
+            </div>
+            <div class="space-y-3.5 text-xs">
+              <div>
+                <label class="block font-bold text-warmGray mb-1">Food Brand</label>
+                <input id="obFoodBrand" type="text" placeholder="e.g., Purina Pro Plan, Blue Buffalo, Farmer's Dog" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+              </div>
+              <div>
+                <label class="block font-bold text-warmGray mb-1.5">Food Type</label>
+                <div class="grid grid-cols-3 sm:grid-cols-5 gap-2" id="obFoodTypeGroup">
+                  <button type="button" onclick="selectObFoodType('Dry')" data-ob-food="Dry" class="py-2 px-2 rounded-xl bg-bark text-white font-extrabold text-center transition">Dry</button>
+                  <button type="button" onclick="selectObFoodType('Wet')" data-ob-food="Wet" class="py-2 px-2 rounded-xl bg-linen border border-clay text-bark font-bold text-center hover:border-terracotta transition">Wet</button>
+                  <button type="button" onclick="selectObFoodType('Fresh')" data-ob-food="Fresh" class="py-2 px-2 rounded-xl bg-linen border border-clay text-bark font-bold text-center hover:border-terracotta transition">Fresh</button>
+                  <button type="button" onclick="selectObFoodType('Raw')" data-ob-food="Raw" class="py-2 px-2 rounded-xl bg-linen border border-clay text-bark font-bold text-center hover:border-terracotta transition">Raw</button>
+                  <button type="button" onclick="selectObFoodType('Mixed')" data-ob-food="Mixed" class="py-2 px-2 rounded-xl bg-linen border border-clay text-bark font-bold text-center hover:border-terracotta transition">Mixed</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-bold text-warmGray mb-1">Feeding Schedule</label>
+                  <input id="obFeedingSchedule" type="text" placeholder="e.g., Twice daily (7 AM &amp; 6 PM)" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+                </div>
+                <div>
+                  <label class="block font-bold text-warmGray mb-1">Portion Size</label>
+                  <input id="obPortionSize" type="text" placeholder="e.g., 3/4 cup per meal" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-linen border border-clay space-y-2.5">
+                <p class="font-extrabold text-bark">Are you happy with your pet's current food?</p>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" onclick="selectObFoodHappy('Yes')" id="obFoodHappy-Yes" class="py-2 rounded-xl bg-white border border-clay text-bark font-bold hover:border-terracotta transition">Yes</button>
+                  <button type="button" onclick="selectObFoodHappy('No')" id="obFoodHappy-No" class="py-2 rounded-xl bg-white border border-clay text-bark font-bold hover:border-terracotta transition">No</button>
+                  <button type="button" onclick="selectObFoodHappy('Not Sure')" id="obFoodHappy-Not Sure" class="py-2 rounded-xl bg-white border border-clay text-bark font-bold hover:border-terracotta transition">Not Sure</button>
+                </div>
+                <div id="obFoodRecFollowup" class="hidden pt-2 border-t border-clay space-y-2">
+                  <p class="font-extrabold text-terracottaDark">Would you like TailPassport food recommendations?</p>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="selectObFoodRec('Yes')" id="obFoodRec-Yes" class="py-2 rounded-xl bg-terracotta text-white font-extrabold transition">Yes, please!</button>
+                    <button type="button" onclick="selectObFoodRec('Not Right Now')" id="obFoodRec-Not Right Now" class="py-2 rounded-xl bg-white border border-clay text-bark font-bold transition">Not Right Now</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 9: GROOMING & WELLNESS -->
+          <div id="obStep-9" class="hidden space-y-5">
+            <div class="space-y-1.5">
+              <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-sageDark bg-sage px-2.5 py-0.5 rounded-full">Step 9 • Grooming &amp; Wellness</span>
+              <h1 class="font-serif text-2xl sm:text-3xl font-bold text-bark">Coat &amp; Wellness Care</h1>
+              <p class="text-xs sm:text-sm text-warmGray">Select all that apply to your pet's regular routine.</p>
+            </div>
+            <div class="space-y-4 text-xs">
+              <div class="flex flex-wrap gap-2" id="obWellnessChips">
+                <button type="button" onclick="toggleObWellnessItem('Shampoo')" data-ob-well="Shampoo" class="px-3.5 py-2 rounded-full bg-linen border border-clay text-bark font-bold hover:border-terracotta transition">🫧 Shampoo</button>
+                <button type="button" onclick="toggleObWellnessItem('Conditioner')" data-ob-well="Conditioner" class="px-3.5 py-2 rounded-full bg-linen border border-clay text-bark font-bold hover:border-terracotta transition">✨ Conditioner</button>
+                <button type="button" onclick="toggleObWellnessItem('Dental Care')" data-ob-well="Dental Care" class="px-3.5 py-2 rounded-full bg-linen border border-clay text-bark font-bold hover:border-terracotta transition">🦷 Dental Care</button>
+                <button type="button" onclick="toggleObWellnessItem('Supplements')" data-ob-well="Supplements" class="px-3.5 py-2 rounded-full bg-linen border border-clay text-bark font-bold hover:border-terracotta transition">💊 Supplements</button>
+                <button type="button" onclick="toggleObWellnessItem('Vitamins')" data-ob-well="Vitamins" class="px-3.5 py-2 rounded-full bg-linen border border-clay text-bark font-bold hover:border-terracotta transition">🌿 Vitamins</button>
+                <button type="button" onclick="toggleObWellnessItem('Joint Support')" data-ob-well="Joint Support" class="px-3.5 py-2 rounded-full bg-linen border border-clay text-bark font-bold hover:border-terracotta transition">🦴 Joint Support</button>
+                <button type="button" onclick="toggleObWellnessItem('Skin & Coat Care')" data-ob-well="Skin & Coat Care" class="px-3.5 py-2 rounded-full bg-linen border border-clay text-bark font-bold hover:border-terracotta transition">🐾 Skin &amp; Coat Care</button>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-linen border border-clay space-y-2.5">
+                <p class="font-extrabold text-bark">Would you like TailPassport wellness recommendations?</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="selectObWellnessRec('Yes')" id="obWellRec-Yes" class="py-2.5 rounded-xl bg-bark text-white font-extrabold transition">Yes</button>
+                  <button type="button" onclick="selectObWellnessRec('No')" id="obWellRec-No" class="py-2.5 rounded-xl bg-white border border-clay text-bark font-bold hover:border-terracotta transition">No</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Unified Onboarding Footer Controls -->
+          <div class="pt-4 border-t border-clay flex flex-wrap items-center justify-between gap-2.5">
+            <button type="button" id="obBackBtn" onclick="stepOnboarding(-1)" class="hidden px-4 py-2.5 rounded-full bg-sand hover:bg-clay text-bark text-xs font-extrabold transition">
+              ← Back
+            </button>
+            <div class="ml-auto flex items-center gap-2">
+              <button type="button" id="obSkipBtn" onclick="skipOnboardingStep()" class="px-4 py-2.5 rounded-full bg-white border border-clay hover:border-terracotta text-warmGray hover:text-bark text-xs font-bold transition">
+                Skip For Now
+              </button>
+              <button type="button" id="obNextBtn" onclick="stepOnboarding(1)" class="px-6 py-2.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold shadow-sm transition">
+                Save &amp; Continue →
+              </button>
+              <button type="button" id="obFinishBtn" onclick="finishTailPassportOnboarding()" class="hidden px-6 py-2.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold shadow-md transition">
+                🎉 Complete TailPassport →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-center text-[11px] font-semibold text-warmGray">
+          Your progress auto-saves after every step. You can update or complete any details anytime from your Member Hub.
+        </p>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
     <!-- MEMBER APP DEMO                                           -->
     <!-- ========================================================= -->
     <div id="demoAppExperience" class="hidden min-h-screen pb-24 lg:pb-12">
@@ -805,6 +1202,20 @@
 
           <!-- ==================== TAB 1: HOME DASHBOARD ==================== -->
           <section id="tab-home" class="space-y-4 sm:space-y-6">
+            <!-- Gentle Resume Onboarding Banner (Shown if user exited onboarding early) -->
+            <div id="onboardingResumeBanner" class="hidden warm-card rounded-[24px] p-4 bg-blush/50 border-terracotta/30 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-xl shrink-0">🐾</span>
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold text-bark">Finish building your TailPassport protection plan</p>
+                  <p id="onboardingResumeText" class="text-[11px] text-warmGray">Pick up right where you left off—it only takes a minute.</p>
+                </div>
+              </div>
+              <button onclick="resumeTailPassportOnboarding()" class="px-4 py-2 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold shadow-xs transition shrink-0">
+                Continue Setup →
+              </button>
+            </div>
+
             <div id="homeTopGrid" class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 items-start">
               <!-- Left Column: Welcome & Today's Status -->
               <div id="homeWelcomeCol" class="md:col-span-6 warm-card rounded-[24px] sm:rounded-[32px] p-4 sm:p-7 space-y-4">
@@ -1654,8 +2065,14 @@
     }
 
     function enterInteractiveDemo(initialTab) {
+      if (!liveSupabaseUser && Object.keys(PRESET_PETS).length === 0) {
+        restoreDemoPets();
+      }
       document.getElementById('landingExperience')?.classList.add('hidden');
+      document.getElementById('onboardingExperience')?.classList.add('hidden');
       document.getElementById('demoAppExperience')?.classList.remove('hidden');
+      renderPetSwitcherPills();
+      syncPetToHub();
       switchTab(initialTab || 'home');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       showToast(liveSupabaseUser
@@ -1665,6 +2082,7 @@
 
     function returnToLandingPage() {
       document.getElementById('demoAppExperience')?.classList.add('hidden');
+      document.getElementById('onboardingExperience')?.classList.add('hidden');
       document.getElementById('landingExperience')?.classList.remove('hidden');
       setPreviewViewport('desktop');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1757,6 +2175,585 @@
     };
 
     let activePetData = Object.assign({}, PRESET_PETS.minnie);
+
+    const DEFAULT_DEMO_PETS = JSON.parse(JSON.stringify(PRESET_PETS));
+    function restoreDemoPets() {
+      Object.keys(PRESET_PETS).forEach(k => delete PRESET_PETS[k]);
+      Object.entries(DEFAULT_DEMO_PETS).forEach(([k, v]) => {
+        PRESET_PETS[k] = Object.assign({}, v);
+      });
+      activePetData = Object.assign({}, PRESET_PETS.minnie);
+    }
+
+    // =========================================================
+    // 9-STEP CONVERSATIONAL TAILPASSPORT ONBOARDING ENGINE
+    // =========================================================
+    const OB_STEP_TITLES = [
+      '',
+      'Owner Profile',
+      'Pet Profile',
+      'Age & Birthday',
+      'TailPassport Profile',
+      'Veterinary Information',
+      'Health Records',
+      'Medications & Allergies',
+      'Feeding Profile',
+      'Grooming & Wellness'
+    ];
+
+    let onboardingState = {
+      step: 1,
+      completed: false,
+      inProgress: false,
+      passportCode: `TP-${Math.floor(10000 + Math.random() * 89999)}`,
+      petDbId: null,
+      firstName: '',
+      lastName: '',
+      mobile: '',
+      address: '',
+      city: '',
+      state: '',
+      zip: '',
+      petName: '',
+      petType: 'Dog',
+      breed: '',
+      gender: '',
+      photoUrl: 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=400&q=80',
+      ageMode: 'birthday',
+      birthday: '',
+      ageYears: '',
+      ageMonths: '',
+      estimatedAge: 'Young Adult (1–3 yrs)',
+      weight: '',
+      color: '',
+      microchip: '',
+      spayedNeutered: '',
+      vetName: '',
+      clinicName: '',
+      vetPhone: '',
+      uploadedRecords: [],
+      allergies: '',
+      medications: '',
+      conditions: '',
+      foodBrand: '',
+      foodType: 'Dry',
+      feedingSchedule: '',
+      portionSize: '',
+      foodHappy: '',
+      wantsFoodRecs: '',
+      wellnessItems: [],
+      wantsWellnessRecs: 'Yes'
+    };
+
+    function resetOnboardingState(prefillName) {
+      const parts = (prefillName || '').trim().split(/\s+/);
+      onboardingState = {
+        step: 1,
+        completed: false,
+        inProgress: true,
+        passportCode: `TP-${Math.floor(10000 + Math.random() * 89999)}`,
+        petDbId: null,
+        firstName: parts[0] || '',
+        lastName: parts.slice(1).join(' ') || '',
+        mobile: '',
+        address: '',
+        city: '',
+        state: '',
+        zip: '',
+        petName: '',
+        petType: 'Dog',
+        breed: '',
+        gender: '',
+        photoUrl: 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=400&q=80',
+        ageMode: 'birthday',
+        birthday: '',
+        ageYears: '',
+        ageMonths: '',
+        estimatedAge: 'Young Adult (1–3 yrs)',
+        weight: '',
+        color: '',
+        microchip: '',
+        spayedNeutered: '',
+        vetName: '',
+        clinicName: '',
+        vetPhone: '',
+        uploadedRecords: [],
+        allergies: '',
+        medications: '',
+        conditions: '',
+        foodBrand: '',
+        foodType: 'Dry',
+        feedingSchedule: '',
+        portionSize: '',
+        foodHappy: '',
+        wantsFoodRecs: '',
+        wellnessItems: [],
+        wantsWellnessRecs: 'Yes'
+      };
+    }
+
+    function hydrateOnboardingInputs() {
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      setVal('obFirstName', onboardingState.firstName);
+      setVal('obLastName', onboardingState.lastName);
+      setVal('obMobile', onboardingState.mobile);
+      setVal('obAddress', onboardingState.address);
+      setVal('obCity', onboardingState.city);
+      setVal('obState', onboardingState.state);
+      setVal('obZip', onboardingState.zip);
+      setVal('obPetName', onboardingState.petName);
+      setVal('obPetBreed', onboardingState.breed);
+      setVal('obPetGender', onboardingState.gender);
+      setVal('obBirthdayInput', onboardingState.birthday);
+      setVal('obAgeYearsInput', onboardingState.ageYears);
+      setVal('obAgeMonthsInput', onboardingState.ageMonths);
+      setVal('obEstimatedAgeInput', onboardingState.estimatedAge);
+      setVal('obWeight', onboardingState.weight);
+      setVal('obColor', onboardingState.color);
+      setVal('obMicrochip', onboardingState.microchip);
+      setVal('obSpayedNeutered', onboardingState.spayedNeutered);
+      setVal('obVetName', onboardingState.vetName);
+      setVal('obClinicName', onboardingState.clinicName);
+      setVal('obVetPhone', onboardingState.vetPhone);
+      setVal('obAllergies', onboardingState.allergies);
+      setVal('obMedications', onboardingState.medications);
+      setVal('obConditions', onboardingState.conditions);
+      setVal('obFoodBrand', onboardingState.foodBrand);
+      setVal('obFeedingSchedule', onboardingState.feedingSchedule);
+      setVal('obPortionSize', onboardingState.portionSize);
+
+      const preview = document.getElementById('obPetPhotoPreview');
+      if (preview) preview.src = onboardingState.photoUrl;
+      selectObPetType(onboardingState.petType || 'Dog');
+      selectObAgeMode(onboardingState.ageMode || 'birthday');
+      selectObFoodType(onboardingState.foodType || 'Dry');
+      if (onboardingState.foodHappy) selectObFoodHappy(onboardingState.foodHappy);
+      if (onboardingState.wantsWellnessRecs) selectObWellnessRec(onboardingState.wantsWellnessRecs);
+      renderObUploadedRecords();
+    }
+
+    function collectCurrentOnboardingStep() {
+      const getVal = (id) => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+      onboardingState.firstName = getVal('obFirstName');
+      onboardingState.lastName = getVal('obLastName');
+      onboardingState.mobile = getVal('obMobile');
+      onboardingState.address = getVal('obAddress');
+      onboardingState.city = getVal('obCity');
+      onboardingState.state = getVal('obState');
+      onboardingState.zip = getVal('obZip');
+      onboardingState.petName = getVal('obPetName');
+      onboardingState.breed = getVal('obPetBreed');
+      onboardingState.gender = getVal('obPetGender');
+      onboardingState.birthday = getVal('obBirthdayInput');
+      onboardingState.ageYears = getVal('obAgeYearsInput');
+      onboardingState.ageMonths = getVal('obAgeMonthsInput');
+      onboardingState.estimatedAge = getVal('obEstimatedAgeInput') || 'Young Adult (1–3 yrs)';
+      onboardingState.weight = getVal('obWeight');
+      onboardingState.color = getVal('obColor');
+      onboardingState.microchip = getVal('obMicrochip');
+      onboardingState.spayedNeutered = getVal('obSpayedNeutered');
+      onboardingState.vetName = getVal('obVetName');
+      onboardingState.clinicName = getVal('obClinicName');
+      onboardingState.vetPhone = getVal('obVetPhone');
+      onboardingState.allergies = getVal('obAllergies');
+      onboardingState.medications = getVal('obMedications');
+      onboardingState.conditions = getVal('obConditions');
+      onboardingState.foodBrand = getVal('obFoodBrand');
+      onboardingState.feedingSchedule = getVal('obFeedingSchedule');
+      onboardingState.portionSize = getVal('obPortionSize');
+    }
+
+    function computeObAgeLabel() {
+      if (onboardingState.ageMode === 'birthday' && onboardingState.birthday) {
+        const bday = new Date(onboardingState.birthday);
+        const diffYrs = Math.max(0, Math.floor((Date.now() - bday.getTime()) / (365.25 * 24 * 3600 * 1000)));
+        return diffYrs > 0 ? `${diffYrs} yrs (DOB ${onboardingState.birthday})` : `DOB ${onboardingState.birthday}`;
+      }
+      if (onboardingState.ageMode === 'age' && (onboardingState.ageYears || onboardingState.ageMonths)) {
+        const y = onboardingState.ageYears ? `${onboardingState.ageYears} yrs` : '';
+        const m = onboardingState.ageMonths ? `${onboardingState.ageMonths} mos` : '';
+        return [y, m].filter(Boolean).join(' ');
+      }
+      return onboardingState.estimatedAge || 'Estimated Adult';
+    }
+
+    function buildPetObjectFromOnboarding() {
+      const fullName = [onboardingState.firstName, onboardingState.lastName].filter(Boolean).join(' ') || customerSession.name;
+      const petName = onboardingState.petName || 'My Pet';
+      const breedLine = onboardingState.breed
+        ? `${onboardingState.breed}${onboardingState.gender ? ' • ' + onboardingState.gender : ''}`
+        : `${onboardingState.petType || 'Pet'}${onboardingState.gender ? ' • ' + onboardingState.gender : ''}`;
+      const vetDisplay = [onboardingState.clinicName, onboardingState.vetName].filter(Boolean).join(' — ') || 'Add Vet Clinic Anytime';
+      const notesParts = [];
+      if (onboardingState.color) notesParts.push(`Color: ${onboardingState.color}`);
+      if (onboardingState.spayedNeutered) notesParts.push(`Spayed/Neutered: ${onboardingState.spayedNeutered}`);
+      if (onboardingState.conditions && onboardingState.conditions.toLowerCase() !== 'none') {
+        notesParts.push(`Conditions: ${onboardingState.conditions}`);
+      }
+      if (onboardingState.wellnessItems.length) {
+        notesParts.push(`Wellness routine: ${onboardingState.wellnessItems.join(', ')}`);
+      }
+      const foodLabel = [onboardingState.foodBrand, onboardingState.foodType].filter(Boolean).join(' • ') || 'Daily Diet Not Set Yet';
+      const feedSched = [onboardingState.portionSize, onboardingState.feedingSchedule].filter(Boolean).join(' • ') || 'Set feeding schedule anytime';
+
+      return {
+        id: onboardingState.petDbId || `pet_${onboardingState.passportCode.toLowerCase()}`,
+        dbId: onboardingState.petDbId,
+        passportId: onboardingState.passportCode,
+        name: petName,
+        breed: breedLine,
+        age: computeObAgeLabel(),
+        weight: onboardingState.weight || 'Not set',
+        photo: onboardingState.photoUrl,
+        allergies: onboardingState.allergies || 'None Known',
+        medications: onboardingState.medications || 'None Listed',
+        vaccines: onboardingState.uploadedRecords.length ? 'Records Uploaded' : 'Add Anytime',
+        vetName: vetDisplay,
+        vetPhone: onboardingState.vetPhone || '',
+        emergencyContact: `${fullName}${onboardingState.mobile ? ' • ' + onboardingState.mobile : ''}`,
+        microchip: onboardingState.microchip || 'Not listed yet',
+        careNotes: notesParts.length ? notesParts.join(' • ') : 'Scan TailPassport Smart Tag to contact owner immediately.',
+        groomer: onboardingState.wellnessItems.length ? onboardingState.wellnessItems.join(', ') : 'Add local groomer anytime',
+        currentFood: foodLabel,
+        currentFoodNote: onboardingState.wantsFoodRecs === 'Yes'
+          ? '✨ TailPassport food recommendations requested'
+          : (onboardingState.allergies && onboardingState.allergies.toLowerCase() !== 'none'
+              ? `⚠️ Allergy Watch: ${onboardingState.allergies}`
+              : '✓ Synced from your TailPassport Feeding Profile'),
+        foodReason1: `Allergy-safe formula matched to ${petName}'s profile (${onboardingState.allergies || 'No known allergies'}).`,
+        foodReason2: `Gentle digestion & wellness support tailored for ${petName}.`,
+        feedingSchedule: feedSched,
+        approvedTreats: 'Update approved treats anytime in Health Vault'
+      };
+    }
+
+    async function autoSaveOnboardingProgress() {
+      collectCurrentOnboardingStep();
+      const fullName = [onboardingState.firstName, onboardingState.lastName].filter(Boolean).join(' ');
+      if (fullName) {
+        const parts = fullName.split(/\s+/);
+        customerSession.name = fullName;
+        customerSession.shortName = parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : parts[0];
+        customerSession.initials = parts.map(p => p[0]).join('').slice(0, 2).toUpperCase();
+      }
+      if (onboardingState.mobile) customerSession.phone = onboardingState.mobile;
+      const addrLine = [onboardingState.address, onboardingState.city, onboardingState.state, onboardingState.zip].filter(Boolean).join(', ');
+      if (addrLine) customerSession.address = addrLine;
+
+      const petObj = buildPetObjectFromOnboarding();
+      const sb = getSupabaseClient();
+      if (sb && liveSupabaseUser) {
+        try {
+          await sb.from('profiles').upsert({
+            id: liveSupabaseUser.id,
+            email: liveSupabaseUser.email,
+            full_name: customerSession.name,
+            phone: customerSession.phone,
+            shipping_address: customerSession.address
+          }, { onConflict: 'id' });
+
+          if (onboardingState.petName || onboardingState.step >= 2) {
+            const { data: savedPet, error } = await sb
+              .from('pets')
+              .upsert({
+                owner_id: liveSupabaseUser.id,
+                passport_code: petObj.passportId,
+                name: petObj.name,
+                breed: petObj.breed,
+                age: petObj.age,
+                weight: petObj.weight,
+                photo_url: petObj.photo,
+                allergies: petObj.allergies,
+                medications: petObj.medications,
+                vaccines_status: petObj.vaccines,
+                vet_name: petObj.vetName,
+                vet_phone: petObj.vetPhone,
+                emergency_contact: petObj.emergencyContact,
+                microchip_id: petObj.microchip,
+                current_food: petObj.currentFood,
+                feeding_schedule: petObj.feedingSchedule,
+                care_notes: petObj.careNotes
+              }, { onConflict: 'passport_code' })
+              .select()
+              .single();
+
+            if (!error && savedPet) {
+              onboardingState.petDbId = savedPet.id;
+              petObj.id = savedPet.id;
+              petObj.dbId = savedPet.id;
+              livePetUuidMap[savedPet.id] = savedPet.id;
+            }
+          }
+        } catch (err) {
+          console.warn('Onboarding auto-save note:', err);
+        }
+      }
+
+      if (onboardingState.petName || onboardingState.step >= 2) {
+        PRESET_PETS[petObj.id] = petObj;
+        activePetData = Object.assign({}, petObj);
+      }
+
+      const badge = document.getElementById('obAutoSaveBadge');
+      if (badge) {
+        badge.textContent = '✓ Auto-Saved';
+        badge.classList.remove('hidden');
+      }
+    }
+
+    function startTailPassportOnboarding(prefillName) {
+      resetOnboardingState(prefillName || customerSession.name);
+      hydrateOnboardingInputs();
+      document.getElementById('landingExperience')?.classList.add('hidden');
+      document.getElementById('demoAppExperience')?.classList.add('hidden');
+      document.getElementById('publicScanRouteExperience')?.classList.add('hidden');
+      document.getElementById('onboardingExperience')?.classList.remove('hidden');
+      renderOnboardingStep();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resumeTailPassportOnboarding() {
+      hydrateOnboardingInputs();
+      document.getElementById('demoAppExperience')?.classList.add('hidden');
+      document.getElementById('onboardingExperience')?.classList.remove('hidden');
+      renderOnboardingStep();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderOnboardingStep() {
+      const s = onboardingState.step;
+      for (let i = 1; i <= 9; i++) {
+        document.getElementById(`obStep-${i}`)?.classList.toggle('hidden', i !== s);
+      }
+      const pct = Math.round((s / 9) * 100);
+      const bar = document.getElementById('obProgressBar');
+      if (bar) bar.style.width = `${pct}%`;
+      const counter = document.getElementById('obStepCounter');
+      if (counter) counter.textContent = `Step ${s} of 9 • ${OB_STEP_TITLES[s]}`;
+      const codePill = document.getElementById('obPassportCodePill');
+      if (codePill) codePill.textContent = `Passport #${onboardingState.passportCode}`;
+
+      document.getElementById('obBackBtn')?.classList.toggle('hidden', s === 1);
+      document.getElementById('obNextBtn')?.classList.toggle('hidden', s === 9);
+      document.getElementById('obFinishBtn')?.classList.toggle('hidden', s !== 9);
+      document.getElementById('obSkipBtn')?.classList.toggle('hidden', s === 9);
+      renderLucideIcons();
+    }
+
+    async function stepOnboarding(delta) {
+      await autoSaveOnboardingProgress();
+      onboardingState.step = Math.max(1, Math.min(9, onboardingState.step + delta));
+      renderOnboardingStep();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function skipOnboardingStep() {
+      await autoSaveOnboardingProgress();
+      if (onboardingState.step < 9) {
+        onboardingState.step += 1;
+        renderOnboardingStep();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        await finishTailPassportOnboarding();
+      }
+    }
+
+    async function exitOnboardingToHub() {
+      await autoSaveOnboardingProgress();
+      document.getElementById('onboardingExperience')?.classList.add('hidden');
+      document.getElementById('demoAppExperience')?.classList.remove('hidden');
+      const resumeBanner = document.getElementById('onboardingResumeBanner');
+      const resumeText = document.getElementById('onboardingResumeText');
+      if (resumeBanner && !onboardingState.completed) {
+        resumeBanner.classList.remove('hidden');
+        if (resumeText) resumeText.textContent = `You're on Step ${onboardingState.step} of 9 (${OB_STEP_TITLES[onboardingState.step]}). Finish anytime!`;
+      }
+      renderPetSwitcherPills();
+      syncPetToHub();
+      switchTab('home');
+      showToast('Progress saved! You can finish your TailPassport anytime.');
+    }
+
+    async function finishTailPassportOnboarding() {
+      onboardingState.completed = true;
+      onboardingState.inProgress = false;
+      await autoSaveOnboardingProgress();
+      document.getElementById('onboardingResumeBanner')?.classList.add('hidden');
+      document.getElementById('onboardingExperience')?.classList.add('hidden');
+      document.getElementById('demoAppExperience')?.classList.remove('hidden');
+      renderPetSwitcherPills();
+      syncPetToHub();
+      switchTab('passport');
+      showToast(`🎉 ${activePetData.name}'s TailPassport (${activePetData.passportId}) is live!`);
+    }
+
+    function selectObPetType(type) {
+      onboardingState.petType = type;
+      document.querySelectorAll('[data-ob-type]').forEach(btn => {
+        const active = btn.getAttribute('data-ob-type') === type;
+        btn.className = active
+          ? 'py-2.5 px-2 rounded-xl bg-bark text-white font-extrabold text-center transition'
+          : 'py-2.5 px-2 rounded-xl bg-linen border border-clay text-bark font-bold text-center hover:border-terracotta transition';
+      });
+    }
+
+    function handleObPhotoUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        onboardingState.photoUrl = ev.target.result;
+        const preview = document.getElementById('obPetPhotoPreview');
+        if (preview) preview.src = onboardingState.photoUrl;
+        showToast('Pet photo ready for your TailPassport!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function selectObAgeMode(mode) {
+      onboardingState.ageMode = mode;
+      ['birthday', 'age', 'unsure'].forEach(m => {
+        const btn = document.getElementById(`obAgeMode-${m}`);
+        const panel = document.getElementById(`obAgePanel-${m}`);
+        if (btn) {
+          btn.className = m === mode
+            ? 'py-3 px-3 rounded-2xl bg-bark text-white font-extrabold text-center transition'
+            : 'py-3 px-3 rounded-2xl bg-linen border border-clay text-bark font-bold text-center hover:border-terracotta transition';
+        }
+        if (panel) panel.classList.toggle('hidden', m !== mode);
+      });
+    }
+
+    async function handleObRecordFiles(e, sourceLabel) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const petObj = buildPetObjectFromOnboarding();
+      const petKey = petObj.id;
+      if (!petHealthRecords[petKey]) petHealthRecords[petKey] = [];
+      const sb = getSupabaseClient();
+
+      for (const file of files) {
+        onboardingState.uploadedRecords.push({ name: file.name, source: sourceLabel });
+        petHealthRecords[petKey].unshift({
+          id: `REC-${Math.floor(300 + Math.random() * 699)}`,
+          category: 'Exam / Lab',
+          title: file.name.replace(/\.[^/.]+$/, ''),
+          dueDate: 'Uploaded during setup',
+          provider: onboardingState.clinicName || 'Owner Upload',
+          notes: `Added via ${sourceLabel}`,
+          status: 'Current',
+          fileName: file.name
+        });
+
+        if (sb && liveSupabaseUser && onboardingState.petDbId) {
+          try {
+            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+            const storagePath = `${liveSupabaseUser.id}/${onboardingState.petDbId}/${Date.now()}_${safeName}`;
+            await sb.storage.from('health-records').upload(storagePath, file);
+            await sb.from('health_records').insert({
+              pet_id: onboardingState.petDbId,
+              category: 'Exam / Lab',
+              title: file.name.replace(/\.[^/.]+$/, ''),
+              due_date: 'Uploaded during setup',
+              provider: onboardingState.clinicName || 'Owner Upload',
+              notes: `Added via ${sourceLabel}`,
+              status: 'Current',
+              file_path: storagePath,
+              file_name: file.name
+            });
+          } catch (err) {
+            console.warn('Onboarding record upload note:', err);
+          }
+        }
+      }
+      renderObUploadedRecords();
+      showToast(`Added ${files.length} record(s) to Health Vault!`);
+    }
+
+    function renderObUploadedRecords() {
+      const list = document.getElementById('obUploadedRecordsList');
+      if (!list) return;
+      if (!onboardingState.uploadedRecords.length) {
+        list.innerHTML = '';
+        return;
+      }
+      list.innerHTML = onboardingState.uploadedRecords.map(r => `
+        <div class="p-2.5 rounded-xl bg-sage/40 border border-sageDark/20 flex items-center justify-between gap-2">
+          <span class="font-bold text-bark truncate">📎 ${r.name}</span>
+          <span class="text-[10px] font-extrabold text-sageDark shrink-0">${r.source}</span>
+        </div>
+      `).join('');
+    }
+
+    function fillObHealthNone() {
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal('obAllergies', 'None');
+      setVal('obMedications', 'None');
+      setVal('obConditions', 'None');
+      showToast('Marked allergies, medications & conditions as None');
+    }
+
+    function selectObFoodType(type) {
+      onboardingState.foodType = type;
+      document.querySelectorAll('[data-ob-food]').forEach(btn => {
+        const active = btn.getAttribute('data-ob-food') === type;
+        btn.className = active
+          ? 'py-2 px-2 rounded-xl bg-bark text-white font-extrabold text-center transition'
+          : 'py-2 px-2 rounded-xl bg-linen border border-clay text-bark font-bold text-center hover:border-terracotta transition';
+      });
+    }
+
+    function selectObFoodHappy(ans) {
+      onboardingState.foodHappy = ans;
+      ['Yes', 'No', 'Not Sure'].forEach(opt => {
+        const btn = document.getElementById(`obFoodHappy-${opt}`);
+        if (btn) {
+          btn.className = opt === ans
+            ? 'py-2 rounded-xl bg-bark text-white font-extrabold transition'
+            : 'py-2 rounded-xl bg-white border border-clay text-bark font-bold hover:border-terracotta transition';
+        }
+      });
+      const showFollowup = (ans === 'No' || ans === 'Not Sure');
+      document.getElementById('obFoodRecFollowup')?.classList.toggle('hidden', !showFollowup);
+    }
+
+    function selectObFoodRec(ans) {
+      onboardingState.wantsFoodRecs = ans;
+      ['Yes', 'Not Right Now'].forEach(opt => {
+        const btn = document.getElementById(`obFoodRec-${opt}`);
+        if (btn) {
+          btn.className = opt === ans
+            ? 'py-2 rounded-xl bg-terracotta text-white font-extrabold transition'
+            : 'py-2 rounded-xl bg-white border border-clay text-bark font-bold transition';
+        }
+      });
+    }
+
+    function toggleObWellnessItem(item) {
+      const idx = onboardingState.wellnessItems.indexOf(item);
+      if (idx === -1) onboardingState.wellnessItems.push(item);
+      else onboardingState.wellnessItems.splice(idx, 1);
+
+      document.querySelectorAll('[data-ob-well]').forEach(btn => {
+        const name = btn.getAttribute('data-ob-well');
+        const active = onboardingState.wellnessItems.includes(name);
+        btn.className = active
+          ? 'px-3.5 py-2 rounded-full bg-bark text-white font-extrabold transition'
+          : 'px-3.5 py-2 rounded-full bg-linen border border-clay text-bark font-bold hover:border-terracotta transition';
+      });
+    }
+
+    function selectObWellnessRec(ans) {
+      onboardingState.wantsWellnessRecs = ans;
+      ['Yes', 'No'].forEach(opt => {
+        const btn = document.getElementById(`obWellRec-${opt}`);
+        if (btn) {
+          btn.className = opt === ans
+            ? 'py-2.5 rounded-xl bg-bark text-white font-extrabold transition'
+            : 'py-2.5 rounded-xl bg-white border border-clay text-bark font-bold hover:border-terracotta transition';
+        }
+      });
+    }
 
     const customerTagOrders = [
       {
@@ -2538,9 +3535,15 @@
 
           renderPetSwitcherPills();
           syncPetToHub();
+          return { needsOnboarding: false };
+        } else {
+          // Brand new real user: clear Minnie & Leo demo data so they start fresh with Onboarding
+          Object.keys(PRESET_PETS).forEach(k => delete PRESET_PETS[k]);
+          return { needsOnboarding: true };
         }
       } catch (err) {
         console.warn('Supabase profile/pets sync note:', err);
+        return { needsOnboarding: false };
       }
     }
 
@@ -2631,10 +3634,15 @@
           showToast(`Sign up notice: ${error.message}`);
           return;
         }
-        if (data?.user) {
-          await bootstrapLiveSupabaseSession(data.user);
-        }
         closeAuthModal();
+        if (data?.user) {
+          const res = await bootstrapLiveSupabaseSession(data.user);
+          if (res?.needsOnboarding) {
+            startTailPassportOnboarding(nameVal || data.user.user_metadata?.full_name || '');
+            showToast('Welcome to TailPassport! Let’s build your pet’s passport.');
+            return;
+          }
+        }
         enterInteractiveDemo('home');
         syncPetToHub();
         showToast('Account created & connected to TailPassport Cloud!');
@@ -2649,10 +3657,15 @@
         showToast(`Sign in notice: ${error.message}`);
         return;
       }
-      if (data?.user) {
-        await bootstrapLiveSupabaseSession(data.user);
-      }
       closeAuthModal();
+      if (data?.user) {
+        const res = await bootstrapLiveSupabaseSession(data.user);
+        if (res?.needsOnboarding) {
+          startTailPassportOnboarding(data.user.user_metadata?.full_name || '');
+          showToast('Welcome! Let’s create your first TailPassport.');
+          return;
+        }
+      }
       enterInteractiveDemo('home');
       syncPetToHub();
       showToast(`Signed in to live TailPassport account (${emailVal})!`);
@@ -2665,6 +3678,8 @@
       }
       liveSupabaseUser = null;
       customerSession.signedIn = false;
+      restoreDemoPets();
+      document.getElementById('onboardingResumeBanner')?.classList.add('hidden');
       closeAuthModal();
       returnToLandingPage();
       showToast('Signed out of TailPassport session');
@@ -3434,18 +4449,26 @@
         try {
           sb.auth.onAuthStateChange(async (event, session) => {
             if (event === 'SIGNED_IN' && session?.user) {
-              await bootstrapLiveSupabaseSession(session.user);
+              const res = await bootstrapLiveSupabaseSession(session.user);
               if (!hasScanRoute) {
-                enterInteractiveDemo('home');
+                if (res?.needsOnboarding) {
+                  startTailPassportOnboarding(session.user.user_metadata?.full_name || '');
+                } else {
+                  enterInteractiveDemo('home');
+                }
               }
             }
           });
 
           const { data: { session } } = await sb.auth.getSession();
           if (session?.user) {
-            await bootstrapLiveSupabaseSession(session.user);
+            const res = await bootstrapLiveSupabaseSession(session.user);
             if (!hasScanRoute) {
-              enterInteractiveDemo('home');
+              if (res?.needsOnboarding) {
+                startTailPassportOnboarding(session.user.user_metadata?.full_name || '');
+              } else {
+                enterInteractiveDemo('home');
+              }
             }
           }
         } catch (err) {

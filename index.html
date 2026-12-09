@@ -2614,10 +2614,29 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function (ev) {
-        onboardingState.photoUrl = ev.target.result;
-        const preview = document.getElementById('obPetPhotoPreview');
-        if (preview) preview.src = onboardingState.photoUrl;
-        showToast('Pet photo ready for your TailPassport!');
+        const img = new Image();
+        img.onload = function () {
+          try {
+            const maxDim = 400;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            onboardingState.photoUrl = canvas.toDataURL('image/jpeg', 0.8);
+          } catch (err) {
+            onboardingState.photoUrl = ev.target.result;
+          }
+          const preview = document.getElementById('obPetPhotoPreview');
+          if (preview) preview.src = onboardingState.photoUrl;
+          showToast('Pet photo ready for your TailPassport!');
+        };
+        img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     }
@@ -2870,22 +2889,28 @@
       }
 
       const sb = getSupabaseClient();
+      let cloudSaveError = null;
       if (sb && liveSupabaseUser) {
         try {
-          await sb.from('profiles').upsert({
+          const { error: profErr } = await sb.from('profiles').upsert({
             id: liveSupabaseUser.id,
             email: liveSupabaseUser.email,
             full_name: fullName || customerSession.name,
             phone: onboardingState.mobile || null,
             shipping_address: addrParts.length ? addrParts.join(', ') : null
           }, { onConflict: 'id' });
+          if (profErr) {
+            cloudSaveError = profErr.message;
+            console.warn('Onboarding profile auto-save error:', profErr);
+          }
         } catch (err) {
+          cloudSaveError = err.message || 'Profile save failed';
           console.warn('Onboarding profile auto-save note:', err);
         }
 
         if (onboardingState.petName || onboardingState.step >= 12) {
           try {
-            const { data: savedPet, error } = await sb
+            const { data: savedPet, error: petErr } = await sb
               .from('pets')
               .upsert({
                 owner_id: liveSupabaseUser.id,
@@ -2909,7 +2934,10 @@
               .select()
               .single();
 
-            if (!error && savedPet) {
+            if (petErr) {
+              cloudSaveError = petErr.message;
+              console.warn('Onboarding pet auto-save error:', petErr);
+            } else if (savedPet) {
               onboardingState.petDbId = savedPet.id;
               petObj.id = savedPet.id;
               petObj.dbId = savedPet.id;
@@ -2923,6 +2951,7 @@
               activePetData = Object.assign({}, petObj);
             }
           } catch (err) {
+            cloudSaveError = err.message || 'Pet save failed';
             console.warn('Onboarding pet auto-save note:', err);
           }
         }
@@ -2930,9 +2959,10 @@
 
       const saveBadge = document.getElementById('obAutoSaveBadge');
       if (saveBadge) {
-        saveBadge.textContent = '✓ Auto-Saved';
+        saveBadge.textContent = cloudSaveError ? '⚠️ Save Blocked (Check DB)' : '✓ Auto-Saved';
         saveBadge.classList.remove('hidden');
       }
+      return { ok: !cloudSaveError, error: cloudSaveError };
     }
 
     function renderOnboardingStep(stepNum) {
@@ -2987,7 +3017,7 @@
     }
 
     async function generateMyTailPassport() {
-      await autoSaveOnboardingProgress();
+      const saveRes = await autoSaveOnboardingProgress();
       onboardingState.completed = true;
       onboardingState.inProgress = false;
 
@@ -3007,7 +3037,11 @@
       renderQrSvg('obSuccessQrBox', url);
 
       renderOnboardingStep(13);
-      showToast(`🎉 TailPassport ${petObj.passportId} created for ${petObj.name}!`);
+      if (saveRes && !saveRes.ok) {
+        showToast(`⚠️ Cloud save error: ${saveRes.error}`);
+      } else {
+        showToast(`🎉 TailPassport ${petObj.passportId} saved for ${petObj.name}!`);
+      }
     }
 
     function completeOnboardingDestination(targetTab) {
@@ -3758,17 +3792,41 @@
       if (authPillEl) authPillEl.textContent = '● Live Supabase Sync';
 
       try {
-        await sb.from('profiles').upsert({
-          id: user.id,
-          email: user.email,
-          full_name: metaName
-        }, { onConflict: 'id' });
+        const { data: existingProfile } = await sb
+          .from('profiles')
+          .select('*')
+          .eq('id', user.id)
+          .maybeSingle();
 
-        const { data: petsRows } = await sb
+        if (existingProfile) {
+          if (existingProfile.full_name) {
+            customerSession.name = existingProfile.full_name;
+            const pParts = existingProfile.full_name.trim().split(/\s+/);
+            customerSession.shortName = pParts.length > 1 ? `${pParts[0]} ${pParts[1][0]}.` : pParts[0];
+            customerSession.initials = pParts.map(p => p[0]).join('').slice(0, 2).toUpperCase();
+            if (avatarEl) avatarEl.textContent = customerSession.initials;
+            if (nameEl) nameEl.textContent = customerSession.shortName;
+            if (sideNameEl) sideNameEl.textContent = customerSession.name;
+          }
+          if (existingProfile.phone) customerSession.phone = existingProfile.phone;
+          if (existingProfile.shipping_address) customerSession.address = existingProfile.shipping_address;
+        } else {
+          await sb.from('profiles').upsert({
+            id: user.id,
+            email: user.email,
+            full_name: metaName
+          }, { onConflict: 'id' });
+        }
+
+        const { data: petsRows, error: petsFetchErr } = await sb
           .from('pets')
           .select('*')
           .eq('owner_id', user.id)
           .order('created_at', { ascending: true });
+
+        if (petsFetchErr) {
+          console.warn('Supabase pets fetch error:', petsFetchErr);
+        }
 
         if (petsRows && petsRows.length > 0) {
           Object.keys(PRESET_PETS).forEach(k => delete PRESET_PETS[k]);
@@ -4759,7 +4817,9 @@
 
         try {
           sb.auth.onAuthStateChange(async (event, session) => {
-            if (event === 'SIGNED_IN' && session?.user) {
+            if (event === 'SIGNED_OUT') {
+              initialRouteHandled = false;
+            } else if (event === 'SIGNED_IN' && session?.user) {
               await routeAuthenticatedUser(session.user);
             }
           });

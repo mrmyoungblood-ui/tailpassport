@@ -179,8 +179,14 @@
             <button onclick="enterInteractiveDemo('home')" class="px-3 py-2 rounded-full bg-white border border-clay hover:border-terracotta text-bark text-xs font-extrabold transition">
               ▶ View Demo
             </button>
-            <button onclick="openAuthModal('signin')" class="px-3 sm:px-3.5 py-2 rounded-full text-bark hover:bg-sand text-xs font-extrabold transition">
+            <button id="landingLoginBtn" onclick="openAuthModal('signin')" class="px-3 sm:px-3.5 py-2 rounded-full text-bark hover:bg-sand text-xs font-extrabold transition">
               Login
+            </button>
+            <button id="landingDashboardBtn" onclick="enterInteractiveDemo('home')" class="hidden px-3 sm:px-3.5 py-2 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold shadow-xs transition">
+              My Dashboard
+            </button>
+            <button id="landingSignOutBtn" onclick="handleSignOut()" class="hidden px-3 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition">
+              Sign Out
             </button>
             <button onclick="enterInteractiveDemo('admin')" class="px-3 py-2 rounded-full bg-bark hover:opacity-90 text-white text-xs font-extrabold flex items-center gap-1.5 transition" title="Admin Command Center">
               <i data-lucide="shield-check" class="w-3.5 h-3.5 text-butter shrink-0"></i>
@@ -1258,6 +1264,12 @@
               <span id="headerUserName" class="hidden md:inline max-w-[96px] truncate">Sarah M.</span>
             </button>
 
+            <!-- Sign Out Pill -->
+            <button onclick="handleSignOut()" id="headerSignOutBtn" class="h-8 sm:h-9 px-2.5 sm:px-3 rounded-full bg-white hover:bg-rose-50 text-rose-700 border border-clay hover:border-rose-300 text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 transition" title="Sign Out of TailPassport">
+              <i data-lucide="log-out" class="w-3.5 h-3.5 shrink-0"></i>
+              <span class="hidden sm:inline">Sign Out</span>
+            </button>
+
             <!-- Fixed 1-Tap Emergency SOS Pill -->
             <button onclick="switchTab('emergency')" class="h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[11px] sm:text-xs font-extrabold tracking-wide flex items-center justify-center gap-1 shadow-md shadow-rose-600/25 transition active:scale-95">
               <i data-lucide="siren" class="w-3.5 h-3.5 shrink-0"></i>
@@ -1306,7 +1318,7 @@
                   <p class="text-[11px] text-sageDark font-bold truncate" id="sidebarSubStatus">TailPassport+ Annual • Active</p>
                 </div>
               </div>
-              <button onclick="openAuthModal('signin')" class="text-[10px] font-bold text-warmGray hover:text-bark underline shrink-0">Auth</button>
+              <button onclick="handleSignOut()" class="text-[10px] font-extrabold text-rose-700 hover:underline shrink-0">Sign Out</button>
             </div>
             <p class="text-[11px] text-warmGray leading-relaxed">
               Connected to live Supabase Cloud. Sign in to sync pet passports, health records &amp; tag shipments.
@@ -2214,6 +2226,13 @@
     let liveSupabaseUser = null;
     let livePetUuidMap = {};
 
+    function updateAuthUIState() {
+      const isSignedInLive = Boolean(liveSupabaseUser);
+      document.getElementById('landingLoginBtn')?.classList.toggle('hidden', isSignedInLive);
+      document.getElementById('landingDashboardBtn')?.classList.toggle('hidden', !isSignedInLive);
+      document.getElementById('landingSignOutBtn')?.classList.toggle('hidden', !isSignedInLive);
+    }
+
     function renderLucideIcons() {
       if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
         lucide.createIcons();
@@ -2910,29 +2929,31 @@
 
         if (onboardingState.petName || onboardingState.step >= 12) {
           try {
-            const { data: savedPet, error: petErr } = await sb
-              .from('pets')
-              .upsert({
-                owner_id: liveSupabaseUser.id,
-                passport_code: petObj.passportId,
-                name: petObj.name,
-                breed: petObj.breed,
-                age: petObj.age,
-                weight: petObj.weight,
-                photo_url: petObj.photo,
-                allergies: petObj.allergies,
-                medications: petObj.medications,
-                vet_name: petObj.vetName,
-                vet_phone: petObj.vetPhone,
-                emergency_contact: petObj.emergencyContact,
-                microchip_id: petObj.microchip,
-                current_food: petObj.currentFood,
-                feeding_schedule: petObj.feedingSchedule,
-                approved_treats: petObj.approvedTreats,
-                care_notes: petObj.careNotes
-              }, { onConflict: 'passport_code' })
-              .select()
-              .single();
+            const petPayload = {
+              owner_id: liveSupabaseUser.id,
+              passport_code: petObj.passportId,
+              name: petObj.name,
+              breed: petObj.breed,
+              age: petObj.age,
+              weight: petObj.weight,
+              photo_url: petObj.photo,
+              allergies: petObj.allergies,
+              medications: petObj.medications,
+              vet_name: petObj.vetName,
+              vet_phone: petObj.vetPhone,
+              emergency_contact: petObj.emergencyContact,
+              microchip_id: petObj.microchip,
+              current_food: petObj.currentFood,
+              feeding_schedule: petObj.feedingSchedule,
+              approved_treats: petObj.approvedTreats,
+              care_notes: petObj.careNotes
+            };
+
+            const query = onboardingState.petDbId
+              ? sb.from('pets').update(petPayload).eq('id', onboardingState.petDbId).select().single()
+              : sb.from('pets').upsert(petPayload, { onConflict: 'passport_code' }).select().single();
+
+            const { data: savedPet, error: petErr } = await query;
 
             if (petErr) {
               cloudSaveError = petErr.message;
@@ -3003,12 +3024,18 @@
     }
 
     async function stepOnboarding(delta) {
-      await autoSaveOnboardingProgress();
+      const saveRes = await autoSaveOnboardingProgress();
+      if (saveRes && !saveRes.ok) {
+        showToast(`⚠️ Cloud save issue: ${saveRes.error}`);
+      }
       renderOnboardingStep(onboardingState.step + delta);
     }
 
     async function skipOnboardingStep() {
-      await autoSaveOnboardingProgress();
+      const saveRes = await autoSaveOnboardingProgress();
+      if (saveRes && !saveRes.ok) {
+        showToast(`⚠️ Cloud save issue: ${saveRes.error}`);
+      }
       if (onboardingState.step >= 12) {
         await generateMyTailPassport();
       } else {
@@ -3056,7 +3083,7 @@
     }
 
     async function exitOnboardingToHub() {
-      await autoSaveOnboardingProgress();
+      const saveRes = await autoSaveOnboardingProgress();
       const petObj = buildPetObjectFromOnboarding();
       if (Object.keys(PRESET_PETS).length === 0) {
         PRESET_PETS[petObj.id] = petObj;
@@ -3076,7 +3103,11 @@
       renderPetSwitcherPills();
       syncPetToHub();
       switchTab('home');
-      showToast('Progress saved! You can continue setup anytime.');
+      if (saveRes && !saveRes.ok) {
+        showToast(`⚠️ Cloud save error: ${saveRes.error}`);
+      } else {
+        showToast('Progress saved! You can continue setup anytime.');
+      }
     }
 
     function resumeTailPassportOnboarding() {
@@ -3418,7 +3449,10 @@
               <span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta bg-blush/70 px-2.5 py-1 rounded-full">Customer Portal</span>
               <h2 class="font-serif text-2xl font-bold text-bark mt-1.5">Account, Subscription &amp; Smart Tags</h2>
             </div>
-            <button onclick="openAuthModal('signin')" class="px-3.5 py-2 rounded-full bg-sand hover:bg-clay text-bark text-xs font-bold">Manage Auth</button>
+            <div class="flex items-center gap-2">
+              <button onclick="openAuthModal('signin')" class="px-3.5 py-2 rounded-full bg-sand hover:bg-clay text-bark text-xs font-bold">Manage Auth</button>
+              <button onclick="handleSignOut()" class="px-3.5 py-2 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-extrabold transition">Sign Out</button>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -3774,6 +3808,7 @@
       const sb = getSupabaseClient();
       if (!sb || !user) return;
       liveSupabaseUser = user;
+      updateAuthUIState();
       const metaName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'Pet Owner';
       const parts = metaName.trim().split(/\s+/);
       customerSession.signedIn = true;
@@ -3826,6 +3861,7 @@
 
         if (petsFetchErr) {
           console.warn('Supabase pets fetch error:', petsFetchErr);
+          showToast(`⚠️ Could not load pets: ${petsFetchErr.message}`);
         }
 
         if (petsRows && petsRows.length > 0) {
@@ -4033,6 +4069,7 @@
       }
       liveSupabaseUser = null;
       customerSession.signedIn = false;
+      updateAuthUIState();
       restoreDemoPets();
       document.getElementById('onboardingResumeBanner')?.classList.add('hidden');
       closeAuthModal();

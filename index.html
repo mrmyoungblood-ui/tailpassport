@@ -318,30 +318,45 @@
         <div class="text-center max-w-2xl mx-auto space-y-2">
           <span class="text-[10px] font-extrabold uppercase tracking-wider text-sageDark bg-sage px-2.5 py-1 rounded-full">Everything In One Place</span>
           <h2 class="font-serif text-3xl sm:text-4xl font-bold text-bark">One Place For Everything Important</h2>
-          <p class="text-sm text-warmGray">Calm, dependable protection for the pets you love most.</p>
+          <p class="text-sm text-warmGray">Calm, dependable protection for the pets you love most—click any card to explore it live.</p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="p-5 rounded-[28px] warm-card space-y-2">
-            <span class="text-2xl block">🐾</span>
-            <h3 class="font-serif text-lg font-bold text-bark">TailPassport Smart Pet Passport</h3>
-            <p class="text-xs text-warmGray leading-relaxed">Share everything important about your pet with one tap.</p>
-          </div>
-          <div class="p-5 rounded-[28px] warm-card space-y-2">
-            <span class="text-2xl block">🏥</span>
-            <h3 class="font-serif text-lg font-bold text-bark">Health Vault</h3>
-            <p class="text-xs text-warmGray leading-relaxed">Vaccinations, medications, records, reminders, and wellness tracking.</p>
-          </div>
-          <div class="p-5 rounded-[28px] warm-card space-y-2">
-            <span class="text-2xl block">🆘</span>
-            <h3 class="font-serif text-lg font-bold text-bark">Emergency Help</h3>
-            <p class="text-xs text-warmGray leading-relaxed">Fast access to emergency information when every second matters.</p>
-          </div>
-          <div class="p-5 rounded-[28px] warm-card space-y-2">
-            <span class="text-2xl block">📍</span>
-            <h3 class="font-serif text-lg font-bold text-bark">Lost Pet Recovery</h3>
-            <p class="text-xs text-warmGray leading-relaxed">Tools designed to help bring pets home faster.</p>
-          </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+          <button type="button" onclick="enterInteractiveDemo('passport')" class="group p-5 rounded-[28px] warm-card hover:border-terracotta text-left flex flex-col justify-between items-start space-y-4 transition active:scale-[0.99]">
+            <div class="space-y-2">
+              <span class="text-2xl block">🪪</span>
+              <h3 class="font-serif text-lg font-bold text-bark group-hover:text-terracotta transition">Smart Pet Passport</h3>
+              <p class="text-xs text-warmGray leading-relaxed">Wallet-style QR ID card with allergies, vet info, microchip, privacy controls, and 1-tap sharing.</p>
+            </div>
+            <span class="text-[11px] font-extrabold text-terracotta group-hover:underline">Explore in Demo →</span>
+          </button>
+
+          <button type="button" onclick="enterInteractiveDemo('vault')" class="group p-5 rounded-[28px] warm-card hover:border-terracotta text-left flex flex-col justify-between items-start space-y-4 transition active:scale-[0.99]">
+            <div class="space-y-2">
+              <span class="text-2xl block">🏥</span>
+              <h3 class="font-serif text-lg font-bold text-bark group-hover:text-terracotta transition">Health &amp; Care Vault</h3>
+              <p class="text-xs text-warmGray leading-relaxed">Keep vaccinations, medications, daily diet protocols, vet records, and local care providers organized.</p>
+            </div>
+            <span class="text-[11px] font-extrabold text-terracotta group-hover:underline">Explore in Demo →</span>
+          </button>
+
+          <button type="button" onclick="enterInteractiveDemo('emergency')" class="group p-5 rounded-[28px] warm-card hover:border-rose-400 text-left flex flex-col justify-between items-start space-y-4 transition active:scale-[0.99]">
+            <div class="space-y-2">
+              <span class="text-2xl block">🆘</span>
+              <h3 class="font-serif text-lg font-bold text-bark group-hover:text-rose-700 transition">Emergency &amp; Lost Pet</h3>
+              <p class="text-xs text-warmGray leading-relaxed">Activate a live Lost Pet alert on your Smart Tag, print QR flyers, log sightings, and access urgent vet help.</p>
+            </div>
+            <span class="text-[11px] font-extrabold text-rose-700 group-hover:underline">Explore in Demo →</span>
+          </button>
+
+          <button type="button" onclick="enterInteractiveDemo('account')" class="group p-5 rounded-[28px] warm-card hover:border-terracotta text-left flex flex-col justify-between items-start space-y-4 transition active:scale-[0.99]">
+            <div class="space-y-2">
+              <span class="text-2xl block">🏷️</span>
+              <h3 class="font-serif text-lg font-bold text-bark group-hover:text-terracotta transition">Account &amp; Smart Tags</h3>
+              <p class="text-xs text-warmGray leading-relaxed">Order engraved Smart Tags, track shipments, manage your membership plan, and invite a 2nd pet owner.</p>
+            </div>
+            <span class="text-[11px] font-extrabold text-terracotta group-hover:underline">Explore in Demo →</span>
+          </button>
         </div>
 
         <!-- Dedicated Compact Smart QR Passport System Card (No Extra Image) -->
@@ -387,60 +402,6 @@
               <span class="w-5 h-5 rounded-full bg-sageDark text-white text-[10px] font-black inline-flex items-center justify-center">✓</span>
               <p class="text-[11px] font-extrabold text-bark leading-tight">Pet Reunited ❤️</p>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SECTION 4: SEE TAILPASSPORT IN ACTION -->
-      <section class="bg-sand/75 border-y border-clay py-14 sm:py-20 px-4 sm:px-6">
-        <div class="max-w-7xl mx-auto space-y-8">
-          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta bg-white px-2.5 py-1 rounded-full border border-clay">See TailPassport In Action</span>
-              <h2 class="font-serif text-3xl sm:text-4xl font-bold text-bark mt-2">Explore the Member Hub</h2>
-              <p class="text-sm text-warmGray mt-1">Jump straight into our sample household with <strong>Minnie</strong> and <strong>Leo</strong>—no login required.</p>
-            </div>
-            <button onclick="enterInteractiveDemo('home')" class="px-6 py-3.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs sm:text-sm font-extrabold shadow-sm transition self-start md:self-auto">
-              ▶ Launch Interactive Demo
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <button onclick="enterInteractiveDemo('passport')" class="p-5 rounded-[28px] warm-card hover:border-terracotta text-left transition space-y-1.5">
-              <span class="text-xl block">🪪</span>
-              <h3 class="font-serif text-lg font-bold text-bark">TailPassport Smart Pet Passport</h3>
-              <p class="text-xs text-warmGray">Wallet-style ID card with allergies, vet info, microchip &amp; instant share links.</p>
-            </button>
-
-            <button onclick="enterInteractiveDemo('vault')" class="p-5 rounded-[28px] warm-card hover:border-terracotta text-left transition space-y-1.5">
-              <span class="text-xl block">🏥</span>
-              <h3 class="font-serif text-lg font-bold text-bark">Health &amp; Diet Vault</h3>
-              <p class="text-xs text-warmGray">Vaccine dates, daily allergy-safe diet protocol, and medication reminders.</p>
-            </button>
-
-            <button onclick="enterInteractiveDemo('emergency')" class="p-5 rounded-[28px] warm-card hover:border-terracotta text-left transition space-y-1.5">
-              <span class="text-xl block">🆘</span>
-              <h3 class="font-serif text-lg font-bold text-bark">Emergency Help</h3>
-              <p class="text-xs text-warmGray">24/7 urgent triage guidance and 1-tap emergency vet protocols.</p>
-            </button>
-
-            <button onclick="enterInteractiveDemo('emergency')" class="p-5 rounded-[28px] warm-card hover:border-terracotta text-left transition space-y-1.5">
-              <span class="text-xl block">📍</span>
-              <h3 class="font-serif text-lg font-bold text-bark">Lost Pet Alerts &amp; Recovery</h3>
-              <p class="text-xs text-warmGray">With one click, activate an alert on your pet’s TailPassport Smart Tag, generate a printable flyer with reward details, share to Facebook and Nextdoor, and log sightings.</p>
-            </button>
-
-            <button onclick="enterInteractiveDemo('account')" class="p-5 rounded-[28px] warm-card hover:border-terracotta text-left transition space-y-1.5">
-              <span class="text-xl block">🏷️</span>
-              <h3 class="font-serif text-lg font-bold text-bark">Tag Management</h3>
-              <p class="text-xs text-warmGray">Track engraved TailPassport Smart Tag orders and manage membership protection.</p>
-            </button>
-
-            <button onclick="enterInteractiveDemo('home')" class="p-5 rounded-[28px] warm-card hover:border-terracotta text-left transition space-y-1.5">
-              <span class="text-xl block">🥣</span>
-              <h3 class="font-serif text-lg font-bold text-bark">Smart Pantry &amp; Gear Care</h3>
-              <p class="text-xs text-warmGray">Get healthier, allergy-safe food options when your pet’s needs change, plus automated tracking and price watches on essential everyday gear.</p>
-            </button>
           </div>
         </div>
       </section>

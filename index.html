@@ -1515,43 +1515,11 @@
                     <p id="homeCurrentFoodNote" class="text-[11px] text-terracottaDark font-semibold leading-snug break-words">⚠️ Contains Chicken (Triggering mild ear &amp; paw itching)</p>
                   </div>
                 </div>
-                <span class="self-start sm:self-center px-2.5 py-1 rounded-full bg-white border border-clay text-[10px] font-bold text-bark shrink-0">Comparing 2 Safer Matches</span>
+                <span id="currentFoodCompareBadge" class="self-start sm:self-center px-2.5 py-1 rounded-full bg-white border border-clay text-[10px] font-bold text-bark shrink-0">Comparing 2 Tailored Matches</span>
               </div>
 
-              <div class="grid grid-cols-1 xl:grid-cols-3 gap-3.5">
-                <div class="p-4 rounded-2xl warm-card-soft recommendation-pulse space-y-2">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="px-2 py-0.5 rounded-full bg-terracotta text-white text-[10px] font-extrabold">#1 UPGRADE VS CURRENT</span>
-                    <span class="text-[10px] font-bold text-sageDark">100% Chicken-Free</span>
-                  </div>
-                  <h3 class="text-base sm:text-lg font-extrabold text-bark w-full">Purina Pro Plan Sensitive Skin &amp; Stomach</h3>
-                  <p class="text-xs font-bold text-terracotta w-full">Salmon &amp; Rice Formula • Replaces Poultry Protein</p>
-                  <p id="foodMatch1Reason" class="text-xs text-warmGray leading-relaxed">Eliminates the chicken protein in Minnie’s current kibble while adding omega-3 fatty acids for calmer skin.</p>
-                  <a href="https://www.chewy.com" target="_blank" rel="noopener" class="block w-full text-center py-2.5 rounded-xl bg-bark text-white text-xs font-extrabold hover:opacity-90 transition">Compare on Chewy →</a>
-                </div>
-
-                <div class="p-4 rounded-2xl warm-card-soft recommendation-pulse space-y-2">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="px-2 py-0.5 rounded-full bg-bark text-white text-[10px] font-extrabold">#2 GENTLE DIGESTION</span>
-                    <span class="text-[10px] font-bold text-warmGray">Vet Recommended</span>
-                  </div>
-                  <h3 class="text-base sm:text-lg font-extrabold text-bark w-full">Hill's Science Diet Sensitive Stomach &amp; Skin</h3>
-                  <p class="text-xs font-bold text-terracotta w-full">Pollock Meal &amp; Insect Protein • Prebiotic Fiber</p>
-                  <p id="foodMatch2Reason" class="text-xs text-warmGray leading-relaxed">Easier on sensitive stomachs than Minnie’s current recipe with zero chicken by-products and added prebiotics.</p>
-                  <a href="https://www.chewy.com" target="_blank" rel="noopener" class="block w-full text-center py-2.5 rounded-xl bg-white border border-clay text-bark text-xs font-extrabold hover:border-terracotta transition">View Formula Details →</a>
-                </div>
-
-                <!-- Distinct Sage-Tinted Gear Card -->
-                <div class="p-4 rounded-2xl bg-sage/40 border border-sageDark/25 recommendation-pulse space-y-2">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="px-2 py-0.5 rounded-full bg-sageDark text-white text-[10px] font-extrabold">TOP WALKING GEAR</span>
-                    <span class="text-[10px] font-bold text-sageDark">Price Watch Active</span>
-                  </div>
-                  <h3 class="text-base sm:text-lg font-extrabold text-bark w-full">Ruffwear Front Range No-Pull Harness</h3>
-                  <p class="text-xs font-bold text-sageDark w-full">Size Small • Padded Chest &amp; ID Tag Pocket</p>
-                  <p class="text-xs text-bark/80 leading-relaxed">Protects French Bulldog airway during neighborhood walks and includes a quiet ID tag pocket.</p>
-                  <a href="https://www.amazon.com" target="_blank" rel="noopener" class="block w-full text-center py-2.5 rounded-xl bg-sageDark text-white text-xs font-extrabold hover:opacity-90 transition">Check Price on Amazon →</a>
-                </div>
+              <div id="tailoredPantryGrid" class="grid grid-cols-1 xl:grid-cols-3 gap-3.5">
+                <!-- Dynamically populated by renderTailoredPantryPicks() based on activePetData -->
               </div>
             </div>
           </section>
@@ -3329,220 +3297,602 @@
       selectTagTierPreview('premium');
       renderQrSvg('homeQrCodeBox', url);
       renderQrSvg('passportQrCodeBox', url);
+      renderTailoredPantryPicks();
       renderVaultRecords();
       renderHomeProtectionStatus();
       renderRecentActivityList();
     }
 
+    function generateTailoredRecommendations(pet) {
+      const name = pet.name || 'Your Pet';
+      const breed = pet.breed || 'Companion Pet';
+      const breedLower = breed.toLowerCase();
+      const foodLower = (pet.currentFood || '').toLowerCase();
+      const allergyText = (pet.allergies || '').trim();
+      const allergyLower = allergyText.toLowerCase();
+      const hasAllergy = Boolean(allergyLower && !allergyLower.includes('none'));
+      const hasChickenAllergy = allergyLower.includes('chicken') || allergyLower.includes('poultry');
+      const hasGrainAllergy = allergyLower.includes('grain') || allergyLower.includes('wheat') || allergyLower.includes('corn') || allergyLower.includes('soy');
+
+      // Detect species
+      let species = (onboardingState && onboardingState.petName && onboardingState.petName.toLowerCase() === name.toLowerCase() && onboardingState.petType)
+        ? onboardingState.petType.toLowerCase()
+        : 'dog';
+      if (breedLower.includes('cat') || breedLower.includes('tabby') || breedLower.includes('siamese') || breedLower.includes('ragdoll') || breedLower.includes('maine coon') || breedLower.includes('shorthair') || breedLower.includes('persian') || breedLower.includes('bengal')) {
+        species = 'cat';
+      } else if (breedLower.includes('bird') || breedLower.includes('parrot') || breedLower.includes('parakeet') || breedLower.includes('cockatiel')) {
+        species = 'bird';
+      } else if (breedLower.includes('rabbit') || breedLower.includes('bunny')) {
+        species = 'rabbit';
+      } else if (breedLower.includes('reptile') || breedLower.includes('gecko') || breedLower.includes('lizard') || breedLower.includes('turtle') || breedLower.includes('bearded')) {
+        species = 'reptile';
+      }
+
+      // Parse weight & life stage
+      const weightMatch = String(pet.weight || '').match(/(\d+(\.\d+)?)/);
+      const weightLbs = weightMatch ? parseFloat(weightMatch[1]) : 30;
+      const sizeLabel = weightLbs <= 25 ? 'Small' : weightLbs <= 55 ? 'Medium' : 'Large';
+
+      const ageStr = String(pet.age || '').toLowerCase();
+      const ageNumMatch = ageStr.match(/(\d+)/);
+      const ageYears = ageNumMatch ? parseInt(ageNumMatch[1], 10) : 3;
+      const isYoung = ageStr.includes('puppy') || ageStr.includes('kitten') || ageStr.includes('under 1') || ageStr.includes('mo');
+      const isSenior = ageStr.includes('senior') || (!isYoung && ageYears >= 7);
+
+      // Dynamic current-food note check
+      let baselineNote = pet.currentFoodNote || `✓ Tailored baseline for ${name} (${breed})`;
+      if (hasChickenAllergy && foodLower.includes('chicken')) {
+        baselineNote = `⚠️ Contains Chicken — conflicts with ${name}'s allergy profile (${allergyText})`;
+      } else if (hasGrainAllergy && (foodLower.includes('wheat') || foodLower.includes('rice') || foodLower.includes('grain'))) {
+        baselineNote = `⚠️ Contains Grain/Wheat — conflicts with ${name}'s allergy profile (${allergyText})`;
+      } else if (hasAllergy) {
+        baselineNote = `✓ Allergy Guard active for ${name} (Avoiding: ${allergyText})`;
+      } else {
+        baselineNote = `✓ Personalized for ${name} • ${breed} (${pet.age || 'Adult'}, ${pet.weight || sizeLabel})`;
+      }
+
+      let food1, food2, gear;
+
+      if (species === 'cat') {
+        if (hasChickenAllergy || hasGrainAllergy) {
+          food1 = {
+            badge: '#1 ALLERGY-SAFE MATCH',
+            tag: hasChickenAllergy ? '100% Poultry-Free' : 'Grain-Free',
+            title: 'Instinct Limited Ingredient Diet Grain-Free Salmon Cat Food',
+            subtitle: 'Single-Protein Wild-Caught Salmon • Zero Chicken or Wheat',
+            reason: `Formulated specifically for ${name}'s sensitivity (${allergyText}) with a single animal protein and gentle digestion.`
+          };
+          food2 = {
+            badge: '#2 VET RECOMMENDED',
+            tag: 'Sensitive Stomach',
+            title: "Hill's Science Diet Sensitive Stomach & Skin Cat Food",
+            subtitle: 'Prebiotic Fiber & Omega-6 • Gentle Daily Nutrition',
+            reason: `Supports a calm stomach and glossy coat for ${name} (${breed}) with easily digestible ingredients.`
+          };
+        } else if (isSenior) {
+          food1 = {
+            badge: '#1 SENIOR CAT PICK',
+            tag: 'Age 7+ Support',
+            title: "Hill's Science Diet Adult 7+ Senior Vitality Cat Food",
+            subtitle: 'Brain, Kidney & Joint Support • Easy-to-Chew Kibble',
+            reason: `Tailored for ${name}'s senior years (${pet.age}) to keep energy, mobility, and coat health strong.`
+          };
+          food2 = {
+            badge: '#2 HYDRATION BOOST',
+            tag: 'High Protein Wet',
+            title: 'Purina Pro Plan Prime Plus Adult 7+ Salmon & Tuna',
+            subtitle: 'Antioxidants + Extra Moisture for Kidney Health',
+            reason: `Adds healthy hydration and omega fatty acids tailored for mature cats like ${name}.`
+          };
+        } else {
+          food1 = {
+            badge: '#1 TAILORED CAT PICK',
+            tag: 'Vet Recommended',
+            title: 'Purina Pro Plan Complete Essentials Salmon & Rice Cat',
+            subtitle: 'High-Protein Real Salmon • Live Probiotics',
+            reason: `Balanced daily nutrition for ${name} (${breed}) with probiotics for healthy digestion and immune support.`
+          };
+          food2 = {
+            badge: '#2 INDOOR WELLNESS',
+            tag: 'Hairball & Weight',
+            title: 'Wellness CORE Grain-Free Indoor Formula Cat Food',
+            subtitle: 'Protein-Rich Turkey & Salmon • Natural Fiber',
+            reason: `Great alternative to ${pet.currentFood || 'standard kibble'} for lean muscle and healthy indoor weight.`
+          };
+        }
+        gear = {
+          badge: 'TOP CAT ESSENTIAL',
+          tag: 'Safety & Comfort',
+          title: 'Rogz SafeLoc Breakaway Reflective Cat Collar',
+          subtitle: 'Quick-Release Safety Buckle • TailPassport Tag Ready',
+          reason: `Keeps ${name}'s TailPassport Smart Tag secure while safely releasing if caught during indoor/outdoor exploring.`
+        };
+      } else if (species === 'rabbit') {
+        food1 = {
+          badge: '#1 RABBIT NUTRITION',
+          tag: 'Vet Recommended',
+          title: 'Oxbow Essentials Adult Rabbit Food Pellets',
+          subtitle: 'High-Fiber Timothy Hay Base • Essential Vitamins',
+          reason: `Formulated to support healthy digestion and dental wear for ${name}.`
+        };
+        food2 = {
+          badge: '#2 DAILY FORAGE',
+          tag: '100% Natural',
+          title: 'Oxbow Western Timothy Hay',
+          subtitle: 'Hand-Sorted High Fiber • Supports Gut Motility',
+          reason: `Essential daily fiber to keep ${name}'s digestive tract happy and active.`
+        };
+        gear = {
+          badge: 'TOP ENRICHMENT PICK',
+          tag: 'Comfort Care',
+          title: 'Oxbow Enriched Life Woven Hideout & Chew Mat',
+          subtitle: '100% Safe Natural Materials • Stress Relief',
+          reason: `Gives ${name} a cozy resting spot and safe chewing enrichment.`
+        };
+      } else if (species === 'bird' || species === 'reptile') {
+        food1 = {
+          badge: '#1 SPECIES NUTRITION',
+          tag: 'Vet Formulated',
+          title: species === 'bird' ? "Harrison's High Potency Organic Bird Pellets" : 'Repashy Superfoods Balanced Reptile Diet',
+          subtitle: species === 'bird' ? 'Certified Organic • Complete Daily Micronutrients' : 'Vitamin & Calcium Balanced • Easy Prep',
+          reason: `Provides balanced daily vitamins and minerals tailored specifically for ${name} (${breed}).`
+        };
+        food2 = {
+          badge: '#2 WELLNESS BOOST',
+          tag: 'Daily Enrichment',
+          title: species === 'bird' ? 'Lafeber Nutri-Berries Foraging Diet' : 'Zoo Med Repti Calcium with D3 Supplement',
+          subtitle: species === 'bird' ? 'Whole Seeds & Pellets • Encourages Foraging' : 'Supports Strong Bones & Healthy Shell/Growth',
+          reason: `Complements ${name}'s primary diet with vet-trusted daily nutritional support.`
+        };
+        gear = {
+          badge: 'TOP HABITAT PICK',
+          tag: 'Daily Care',
+          title: species === 'bird' ? 'Prevue Hendryx Natural Wood Perch & Foraging Toy' : 'Zoo Med Digital Thermometer & Humidity Gauge',
+          subtitle: 'Vet-Recommended Habitat Essential',
+          reason: `Helps keep ${name}'s daily environment comfortable, safe, and enriching.`
+        };
+      } else {
+        // DOG RECOMMENDATIONS (Tailored by Allergy, Age, Weight & Breed)
+        if (hasChickenAllergy) {
+          food1 = {
+            badge: '#1 ALLERGY-SAFE UPGRADE',
+            tag: '100% Chicken-Free',
+            title: `Purina Pro Plan Sensitive Skin & Stomach (${sizeLabel === 'Large' ? 'Large Breed ' : sizeLabel === 'Small' ? 'Small Breed ' : ''}Salmon & Rice)`,
+            subtitle: `Real Salmon Protein • Zero Chicken for ${sizeLabel} Dogs`,
+            reason: `Eliminates chicken/poultry triggers for ${name} (${breed}, ${pet.weight || sizeLabel}) while boosting omega-3s for calm skin.`
+          };
+          food2 = hasGrainAllergy ? {
+            badge: '#2 LIMITED INGREDIENT',
+            tag: 'Grain & Chicken Free',
+            title: 'Natural Balance L.I.D. Sweet Potato & Venison Formula',
+            subtitle: 'Single Novel Protein • Zero Wheat, Corn or Soy',
+            reason: `Strict limited-ingredient recipe built around ${name}'s allergy list (${allergyText}) for calmer digestion.`
+          } : {
+            badge: '#2 GENTLE DIGESTION',
+            tag: 'Vet Recommended',
+            title: "Hill's Science Diet Sensitive Stomach & Skin (Pollock & Insect)",
+            subtitle: 'Prebiotic Fiber • Zero Chicken By-Products',
+            reason: `Easier on sensitive stomachs than ${pet.currentFood || 'standard kibble'} and formulated for ${name}'s daily comfort.`
+          };
+        } else if (hasGrainAllergy) {
+          food1 = {
+            badge: '#1 GRAIN-FREE MATCH',
+            tag: 'Zero Wheat / Corn',
+            title: 'Taste of the Wild High Prairie Roasted Bison & Venison',
+            subtitle: 'Grain-Free Novel Proteins • Species-Specific Probiotics',
+            reason: `Avoids ${allergyText} completely while fueling ${name} (${breed}, ${pet.weight || sizeLabel}) with digestible protein.`
+          };
+          food2 = {
+            badge: '#2 LIMITED INGREDIENT',
+            tag: 'Gentle Formula',
+            title: 'Wellness CORE Grain-Free Wholesome Turkey & Salmon',
+            subtitle: 'Omega-Rich Coat Support • Zero Wheat or Soy',
+            reason: `Clean, grain-free daily formula tailored to keep ${name}'s skin and stomach calm.`
+          };
+        } else if (isYoung) {
+          food1 = {
+            badge: '#1 PUPPY GROWTH PICK',
+            tag: `${sizeLabel} Breed Puppy`,
+            title: `Purina Pro Plan Development ${sizeLabel === 'Large' ? 'Large Breed ' : sizeLabel === 'Small' ? 'Small Breed ' : ''}Puppy Formula`,
+            subtitle: 'DHA for Brain & Vision • Balanced Calcium',
+            reason: `Supports steady bone growth and immune development for ${name} (${breed}, ${pet.age}).`
+          };
+          food2 = {
+            badge: '#2 VET RECOMMENDED',
+            tag: 'Gentle Digestion',
+            title: "Hill's Science Diet Puppy Healthy Development",
+            subtitle: 'Natural DHA from Fish Oil • Easy-to-Chew Kibble',
+            reason: `Provides complete puppy nutrition and gentle digestion as ${name} grows.`
+          };
+        } else if (isSenior) {
+          food1 = {
+            badge: '#1 SENIOR VITALITY PICK',
+            tag: 'Age 7+ Formula',
+            title: 'Purina Pro Plan Bright Mind Adult 7+ Formula',
+            subtitle: 'Enhanced Botanical Oils • Glucosamine & EPA',
+            reason: `Clinically shown to support mental sharpness and joint comfort for senior dogs like ${name} (${pet.age}).`
+          };
+          food2 = {
+            badge: '#2 JOINT & MOBILITY',
+            tag: 'Vet Recommended',
+            title: "Hill's Science Diet Adult 7+ Senior Vitality",
+            subtitle: 'Antioxidants & Omega-6 • Easy Digestion',
+            reason: `Formulated for mature ${breed} dogs to maintain daily energy, mobility, and a healthy coat.`
+          };
+        } else if (sizeLabel === 'Large') {
+          food1 = {
+            badge: '#1 LARGE BREED MATCH',
+            tag: 'Joint & Hip Support',
+            title: 'Purina Pro Plan Large Breed Shredded Blend',
+            subtitle: `Glucosamine & EPA • Tailored for ${pet.weight || '55+ lb'} Dogs`,
+            reason: `Supports strong joints, lean muscle, and healthy digestion for active large dogs like ${name} (${breed}).`
+          };
+          food2 = {
+            badge: '#2 VET RECOMMENDED',
+            tag: 'Healthy Coat & Gut',
+            title: "Hill's Science Diet Large Breed Adult",
+            subtitle: 'Natural Glucosamine & Chondroitin • Omega-6',
+            reason: `Balanced calories and joint nutrition specifically scaled for ${name}'s frame (${pet.weight}).`
+          };
+        } else if (sizeLabel === 'Small') {
+          food1 = {
+            badge: '#1 SMALL BREED MATCH',
+            tag: 'Bite-Sized Kibble',
+            title: 'Purina Pro Plan Small Breed Shredded Blend',
+            subtitle: `Nutrient-Dense for ${pet.weight || 'Under 25 lb'} Dogs • Probiotics`,
+            reason: `Easy-to-chew kibble with high-metabolism energy tailored for ${name} (${breed}).`
+          };
+          food2 = {
+            badge: '#2 SKIN & COAT CARE',
+            tag: 'Vet Recommended',
+            title: "Hill's Science Diet Small Paws Adult",
+            subtitle: 'Antioxidant Blend • Gentle Digestion',
+            reason: `Supports small-breed immune health, dental comfort, and shiny coat for ${name}.`
+          };
+        } else {
+          food1 = {
+            badge: '#1 TAILORED DAILY PICK',
+            tag: 'Vet Recommended',
+            title: 'Purina Pro Plan Complete Essentials Shredded Blend',
+            subtitle: `High-Protein Real Meat • Live Probiotics for ${sizeLabel} Dogs`,
+            reason: `Well-rounded daily nutrition tailored for ${name} (${breed}, ${pet.weight || 'Medium'}) with gut and coat support.`
+          };
+          food2 = {
+            badge: '#2 DIGESTIVE HEALTH',
+            tag: 'Prebiotic Blend',
+            title: "Hill's Science Diet Adult Perfect Digestion",
+            subtitle: 'ActivBiome+ Prebiotics • Balanced Energy',
+            reason: `Promotes steady digestion and healthy microbiome balance as a strong upgrade to ${pet.currentFood || 'standard kibble'}.`
+          };
+        }
+
+        // Personalized Dog Gear Pick (respects Step 10 onboarding selections if present)
+        const selectedGear = (onboardingState && Array.isArray(onboardingState.gearItems)) ? onboardingState.gearItems : [];
+        if (selectedGear.includes('GPS Tracker')) {
+          gear = {
+            badge: 'CONCIERGE GEAR PICK',
+            tag: 'Price Watch Active',
+            title: 'Fi Series 3 Smart GPS Dog Collar',
+            subtitle: `Size ${sizeLabel} • Live Escape Alerts & Step Tracking`,
+            reason: `Pairs with ${name}'s TailPassport Smart Tag for real-time GPS tracking if ${name} ever slips out.`
+          };
+        } else if (selectedGear.includes('Bed') || isSenior) {
+          gear = {
+            badge: isSenior ? 'SENIOR COMFORT PICK' : 'CONCIERGE GEAR PICK',
+            tag: 'Price Watch Active',
+            title: `FurHaven Orthopedic Memory Foam Dog Bed (Size ${sizeLabel})`,
+            subtitle: 'Joint-Relief Egg-Crate Foam • Washable Cover',
+            reason: `Cushions ${name}'s hips and joints (${breed}, ${pet.weight || sizeLabel}) for deeper, more restful sleep.`
+          };
+        } else if (selectedGear.includes('Car Seat') || selectedGear.includes('Travel Carrier')) {
+          gear = {
+            badge: 'TRAVEL SAFETY PICK',
+            tag: 'Price Watch Active',
+            title: sizeLabel === 'Small' ? 'Kurgo Heather Booster Dog Car Seat' : 'Kurgo Tru-Fit Crash-Tested Dog Car Harness',
+            subtitle: `Size ${sizeLabel} • Crash-Tested Safety Restraint`,
+            reason: `Keeps ${name} safe and comfortable on vet visits and road trips.`
+          };
+        } else if (selectedGear.includes('Crate')) {
+          gear = {
+            badge: 'HOME COMFORT PICK',
+            tag: 'Price Watch Active',
+            title: `Diggs Revol Collapsible Dog Crate (Size ${sizeLabel})`,
+            subtitle: 'Pinch-Free Diamond Mesh • Easy Fold Travel Design',
+            reason: `Gives ${name} a safe, den-like resting space at home or while traveling.`
+          };
+        } else {
+          gear = {
+            badge: 'TOP WALKING GEAR',
+            tag: 'Price Watch Active',
+            title: `Ruffwear Front Range No-Pull Harness (Size ${sizeLabel})`,
+            subtitle: `Size ${sizeLabel} (${pet.weight || sizeLabel}) • Padded Chest & ID Tag Pocket`,
+            reason: `Distributes leash pressure comfortably for ${name} (${breed}) and includes a quiet pocket for their TailPassport Smart Tag.`
+          };
+        }
+      }
+
+      return { baselineNote, food1, food2, gear };
+    }
+
+    function renderTailoredPantryPicks() {
+      const grid = document.getElementById('tailoredPantryGrid');
+      if (!grid) return;
+      const p = activePetData;
+      const recs = generateTailoredRecommendations(p);
+
+      const noteEl = document.getElementById('homeCurrentFoodNote');
+      if (noteEl) noteEl.textContent = recs.baselineNote;
+
+      const chewy1 = `https://www.chewy.com/s?query=${encodeURIComponent(recs.food1.title)}`;
+      const chewy2 = `https://www.chewy.com/s?query=${encodeURIComponent(recs.food2.title)}`;
+      const amazonGear = `https://www.amazon.com/s?k=${encodeURIComponent(recs.gear.title)}`;
+
+      grid.innerHTML = `
+        <div class="p-4 rounded-2xl warm-card-soft recommendation-pulse space-y-2 flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-full bg-terracotta text-white text-[10px] font-extrabold">${recs.food1.badge}</span>
+              <span class="text-[10px] font-bold text-sageDark">${recs.food1.tag}</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-extrabold text-bark w-full">${recs.food1.title}</h3>
+            <p class="text-xs font-bold text-terracotta w-full">${recs.food1.subtitle}</p>
+            <p class="text-xs text-warmGray leading-relaxed">${recs.food1.reason}</p>
+          </div>
+          <a href="${chewy1}" target="_blank" rel="noopener" class="block w-full text-center py-2.5 rounded-xl bg-bark text-white text-xs font-extrabold hover:opacity-90 transition mt-2">Compare on Chewy →</a>
+        </div>
+
+        <div class="p-4 rounded-2xl warm-card-soft recommendation-pulse space-y-2 flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-full bg-bark text-white text-[10px] font-extrabold">${recs.food2.badge}</span>
+              <span class="text-[10px] font-bold text-warmGray">${recs.food2.tag}</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-extrabold text-bark w-full">${recs.food2.title}</h3>
+            <p class="text-xs font-bold text-terracotta w-full">${recs.food2.subtitle}</p>
+            <p class="text-xs text-warmGray leading-relaxed">${recs.food2.reason}</p>
+          </div>
+          <a href="${chewy2}" target="_blank" rel="noopener" class="block w-full text-center py-2.5 rounded-xl bg-white border border-clay text-bark text-xs font-extrabold hover:border-terracotta transition mt-2">View Formula on Chewy →</a>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-sage/40 border border-sageDark/25 recommendation-pulse space-y-2 flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-full bg-sageDark text-white text-[10px] font-extrabold">${recs.gear.badge}</span>
+              <span class="text-[10px] font-bold text-sageDark">${recs.gear.tag}</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-extrabold text-bark w-full">${recs.gear.title}</h3>
+            <p class="text-xs font-bold text-sageDark w-full">${recs.gear.subtitle}</p>
+            <p class="text-xs text-bark/80 leading-relaxed">${recs.gear.reason}</p>
+          </div>
+          <a href="${amazonGear}" target="_blank" rel="noopener" class="block w-full text-center py-2.5 rounded-xl bg-sageDark text-white text-xs font-extrabold hover:opacity-90 transition mt-2">Check Price on Amazon →</a>
+        </div>
+      `;
+    }
+
     function ensureSecondaryTabsMounted() {
-      const mainHost = document.getElementById('mainContentColumn');
-      if (!mainHost) return;
+      const mainCol = document.getElementById('mainContentColumn');
+      if (!mainCol) return;
 
       if (!document.getElementById('tab-emergency')) {
-        const sec = document.createElement('section');
-        sec.id = 'tab-emergency';
-        sec.className = 'hidden space-y-5';
-        sec.innerHTML = `
-          <div class="warm-card rounded-[28px] p-5 sm:p-7 space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+        const emSec = document.createElement('section');
+        emSec.id = 'tab-emergency';
+        emSec.className = 'hidden space-y-5';
+        emSec.innerHTML = `
+          <div class="warm-card rounded-[28px] sm:rounded-[32px] p-5 sm:p-7 space-y-5 border-2 border-rose-200">
+            <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700 bg-rose-100 px-2.5 py-1 rounded-full">24/7 Urgent Triage &amp; Recovery</span>
-                <h2 class="font-serif text-2xl font-bold text-bark mt-1.5">Emergency Help &amp; Lost Pet Alert</h2>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700 bg-rose-100 px-2.5 py-1 rounded-full">24/7 Urgent Care &amp; Recovery</span>
+                <h2 class="font-serif text-2xl font-bold text-bark mt-1.5">Emergency &amp; Lost Pet Center</h2>
               </div>
-              <button onclick="activateLostPetMode()" id="lostPetToggleBtn" class="px-4 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition">
-                🚨 Report Lost Pet
+              <button id="toggleLostAlertBtn" onclick="toggleLostPetAlert()" class="px-5 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-md transition">
+                🚨 Activate Lost Pet Alert
               </button>
             </div>
 
-            <!-- Lost Pet Recovery Command Card -->
-            <div class="p-4 sm:p-5 rounded-2xl bg-rose-50/75 border border-rose-200 space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="lostAlertActiveBanner" class="hidden p-4 rounded-2xl bg-rose-600 text-white space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-xs font-extrabold uppercase tracking-wider">🚨 LIVE ALERT ACTIVE ON SMART TAG</span>
+                <button onclick="openPublicQrPreview()" class="px-3 py-1 rounded-full bg-white text-rose-700 text-[11px] font-extrabold">Preview Live Scan →</button>
+              </div>
+              <p class="text-xs text-white/95">Anyone scanning your pet’s TailPassport Smart Tag will immediately see the Lost Pet banner, reward amount, and 1-tap GPS location sharing.</p>
+            </div>
+
+            <!-- Lost Pet Recovery Controls -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <form onsubmit="updateLostPetDetails(event)" class="p-4 rounded-2xl bg-linen border border-clay space-y-3 text-xs">
+                <p class="font-extrabold text-bark text-sm">📍 Lost Pet Alert &amp; Flyer Details</p>
                 <div>
-                  <p class="text-xs font-extrabold uppercase tracking-wider text-rose-800">Lost Pet Recovery Toolkit</p>
-                  <p class="text-[11px] text-rose-700">Set last seen location &amp; reward, generate a printable flyer, broadcast locally, or log sightings.</p>
-                </div>
-                <span id="lostAlertStatusBadge" class="px-2.5 py-1 rounded-full bg-white border border-rose-200 text-[10px] font-extrabold text-rose-700">Standby Mode</span>
-              </div>
-
-              <!-- Last Seen Location & Reward Amount Inputs -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                <div class="sm:col-span-2">
-                  <label class="block text-[11px] font-extrabold text-bark mb-1">📍 Last Seen Location</label>
-                  <input id="lostLastSeenInput" type="text" oninput="updateLostPetDetails()" value="${lostPetLastSeen}" placeholder="Street intersection, park, or neighborhood" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-rose-200 font-bold text-bark" />
+                  <label class="block font-bold text-warmGray mb-1">Last Seen Location</label>
+                  <input id="lostLastSeenInput" type="text" value="${lostPetLastSeen}" class="w-full px-3.5 py-2 rounded-xl bg-white border border-clay font-bold text-bark" />
                 </div>
                 <div>
-                  <label class="block text-[11px] font-extrabold text-bark mb-1">💵 Reward Amount</label>
-                  <input id="lostRewardInput" type="text" oninput="updateLostPetDetails()" value="${lostPetReward}" placeholder="e.g., $250" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-rose-200 font-bold text-bark" />
+                  <label class="block font-bold text-warmGray mb-1">Reward (Optional)</label>
+                  <input id="lostRewardInput" type="text" value="${lostPetReward}" class="w-full px-3.5 py-2 rounded-xl bg-white border border-clay font-bold text-bark" />
                 </div>
-              </div>
-
-              <!-- 4 Core Lost Pet Action Buttons -->
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <button onclick="openLostFlyerModal()" class="py-2.5 px-3 rounded-xl bg-bark text-white text-xs font-extrabold hover:opacity-90 transition flex items-center justify-center gap-1.5">
-                  <span>📄</span><span>Generate Flyer</span>
-                </button>
-                <button onclick="shareLostPetSocial('Facebook')" class="py-2.5 px-3 rounded-xl bg-white border border-clay hover:border-terracotta text-bark text-xs font-extrabold transition flex items-center justify-center gap-1.5">
-                  <span>📘</span><span>Share To Facebook</span>
-                </button>
-                <button onclick="shareLostPetSocial('Nextdoor')" class="py-2.5 px-3 rounded-xl bg-white border border-clay hover:border-terracotta text-bark text-xs font-extrabold transition flex items-center justify-center gap-1.5">
-                  <span>🏘️</span><span>Share To Nextdoor</span>
-                </button>
-                <button onclick="openReportSightingModal()" class="py-2.5 px-3 rounded-xl bg-rose-600 text-white text-xs font-extrabold hover:bg-rose-700 transition flex items-center justify-center gap-1.5">
-                  <span>👀</span><span>Report Sighting</span>
-                </button>
-              </div>
-
-              <!-- Live Sightings Feed -->
-              <div class="pt-2 border-t border-rose-200/80 space-y-2">
-                <div class="flex items-center justify-between">
-                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-rose-800">Reported Sightings</p>
-                  <button onclick="openReportSightingModal()" class="text-[11px] font-extrabold text-rose-700 hover:underline">+ Log Sighting</button>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <button type="submit" class="py-2.5 rounded-xl bg-bark text-white font-extrabold hover:opacity-90 transition">Save Details</button>
+                  <button type="button" onclick="openLostFlyerModal()" class="py-2.5 rounded-xl bg-rose-600 text-white font-extrabold hover:bg-rose-700 transition">🖨️ Create Flyer</button>
                 </div>
-                <div id="lostSightingsList" class="space-y-1.5 text-xs"></div>
+              </form>
+
+              <!-- 24/7 Emergency Triage & Vet Quick Contacts -->
+              <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-3 text-xs">
+                <p class="font-extrabold text-rose-900 text-sm">🩺 Immediate Emergency Triage</p>
+                <div class="space-y-1.5 text-bark">
+                  <p><strong>Primary Vet:</strong> <span id="emVetLine">${activePetData.vetName} • ${activePetData.vetPhone}</span></p>
+                  <p><strong>ASPCA Poison Control (24/7):</strong> <a href="tel:8884264435" class="font-extrabold text-rose-700 underline">(888) 426-4435</a></p>
+                  <p><strong>Pet Poison Helpline:</strong> <a href="tel:8557647661" class="font-extrabold text-rose-700 underline">(855) 764-7661</a></p>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <button onclick="openPublicQrPreview()" class="py-2.5 rounded-xl bg-white border border-rose-300 text-rose-800 font-extrabold hover:bg-rose-100 transition">🪪 Show ER Card</button>
+                  <button onclick="copyLostAlertText()" class="py-2.5 rounded-xl bg-white border border-clay text-bark font-extrabold hover:border-terracotta transition">📣 Copy Post</button>
+                </div>
               </div>
             </div>
 
-            <!-- 24/7 Medical Emergency Triage -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <button onclick="triggerTriage('Chocolate or Xylitol Ingestion')" class="p-4 rounded-2xl bg-linen border border-clay text-left hover:border-rose-500 transition">
-                <p class="text-xs font-extrabold text-rose-900">🍫 Ate Chocolate or Human Meds</p>
-                <p class="text-[11px] text-rose-700 mt-1">Instant toxin dosage check &amp; ASPCA Poison Control</p>
-              </button>
-              <button onclick="triggerTriage('Breathing Difficulty or Collapse')" class="p-4 rounded-2xl bg-linen border border-clay text-left hover:border-rose-500 transition">
-                <p class="text-xs font-extrabold text-rose-900">🫁 Trouble Breathing / Cannot Stand</p>
-                <p class="text-[11px] text-rose-700 mt-1">Nearest 24/7 Emergency Vet &amp; stabilization steps</p>
-              </button>
+            <!-- Community Sightings Log -->
+            <div class="pt-3 border-t border-clay space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-serif text-lg font-bold text-bark">Community Sightings &amp; GPS Scans</h3>
+                  <p class="text-[11px] text-warmGray">Real-time sightings logged by neighbors or Smart Tag scans.</p>
+                </div>
+                <button onclick="openReportSightingModal()" class="px-3.5 py-2 rounded-full bg-sand hover:bg-clay text-bark text-xs font-extrabold transition">+ Log Sighting</button>
+              </div>
+              <div id="sightingsListContainer" class="space-y-2"></div>
             </div>
-            <div id="triageResultBox" class="hidden p-4 rounded-2xl bg-linen border border-clay text-xs text-bark space-y-1.5"></div>
           </div>
         `;
-        mainHost.appendChild(sec);
-        renderSightingsList();
+        mainCol.appendChild(emSec);
       }
 
       if (!document.getElementById('tab-account')) {
-        const sec = document.createElement('section');
-        sec.id = 'tab-account';
-        sec.className = 'hidden space-y-5';
-        sec.innerHTML = `<div id="accountPortalContent" class="space-y-5"></div>`;
-        mainHost.appendChild(sec);
+        const accSec = document.createElement('section');
+        accSec.id = 'tab-account';
+        accSec.className = 'hidden space-y-5';
+        accSec.innerHTML = `<div id="accountPortalContainer" class="space-y-5"></div>`;
+        mainCol.appendChild(accSec);
       }
 
       if (!document.getElementById('tab-admin')) {
-        const sec = document.createElement('section');
-        sec.id = 'tab-admin';
-        sec.className = 'hidden space-y-5';
-        sec.innerHTML = `<div id="adminPortalContent" class="space-y-5"></div>`;
-        mainHost.appendChild(sec);
+        const admSec = document.createElement('section');
+        admSec.id = 'tab-admin';
+        admSec.className = 'hidden space-y-5';
+        admSec.innerHTML = `<div id="adminPortalContainer" class="space-y-5"></div>`;
+        mainCol.appendChild(admSec);
       }
     }
 
+    function renderEmergencyTab() {
+      const btn = document.getElementById('toggleLostAlertBtn');
+      const banner = document.getElementById('lostAlertActiveBanner');
+      const vetLine = document.getElementById('emVetLine');
+      if (vetLine) vetLine.textContent = `${activePetData.vetName} • ${activePetData.vetPhone}`;
+      if (btn) {
+        btn.textContent = isLostPetActive ? '✓ Mark Pet Safe (Deactivate Alert)' : '🚨 Activate Lost Pet Alert';
+        btn.className = isLostPetActive
+          ? 'px-5 py-2.5 rounded-full bg-sageDark hover:opacity-90 text-white text-xs font-extrabold shadow-md transition'
+          : 'px-5 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-md transition';
+      }
+      if (banner) banner.classList.toggle('hidden', !isLostPetActive);
+      renderSightingsList();
+    }
+
+    function renderSightingsList() {
+      const box = document.getElementById('sightingsListContainer');
+      if (!box) return;
+      if (!petSightingsLog.length) {
+        box.innerHTML = `<p class="text-xs text-warmGray p-4 rounded-2xl bg-linen border border-clay">No sightings reported yet.</p>`;
+        return;
+      }
+      box.innerHTML = petSightingsLog.map(s => `
+        <div class="p-3.5 rounded-2xl bg-linen border border-clay flex items-start justify-between gap-3 text-xs">
+          <div class="space-y-0.5">
+            <p class="font-extrabold text-bark">📍 ${s.location}</p>
+            <p class="text-warmGray">${s.notes}</p>
+            <p class="text-[11px] font-bold text-terracotta">${s.reporter || 'Anonymous Good Samaritan'}</p>
+          </div>
+          <span class="text-[10px] font-bold text-warmGray shrink-0">${s.time}</span>
+        </div>
+      `).join('');
+    }
+
     function renderAccountPortal() {
-      const host = document.getElementById('accountPortalContent');
-      if (!host) return;
-      const isPremium = customerSession.plan === 'annual' || customerSession.plan === 'monthly';
-      const co = customerSession.coOwner;
-      host.innerHTML = `
-        <div class="warm-card rounded-[28px] p-5 sm:p-7 space-y-5">
+      const container = document.getElementById('accountPortalContainer');
+      if (!container) return;
+      const planBadge = customerSession.plan === 'annual'
+        ? 'TailPassport+ Annual ($79/yr)'
+        : customerSession.plan === 'monthly'
+          ? 'TailPassport+ Monthly ($7.99/mo)'
+          : 'Free Starter Plan ($0)';
+
+      container.innerHTML = `
+        <div class="warm-card rounded-[28px] sm:rounded-[32px] p-5 sm:p-7 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta bg-blush/70 px-2.5 py-1 rounded-full">Customer Portal</span>
-              <h2 class="font-serif text-2xl font-bold text-bark mt-1.5">Account, Subscription &amp; Smart Tags</h2>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-sageDark bg-sage px-2.5 py-1 rounded-full">Member Account &amp; Smart Tags</span>
+              <h2 class="font-serif text-2xl font-bold text-bark mt-1.5">Account, Plan &amp; Tag Orders</h2>
             </div>
             <div class="flex items-center gap-2">
-              <button onclick="openAuthModal('signin')" class="px-3.5 py-2 rounded-full bg-sand hover:bg-clay text-bark text-xs font-bold">Manage Auth</button>
-              <button onclick="handleSignOut()" class="px-3.5 py-2 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-extrabold transition">Sign Out</button>
+              <span class="px-3 py-1.5 rounded-full bg-blush/70 text-terracottaDark text-xs font-extrabold">${planBadge}</span>
+              <button onclick="handleSignOut()" class="px-3.5 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition">Sign Out</button>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="p-4 rounded-2xl bg-linen border border-clay space-y-2 text-xs">
-              <p class="font-extrabold text-bark text-sm">Profile &amp; Emergency Contact</p>
-              <p><span class="text-warmGray">Owner:</span> <strong>${customerSession.name}</strong></p>
-              <p><span class="text-warmGray">Email:</span> <strong>${customerSession.email}</strong></p>
-              <p><span class="text-warmGray">Phone:</span> <strong>${customerSession.phone}</strong></p>
-              <p><span class="text-warmGray">Address:</span> <strong>${customerSession.address}</strong></p>
-            </div>
-            <div class="p-4 rounded-2xl bg-blush/40 border border-terracotta/25 space-y-2.5 text-xs">
-              <div class="flex items-center justify-between">
-                <p class="font-extrabold text-bark text-sm">Subscription Plan</p>
-                <span class="px-2.5 py-0.5 rounded-full bg-sage text-sageDark font-extrabold text-[10px]">ACTIVE</span>
-              </div>
-              <p class="text-sm font-extrabold text-terracottaDark">${customerSession.planLabel}</p>
-              <p class="text-warmGray">Next renewal: <strong>${customerSession.renewalDate}</strong></p>
-              <div class="flex flex-wrap gap-2 pt-1">
-                <button onclick="switchSubscriptionPlan('monthly')" class="px-3 py-1.5 rounded-full bg-white border border-clay text-bark font-bold">Monthly ($7.99)</button>
-                <button onclick="switchSubscriptionPlan('annual')" class="px-3 py-1.5 rounded-full bg-bark text-white font-bold">Annual ($79)</button>
-                <button onclick="switchSubscriptionPlan('free')" class="px-3 py-1.5 rounded-full bg-white border border-clay text-warmGray font-bold">Free Tier</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 2nd Pet Owner Login (Co-Owner Management Card) -->
-          <div class="p-4 sm:p-5 rounded-2xl ${isPremium ? 'bg-sage/35 border border-sageDark/25' : 'bg-linen border border-clay'} space-y-3 text-xs">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <!-- Owner Contact Profile -->
+            <form onsubmit="saveAccountProfile(event)" class="p-4 rounded-2xl bg-linen border border-clay space-y-3">
+              <p class="font-extrabold text-bark text-sm">👤 Owner Profile &amp; Shipping Address</p>
               <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <p class="font-extrabold text-bark text-sm">👥 2nd Pet Owner Login (Co-Owner Access)</p>
-                  <span class="px-2 py-0.5 rounded-full ${isPremium ? 'bg-sage text-sageDark' : 'bg-butter text-butterDark'} font-extrabold text-[10px] uppercase">
-                    ${isPremium ? co.status + ' • Premium Included' : 'Premium Feature'}
-                  </span>
-                </div>
-                <p class="text-[11px] text-warmGray mt-0.5">Give a spouse, partner, or family member their own login to manage Health Vault records, Smart Passports &amp; Lost Pet Alerts.</p>
+                <label class="block font-bold text-warmGray mb-1">Full Name</label>
+                <input id="accNameInput" type="text" value="${customerSession.name}" class="w-full px-3 py-2 rounded-xl bg-white border border-clay font-bold text-bark" />
               </div>
-              ${isPremium ? `
-                <button onclick="switchToCoOwnerLogin()" class="px-3 py-1.5 rounded-full bg-bark text-white text-[11px] font-extrabold hover:opacity-90 transition shrink-0">
-                  Preview Co-Owner Login →
-                </button>
-              ` : `
-                <button onclick="switchSubscriptionPlan('annual')" class="px-3 py-1.5 rounded-full bg-terracotta text-white text-[11px] font-extrabold hover:bg-terracottaDark transition shrink-0">
-                  Unlock with Premium
-                </button>
-              `}
-            </div>
+              <div>
+                <label class="block font-bold text-warmGray mb-1">Mobile Phone</label>
+                <input id="accPhoneInput" type="text" value="${customerSession.phone || ''}" class="w-full px-3 py-2 rounded-xl bg-white border border-clay font-bold text-bark" />
+              </div>
+              <div>
+                <label class="block font-bold text-warmGray mb-1">Shipping Address (for Smart Tags)</label>
+                <input id="accAddressInput" type="text" value="${customerSession.address || ''}" class="w-full px-3 py-2 rounded-xl bg-white border border-clay font-bold text-bark" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-bark text-white font-extrabold hover:opacity-90 transition">Save Profile Details</button>
+            </form>
 
-            ${isPremium ? `
-              <form onsubmit="saveCoOwnerDetails(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-                <div>
-                  <label class="block text-[10px] font-extrabold uppercase text-warmGray mb-1">Co-Owner Name</label>
-                  <input id="coOwnerNameInput" type="text" value="${co.name}" required class="w-full px-3 py-2 rounded-xl bg-white border border-clay font-bold text-bark" />
-                </div>
-                <div>
-                  <label class="block text-[10px] font-extrabold uppercase text-warmGray mb-1">Login Email</label>
-                  <input id="coOwnerEmailInput" type="email" value="${co.email}" required class="w-full px-3 py-2 rounded-xl bg-white border border-clay font-bold text-bark" />
-                </div>
-                <div>
-                  <label class="block text-[10px] font-extrabold uppercase text-warmGray mb-1">Emergency Phone</label>
-                  <input id="coOwnerPhoneInput" type="text" value="${co.phone}" required class="w-full px-3 py-2 rounded-xl bg-white border border-clay font-bold text-bark" />
-                </div>
-                <div class="sm:col-span-3 flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <span class="text-[11px] text-sageDark font-bold">✓ Full access to Minnie &amp; Leo's Passports, Health Vault &amp; Lost Pet Alerts</span>
-                  <div class="flex items-center gap-2">
-                    <button type="button" onclick="sendCoOwnerInvite()" class="px-3 py-1.5 rounded-full bg-white border border-clay hover:border-terracotta text-bark font-bold">Resend Login Invite</button>
-                    <button type="submit" class="px-3.5 py-1.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white font-extrabold">Save Co-Owner</button>
-                  </div>
-                </div>
-              </form>
-            ` : `
-              <div class="p-3 rounded-xl bg-white/80 border border-clay flex flex-wrap items-center justify-between gap-2">
-                <p class="text-[11px] text-warmGray">Upgrade to <strong>TailPassport Premium ($7.99/mo)</strong> or <strong>Annual ($79/yr)</strong> to add a 2nd Pet Owner login.</p>
+            <!-- 2nd Pet Owner / Co-Owner Login -->
+            <form onsubmit="saveCoOwnerInvite(event)" class="p-4 rounded-2xl bg-linen border border-clay space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <p class="font-extrabold text-bark text-sm">👥 2nd Pet Owner Login</p>
+                <span class="px-2 py-0.5 rounded-full bg-sage text-sageDark text-[10px] font-extrabold">${customerSession.coOwner.status}</span>
               </div>
-            `}
+              <p class="text-[11px] text-warmGray">Give your spouse, partner, or family member full shared access to passports and health records.</p>
+              <div>
+                <label class="block font-bold text-warmGray mb-1">Co-Owner Name</label>
+                <input id="coOwnerNameInput" type="text" value="${customerSession.coOwner.name}" class="w-full px-3 py-2 rounded-xl bg-white border border-clay font-bold text-bark" />
+              </div>
+              <div>
+                <label class="block font-bold text-warmGray mb-1">Co-Owner Email</label>
+                <input id="coOwnerEmailInput" type="email" value="${customerSession.coOwner.email}" class="w-full px-3 py-2 rounded-xl bg-white border border-clay font-bold text-bark" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-extrabold transition">Send / Update Co-Owner Invite</button>
+            </form>
           </div>
 
-          <div class="space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="font-serif text-lg font-bold text-bark">Smart Tag Orders &amp; Fulfillment</h3>
-              <button onclick="orderNewTag()" class="px-3.5 py-1.5 rounded-full bg-terracotta text-white text-xs font-bold">+ Order Replacement / Upgrade</button>
+          <!-- Membership Plans -->
+          <div class="pt-3 border-t border-clay space-y-3">
+            <h3 class="font-serif text-lg font-bold text-bark">Membership Plan</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="p-4 rounded-2xl ${customerSession.plan === 'free' ? 'bg-blush/40 border-2 border-terracotta' : 'bg-linen border border-clay'} space-y-2">
+                <p class="font-extrabold text-bark">Free Starter • $0</p>
+                <p class="text-[11px] text-warmGray">1 Pet Profile, Digital Passport &amp; QR Code.</p>
+                <button onclick="switchPlan('free')" class="w-full py-2 rounded-xl bg-white border border-clay text-bark font-bold hover:border-terracotta transition">${customerSession.plan === 'free' ? 'Current Plan' : 'Switch to Free'}</button>
+              </div>
+              <div class="p-4 rounded-2xl ${customerSession.plan === 'monthly' ? 'bg-blush/40 border-2 border-terracotta' : 'bg-linen border border-clay'} space-y-2">
+                <p class="font-extrabold text-bark">Premium • $7.99/mo</p>
+                <p class="text-[11px] text-warmGray">Full Health Vault, Lost Alerts + FREE Smart Tag.</p>
+                <button onclick="switchPlan('monthly')" class="w-full py-2 rounded-xl bg-bark text-white font-bold hover:opacity-90 transition">${customerSession.plan === 'monthly' ? 'Current Plan' : 'Select Monthly'}</button>
+              </div>
+              <div class="p-4 rounded-2xl ${customerSession.plan === 'annual' ? 'bg-blush/40 border-2 border-terracotta' : 'bg-linen border border-clay'} space-y-2">
+                <p class="font-extrabold text-bark">Annual • $79/yr</p>
+                <p class="text-[11px] text-warmGray">Everything + FREE Personalized Engraved Tag.</p>
+                <button onclick="switchPlan('annual')" class="w-full py-2 rounded-xl bg-terracotta text-white font-bold hover:bg-terracottaDark transition">${customerSession.plan === 'annual' ? 'Current Plan' : 'Select Annual'}</button>
+              </div>
             </div>
-            <div class="space-y-2.5">
+          </div>
+
+          <!-- Smart Tag Orders -->
+          <div class="pt-3 border-t border-clay space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-serif text-lg font-bold text-bark">TailPassport Smart Tag Orders</h3>
+              <button onclick="orderReplacementSmartTag()" class="px-4 py-2 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold transition">+ Order Smart Tag for ${activePetData.name}</button>
+            </div>
+            <div class="space-y-2">
               ${customerTagOrders.map(o => `
                 <div class="p-3.5 rounded-2xl bg-linen border border-clay flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div>
-                    <p class="font-extrabold text-bark">${o.petName} (${o.passportId}) • ${o.tagType}</p>
-                    <p class="text-warmGray">Order ${o.id} • Ordered ${o.orderDate} • Tracking: <span class="font-mono font-bold text-bark">${o.tracking}</span></p>
+                    <p class="font-extrabold text-bark">🏷️ ${o.petName} (${o.passportId}) • ${o.tagType}</p>
+                    <p class="text-[11px] text-warmGray">Order ${o.id} • Placed ${o.orderDate} • Tracking: <span class="font-mono">${o.tracking}</span></p>
                   </div>
-                  <span class="px-3 py-1 rounded-full bg-sage text-sageDark font-extrabold text-[11px]">${o.status}</span>
+                  <span class="px-2.5 py-1 rounded-full bg-sage text-sageDark text-[10px] font-extrabold">${o.status}</span>
                 </div>
               `).join('')}
             </div>
@@ -3551,748 +3901,170 @@
       `;
     }
 
-    function switchSubscriptionPlan(tier) {
-      if (tier === 'annual') {
-        customerSession.plan = 'annual';
-        customerSession.planLabel = 'TailPassport+ Annual ($79/yr)';
-      } else if (tier === 'monthly') {
-        customerSession.plan = 'monthly';
-        customerSession.planLabel = 'TailPassport+ Monthly ($7.99/mo)';
-      } else {
-        customerSession.plan = 'free';
-        customerSession.planLabel = 'TailPassport Free Plan ($0/mo)';
-      }
-      const badge = document.getElementById('headerPlanBadge');
-      if (badge) badge.textContent = tier === 'annual' ? 'Annual+' : tier === 'monthly' ? 'Monthly+' : 'Free';
-      const sub = document.getElementById('sidebarSubStatus');
-      if (sub) sub.textContent = `${customerSession.planLabel} • Active`;
-      renderAccountPortal();
-      showToast(`Subscription updated to ${customerSession.planLabel}`);
-    }
-
-    function orderNewTag() {
-      customerTagOrders.unshift({
-        id: `ORD-${Math.floor(9200 + Math.random() * 700)}`,
-        petName: activePetData.name,
-        passportId: activePetData.passportId,
-        tagType: 'Personalized TailPassport Smart Tag',
-        status: 'Processing',
-        tracking: 'Pending Label',
-        orderDate: 'Nov 24, 2026'
-      });
-      renderAccountPortal();
-      showToast(`TailPassport Smart Tag order placed for ${activePetData.name}!`);
-    }
-
-    function saveCoOwnerDetails(e) {
-      e.preventDefault();
-      const nameVal = document.getElementById('coOwnerNameInput')?.value.trim();
-      const emailVal = document.getElementById('coOwnerEmailInput')?.value.trim();
-      const phoneVal = document.getElementById('coOwnerPhoneInput')?.value.trim();
-      if (!nameVal || !emailVal) return;
-      customerSession.coOwner.name = nameVal;
-      customerSession.coOwner.email = emailVal;
-      customerSession.coOwner.phone = phoneVal || customerSession.coOwner.phone;
-      customerSession.coOwner.status = 'Active';
-      renderAccountPortal();
-      showToast(`Saved 2nd Pet Owner login for ${nameVal} (${emailVal})`);
-    }
-
-    function sendCoOwnerInvite() {
-      customerSession.coOwner.status = 'Invite Sent';
-      renderAccountPortal();
-      showToast(`Magic login invite sent to ${customerSession.coOwner.email}!`);
-    }
-
-    function switchToCoOwnerLogin() {
-      const co = customerSession.coOwner;
-      const parts = co.name.trim().split(/\s+/);
-      const initials = parts.map(p => p[0]).join('').slice(0, 2).toUpperCase();
-      const shortName = parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : parts[0];
-
-      const avatarEl = document.getElementById('headerUserAvatar');
-      const nameEl = document.getElementById('headerUserName');
-      const sideNameEl = document.getElementById('sidebarCustomerName');
-      const welcomeEl = document.getElementById('homeCustomerWelcome');
-
-      if (avatarEl) avatarEl.textContent = initials;
-      if (nameEl) nameEl.textContent = shortName;
-      if (sideNameEl) sideNameEl.textContent = `${co.name} (2nd Owner)`;
-      if (welcomeEl) welcomeEl.textContent = `Welcome Back, ${parts[0]}`;
-
-      switchTab('home');
-      showToast(`Switched session to 2nd Pet Owner: ${co.name}`);
-    }
-
     function renderAdminPortal() {
-      const host = document.getElementById('adminPortalContent');
-      if (!host) return;
-      host.innerHTML = `
-        <div class="warm-card rounded-[28px] p-5 sm:p-7 space-y-5">
+      const container = document.getElementById('adminPortalContainer');
+      if (!container) return;
+      container.innerHTML = `
+        <div class="warm-card rounded-[28px] sm:rounded-[32px] p-5 sm:p-7 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-bark bg-butter px-2.5 py-1 rounded-full">Admin Operations &amp; Supabase Architecture</span>
-              <h2 class="font-serif text-2xl font-bold text-bark mt-1.5">TailPassport Command Center</h2>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-butter bg-bark px-2.5 py-1 rounded-full">Admin Command Center</span>
+              <h2 class="font-serif text-2xl font-bold text-bark mt-1.5">Operations &amp; Tag Fulfillment</h2>
             </div>
-            <span class="text-xs font-bold text-sageDark bg-sage px-3 py-1 rounded-full">Next.js + Supabase + Stripe</span>
+            <span class="text-xs font-bold text-sageDark bg-sage px-3 py-1 rounded-full">● System Healthy</span>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
             <div class="p-3.5 rounded-2xl bg-linen border border-clay">
-              <p class="text-warmGray font-semibold">Total Users</p>
-              <p class="font-serif text-2xl font-bold text-bark mt-0.5">1,428</p>
+              <p class="text-warmGray font-bold">Total Members</p>
+              <p class="font-serif text-2xl font-bold text-bark mt-1">${adminUsersDirectory.length}</p>
             </div>
             <div class="p-3.5 rounded-2xl bg-linen border border-clay">
-              <p class="text-warmGray font-semibold">Active Passports</p>
-              <p class="font-serif text-2xl font-bold text-bark mt-0.5">1,894</p>
+              <p class="text-warmGray font-bold">Active Passports</p>
+              <p class="font-serif text-2xl font-bold text-bark mt-1">${Object.keys(PRESET_PETS).length + 3}</p>
             </div>
             <div class="p-3.5 rounded-2xl bg-linen border border-clay">
-              <p class="text-warmGray font-semibold">Paid Subscribers</p>
-              <p class="font-serif text-2xl font-bold text-terracotta mt-0.5">612</p>
+              <p class="text-warmGray font-bold">Tag Queue</p>
+              <p class="font-serif text-2xl font-bold text-terracotta mt-1">${customerTagOrders.length}</p>
             </div>
             <div class="p-3.5 rounded-2xl bg-linen border border-clay">
-              <p class="text-warmGray font-semibold">Tags Pending</p>
-              <p class="font-serif text-2xl font-bold text-bark mt-0.5">${customerTagOrders.filter(t => t.status !== 'Delivered').length}</p>
+              <p class="text-warmGray font-bold">Active Lost Alerts</p>
+              <p class="font-serif text-2xl font-bold text-rose-600 mt-1">${isLostPetActive ? 1 : 0}</p>
             </div>
           </div>
 
           <div class="space-y-2.5">
-            <h3 class="font-serif text-lg font-bold text-bark">Customer &amp; Passport Directory</h3>
-            ${adminUsersDirectory.map(u => `
+            <h3 class="font-serif text-lg font-bold text-bark">Smart Tag Fulfillment Queue</h3>
+            ${customerTagOrders.map(o => `
               <div class="p-3.5 rounded-2xl bg-linen border border-clay flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div>
-                  <p class="font-extrabold text-bark">${u.name} <span class="text-warmGray font-normal">(${u.email})</span></p>
-                  <p class="text-warmGray">Pets: <strong class="text-bark">${u.pets}</strong> • Vault Records: ${u.records}</p>
+                  <p class="font-extrabold text-bark">${o.id} — ${o.petName} (${o.passportId})</p>
+                  <p class="text-[11px] text-warmGray">${o.tagType} • ${o.orderDate}</p>
                 </div>
-                <span class="px-3 py-1 rounded-full bg-white border border-clay font-extrabold text-bark">${u.plan}</span>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-full bg-white border border-clay font-bold text-bark">${o.status}</span>
+                  <button onclick="advanceAdminTagOrder('${o.id}')" class="px-3 py-1.5 rounded-full bg-bark text-white text-[11px] font-extrabold hover:opacity-90 transition">Advance Status →</button>
+                </div>
               </div>
             `).join('')}
           </div>
 
-          <div class="space-y-2.5">
-            <h3 class="font-serif text-lg font-bold text-bark">Tag Fulfillment Queue</h3>
-            ${customerTagOrders.map((o, idx) => `
-              <div class="p-3.5 rounded-2xl bg-linen border border-clay flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div>
-                  <p class="font-extrabold text-bark">${o.id} • ${o.petName} (${o.passportId})</p>
-                  <p class="text-warmGray">${o.tagType} • Tracking: ${o.tracking}</p>
+          <div class="space-y-2.5 pt-2 border-t border-clay">
+            <h3 class="font-serif text-lg font-bold text-bark">Member Directory</h3>
+            <div class="space-y-2">
+              ${adminUsersDirectory.map(u => `
+                <div class="p-3 rounded-2xl bg-linen border border-clay flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div>
+                    <p class="font-extrabold text-bark">${u.name} <span class="font-normal text-warmGray">(${u.email})</span></p>
+                    <p class="text-[11px] text-warmGray">Pets: ${u.pets} • ${u.records} vault records</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full bg-sage text-sageDark text-[10px] font-extrabold">${u.plan}</span>
                 </div>
-                <button onclick="advanceTagStatus(${idx})" class="px-3 py-1.5 rounded-full bg-bark text-white font-bold">
-                  Status: ${o.status} (Advance →)
-                </button>
-              </div>
-            `).join('')}
+              `).join('')}
+            </div>
           </div>
         </div>
       `;
     }
 
-    function advanceTagStatus(idx) {
+    function advanceAdminTagOrder(orderId) {
       const stages = ['Processing', 'Produced', 'Shipped', 'Delivered'];
-      const order = customerTagOrders[idx];
+      const order = customerTagOrders.find(o => o.id === orderId);
       if (!order) return;
-      const next = stages[(stages.indexOf(order.status) + 1) % stages.length];
-      order.status = next;
-      if (next === 'Shipped' && order.tracking === 'Pending Label') {
-        order.tracking = '9400111899223999182736';
-      }
+      const nextIdx = (stages.indexOf(order.status) + 1) % stages.length;
+      order.status = stages[nextIdx];
       renderAdminPortal();
-      showToast(`Order ${order.id} updated to ${next}`);
+      renderAccountPortal();
+      showToast(`Order ${orderId} updated to ${order.status}`);
     }
 
-    function switchTab(tabName) {
+    function switchTab(tabId) {
       ensureSecondaryTabsMounted();
-      if (tabName === 'services') tabName = 'vault';
-      const allTabs = ['home', 'passport', 'vault', 'emergency', 'account', 'admin'];
-      allTabs.forEach(t => {
-        const panel = document.getElementById(`tab-${t}`);
-        if (panel) panel.classList.toggle('hidden', t !== tabName);
+      const tabs = ['home', 'passport', 'vault', 'emergency', 'account', 'admin'];
+      const target = tabs.includes(tabId) ? tabId : 'home';
+
+      tabs.forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (el) el.classList.toggle('hidden', t !== target);
 
         const sideBtn = document.getElementById(`side-${t}`);
         if (sideBtn) {
-          sideBtn.className = t === tabName
+          sideBtn.className = t === target
             ? 'w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-terracotta text-white font-bold text-xs shadow-sm transition'
             : 'w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-bark hover:bg-sand font-semibold text-xs transition';
         }
 
         const navBtn = document.getElementById(`nav-${t}`);
         if (navBtn) {
-          navBtn.className = t === tabName
+          navBtn.className = t === target
             ? 'flex flex-col items-center justify-center py-2 px-1 rounded-full bg-terracotta text-white font-bold text-[10px] leading-none transition'
             : 'flex flex-col items-center justify-center py-2 px-1 rounded-full text-white/75 hover:text-white font-semibold text-[10px] leading-none transition';
         }
       });
 
-      const isSubView = tabName !== 'home';
-      document.getElementById('subViewBackBar')?.classList.toggle('hidden', !isSubView);
+      const isSubView = target !== 'home';
       document.getElementById('headerBackToHomeBtn')?.classList.toggle('hidden', !isSubView);
-      const crumb = document.getElementById('subViewBreadcrumb');
-      if (crumb && isSubView) {
-        const labels = {
-          passport: 'Smart Pet Passport',
-          vault: 'Health & Care Vault',
-          emergency: 'Emergency & Lost Pet',
-          account: 'Account & Smart Tags',
-          admin: 'Admin Command Center'
-        };
-        crumb.textContent = `Home / ${labels[tabName] || tabName}`;
-      }
-
-      if (tabName === 'account') renderAccountPortal();
-      if (tabName === 'admin') renderAdminPortal();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      renderLucideIcons();
-    }
-
-    function openAuthOrAccount() {
-      if (customerSession.signedIn) {
-        switchTab('account');
-      } else {
-        openAuthModal('signin');
-      }
-    }
-
-    function openAuthModal(mode) {
-      setAuthMode(mode || 'signin');
-      const errBanner = document.getElementById('authErrorBanner');
-      if (errBanner) {
-        errBanner.textContent = '';
-        errBanner.classList.add('hidden');
-      }
-      document.getElementById('authModal')?.classList.remove('hidden');
-      renderLucideIcons();
-    }
-
-    function closeAuthModal() {
-      document.getElementById('authModal')?.classList.add('hidden');
-    }
-
-    function setAuthMode(mode) {
-      const errBanner = document.getElementById('authErrorBanner');
-      if (errBanner) {
-        errBanner.textContent = '';
-        errBanner.classList.add('hidden');
-      }
-      const title = document.getElementById('authModalTitle');
-      const nameField = document.getElementById('authNameField');
-      const passField = document.getElementById('authPasswordField');
-      const submitBtn = document.getElementById('authSubmitBtn');
-      ['signin', 'signup', 'reset'].forEach(m => {
-        const el = document.getElementById(`auth-tab-${m}`);
-        if (el) {
-          el.className = m === mode
-            ? 'py-1.5 rounded-full bg-white text-bark shadow-xs transition'
-            : 'py-1.5 rounded-full text-warmGray hover:text-bark transition';
-        }
-      });
-      if (mode === 'signin') {
-        if (title) title.textContent = 'Sign In to TailPassport';
-        nameField?.classList.add('hidden');
-        passField?.classList.remove('hidden');
-        if (submitBtn) submitBtn.textContent = 'Sign In to Customer Portal →';
-      } else if (mode === 'signup') {
-        if (title) title.textContent = 'Create Your TailPassport Account';
-        nameField?.classList.remove('hidden');
-        passField?.classList.remove('hidden');
-        if (submitBtn) submitBtn.textContent = 'Create Free Account →';
-      } else {
-        if (title) title.textContent = 'Reset Password';
-        nameField?.classList.add('hidden');
-        passField?.classList.add('hidden');
-        if (submitBtn) submitBtn.textContent = 'Send Password Reset Link';
-      }
-      authMode = mode;
-    }
-
-    async function bootstrapLiveSupabaseSession(user) {
-      const sb = getSupabaseClient();
-      if (!sb || !user) return;
-      liveSupabaseUser = user;
-      updateAuthUIState();
-      const metaName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'Pet Owner';
-      const parts = metaName.trim().split(/\s+/);
-      customerSession.signedIn = true;
-      customerSession.name = metaName;
-      customerSession.shortName = parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : parts[0];
-      customerSession.initials = parts.map(p => p[0]).join('').slice(0, 2).toUpperCase();
-      customerSession.email = user.email || customerSession.email;
-
-      const avatarEl = document.getElementById('headerUserAvatar');
-      const nameEl = document.getElementById('headerUserName');
-      const sideNameEl = document.getElementById('sidebarCustomerName');
-      const authPillEl = document.getElementById('homeAuthStatusPill');
-      if (avatarEl) avatarEl.textContent = customerSession.initials;
-      if (nameEl) nameEl.textContent = customerSession.shortName;
-      if (sideNameEl) sideNameEl.textContent = customerSession.name;
-      if (authPillEl) authPillEl.textContent = '● Live Supabase Sync';
-
-      try {
-        const { data: existingProfile } = await sb
-          .from('profiles')
-          .select('*')
-          .eq('id', user.id)
-          .maybeSingle();
-
-        if (existingProfile) {
-          if (existingProfile.full_name) {
-            customerSession.name = existingProfile.full_name;
-            const pParts = existingProfile.full_name.trim().split(/\s+/);
-            customerSession.shortName = pParts.length > 1 ? `${pParts[0]} ${pParts[1][0]}.` : pParts[0];
-            customerSession.initials = pParts.map(p => p[0]).join('').slice(0, 2).toUpperCase();
-            if (avatarEl) avatarEl.textContent = customerSession.initials;
-            if (nameEl) nameEl.textContent = customerSession.shortName;
-            if (sideNameEl) sideNameEl.textContent = customerSession.name;
-          }
-          if (existingProfile.phone) customerSession.phone = existingProfile.phone;
-          if (existingProfile.shipping_address) customerSession.address = existingProfile.shipping_address;
-        } else {
-          await sb.from('profiles').upsert({
-            id: user.id,
-            email: user.email,
-            full_name: metaName
-          }, { onConflict: 'id' });
-        }
-
-        const { data: petsRows, error: petsFetchErr } = await sb
-          .from('pets')
-          .select('*')
-          .eq('owner_id', user.id)
-          .order('created_at', { ascending: true });
-
-        if (petsFetchErr) {
-          console.warn('Supabase pets fetch error:', petsFetchErr);
-          showToast(`⚠️ Could not load pets: ${petsFetchErr.message}`);
-        }
-
-        if (petsRows && petsRows.length > 0) {
-          Object.keys(PRESET_PETS).forEach(k => delete PRESET_PETS[k]);
-          petsRows.forEach(row => {
-            const key = row.id;
-            livePetUuidMap[key] = row.id;
-            PRESET_PETS[key] = {
-              id: key,
-              dbId: row.id,
-              passportId: row.passport_code,
-              name: row.name,
-              breed: row.breed || 'Companion Pet',
-              age: row.age || '2 yrs',
-              weight: row.weight || '25 lbs',
-              photo: row.photo_url || 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=400&q=80',
-              allergies: row.allergies || 'None Known',
-              medications: row.medications || 'Preventative Active',
-              vaccines: row.vaccines_status || 'Current',
-              vetName: row.vet_name || 'Oakridge Animal Clinic',
-              vetPhone: row.vet_phone || '(512) 555-0142',
-              emergencyContact: row.emergency_contact || `${metaName} • ${customerSession.phone}`,
-              microchip: row.microchip_id || 'Pending Microchip',
-              careNotes: row.care_notes || 'Scan TailPassport Smart Tag to contact owner.',
-              groomer: 'Local Grooming Partner',
-              currentFood: row.current_food || 'Balanced Daily Diet',
-              currentFoodNote: row.allergies && row.allergies !== 'None Known'
-                ? `⚠️ Allergy Guard Active (${row.allergies})`
-                : '✓ Synced with TailPassport Cloud',
-              foodReason1: 'Allergy-safe formula tailored to your pet’s live Health Vault profile.',
-              foodReason2: 'Gentle digestion & skin support recommended for daily wellness.',
-              feedingSchedule: row.feeding_schedule || '1 cup AM + 1 cup PM',
-              approvedTreats: row.approved_treats || 'Vet-approved healthy treats'
-            };
-          });
-          activePetData = Object.assign({}, Object.values(PRESET_PETS)[0]);
-
-          // Load saved Health Vault records for the user's pets
-          const petIds = petsRows.map(r => r.id);
-          const { data: recRows } = await sb
-            .from('health_records')
-            .select('*')
-            .in('pet_id', petIds)
-            .order('created_at', { ascending: false });
-
-          if (recRows) {
-            petIds.forEach(pid => { petHealthRecords[pid] = []; });
-            recRows.forEach(rec => {
-              if (!petHealthRecords[rec.pet_id]) petHealthRecords[rec.pet_id] = [];
-              petHealthRecords[rec.pet_id].push({
-                id: rec.id,
-                category: rec.category,
-                title: rec.title,
-                dueDate: rec.due_date || '',
-                provider: rec.provider || '',
-                notes: rec.notes || '',
-                status: rec.status || 'Current',
-                fileName: rec.file_name || null
-              });
-            });
-          }
-
-          renderPetSwitcherPills();
-          syncPetToHub();
-          return { needsOnboarding: false };
-        } else {
-          // Brand new real user: clear Minnie & Leo demo data so they start fresh with Onboarding
-          Object.keys(PRESET_PETS).forEach(k => delete PRESET_PETS[k]);
-          return { needsOnboarding: true };
-        }
-      } catch (err) {
-        console.warn('Supabase profile/pets sync note:', err);
-        return { needsOnboarding: false };
-      }
-    }
-
-    function showAuthError(message) {
-      const errBanner = document.getElementById('authErrorBanner');
-      if (errBanner) {
-        errBanner.textContent = message;
-        errBanner.classList.remove('hidden');
-      }
-      showToast(message);
-    }
-
-    async function handleGoogleSignIn() {
-      const errBanner = document.getElementById('authErrorBanner');
-      if (errBanner) {
-        errBanner.textContent = '';
-        errBanner.classList.add('hidden');
-      }
-      const sb = getSupabaseClient();
-      if (!sb) {
-        showAuthError('Supabase Auth is still initializing—please refresh the page and try again.');
-        return;
-      }
-      try {
-        const redirectUrl = window.location.origin + window.location.pathname;
-        const { data, error } = await sb.auth.signInWithOAuth({
-          provider: 'google',
-          options: {
-            redirectTo: redirectUrl,
-            queryParams: {
-              prompt: 'select_account',
-              access_type: 'offline'
-            }
-          }
-        });
-        if (error) {
-          const msg = error.message && error.message.toLowerCase().includes('provider')
-            ? 'Google Sign-In is not enabled in Supabase yet. Go to Supabase → Authentication → Sign In / Providers → Google and toggle it ON with your Google Client ID & Secret.'
-            : `Google Sign-In error: ${error.message}`;
-          showAuthError(msg);
-          return;
-        }
-        if (data && data.url) {
-          window.location.assign(data.url);
-        }
-      } catch (err) {
-        showAuthError(`Google Sign-In could not start: ${err.message || err}`);
-      }
-    }
-
-    async function handleAuthSubmit(e) {
-      e.preventDefault();
-      const emailVal = document.getElementById('authEmailInput')?.value.trim() || customerSession.email;
-      const passVal = document.getElementById('authPasswordInput')?.value || '';
-      const nameVal = document.getElementById('authFullNameInput')?.value.trim();
-      const sb = getSupabaseClient();
-
-      if (!sb) {
-        if (authMode === 'signup' && nameVal) customerSession.name = nameVal;
-        customerSession.email = emailVal;
-        customerSession.signedIn = true;
-        closeAuthModal();
-        enterInteractiveDemo('home');
-        syncPetToHub();
-        return;
-      }
-
-      if (authMode === 'reset') {
-        const { error } = await sb.auth.resetPasswordForEmail(emailVal, {
-          redirectTo: window.location.origin
-        });
-        if (error) {
-          showToast(`Reset error: ${error.message}`);
-        } else {
-          showToast('Password reset link sent to your email!');
-          setAuthMode('signin');
-        }
-        return;
-      }
-
-      if (authMode === 'signup') {
-        const { data, error } = await sb.auth.signUp({
-          email: emailVal,
-          password: passVal,
-          options: { data: { full_name: nameVal || emailVal.split('@')[0] } }
-        });
-        if (error) {
-          showToast(`Sign up notice: ${error.message}`);
-          return;
-        }
-        closeAuthModal();
-        if (data?.user) {
-          const res = await bootstrapLiveSupabaseSession(data.user);
-          if (res?.needsOnboarding) {
-            startTailPassportOnboarding(nameVal || data.user.user_metadata?.full_name || '');
-            showToast('Welcome to TailPassport! Let’s build your pet’s passport.');
-            return;
-          }
-        }
-        enterInteractiveDemo('home');
-        syncPetToHub();
-        showToast('Account created & connected to TailPassport Cloud!');
-        return;
-      }
-
-      const { data, error } = await sb.auth.signInWithPassword({
-        email: emailVal,
-        password: passVal
-      });
-      if (error) {
-        showToast(`Sign in notice: ${error.message}`);
-        return;
-      }
-      closeAuthModal();
-      if (data?.user) {
-        const res = await bootstrapLiveSupabaseSession(data.user);
-        if (res?.needsOnboarding) {
-          startTailPassportOnboarding(data.user.user_metadata?.full_name || '');
-          showToast('Welcome! Let’s create your first TailPassport.');
-          return;
-        }
-      }
-      enterInteractiveDemo('home');
-      syncPetToHub();
-      showToast(`Signed in to live TailPassport account (${emailVal})!`);
-    }
-
-    async function handleSignOut() {
-      const sb = getSupabaseClient();
-      if (sb) {
-        try { await sb.auth.signOut(); } catch (err) {}
-      }
-      liveSupabaseUser = null;
-      customerSession.signedIn = false;
-      updateAuthUIState();
-      restoreDemoPets();
-      document.getElementById('onboardingResumeBanner')?.classList.add('hidden');
-      closeAuthModal();
-      returnToLandingPage();
-      showToast('Signed out of TailPassport session');
-    }
-
-    async function openPublicQrPreview(passportIdOverride) {
-      const targetId = (passportIdOverride || activePetData.passportId || '').toUpperCase();
-      let matchedPet = Object.values(PRESET_PETS).find(p => p.passportId.toUpperCase() === targetId) || activePetData;
-
-      const sb = getSupabaseClient();
-      if (sb && targetId) {
-        try {
-          const { data: liveRow } = await sb
-            .from('pets')
-            .select('*')
-            .ilike('passport_code', targetId)
-            .maybeSingle();
-
-          if (liveRow) {
-            matchedPet = {
-              id: liveRow.id,
-              dbId: liveRow.id,
-              passportId: liveRow.passport_code,
-              name: liveRow.name,
-              breed: liveRow.breed || 'Companion Pet',
-              age: liveRow.age || '',
-              weight: liveRow.weight || '',
-              photo: liveRow.photo_url || matchedPet.photo,
-              allergies: liveRow.allergies || 'None Known',
-              medications: liveRow.medications || 'None',
-              vaccines: liveRow.vaccines_status || 'Current',
-              vetName: liveRow.vet_name || 'Primary Vet',
-              vetPhone: liveRow.vet_phone || '',
-              emergencyContact: liveRow.emergency_contact || '',
-              microchip: liveRow.microchip_id || '',
-              careNotes: liveRow.care_notes || ''
-            };
-            if (liveRow.is_lost) {
-              isLostPetActive = true;
-              if (liveRow.last_seen_location) lostPetLastSeen = liveRow.last_seen_location;
-              if (liveRow.reward_amount) lostPetReward = liveRow.reward_amount;
-            }
-          }
-        } catch (err) {
-          console.warn('Public QR lookup fallback:', err);
-        }
-      }
-
-      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-      setText('scanRouteUrlDisplay', `tailpassport.com/pet/${matchedPet.passportId}`);
-      setText('scanRoutePassportId', matchedPet.passportId);
-      setText('scanRoutePetName', matchedPet.name);
-      setText('scanRoutePetMeta', `${matchedPet.breed} • ${matchedPet.age} • ${matchedPet.weight}`);
-      setText('scanRouteAllergies', matchedPet.allergies);
-      setText('scanRouteMeds', matchedPet.medications);
-      setText('scanRouteVaccines', matchedPet.vaccines);
-      setText('scanRouteEmergency', matchedPet.emergencyContact);
-      setText('scanRouteVet', `${matchedPet.vetName} • ${matchedPet.vetPhone}`);
-      setText('scanRouteMicrochip', matchedPet.microchip);
-      setText('scanRouteNotes', matchedPet.careNotes);
-
-      const photoEl = document.getElementById('scanRoutePetPhoto');
-      if (photoEl) photoEl.src = matchedPet.photo;
-
-      const digits = (matchedPet.emergencyContact.match(/\d+/g) || ['5125550199']).join('');
-      const callBtn = document.getElementById('scanRouteCallBtn');
-      if (callBtn) callBtn.href = `tel:${digits}`;
-
-      const lostBanner = document.getElementById('scanRouteLostBanner');
-      if (lostBanner) {
-        lostBanner.classList.toggle('hidden', !isLostPetActive);
-        setText('scanRouteRewardBadge', `REWARD: ${lostPetReward.toUpperCase()}`);
-        setText('scanRouteLastSeenText', `Last seen near ${lostPetLastSeen}. Please call immediately or tap Share My GPS Location below.`);
-      }
-
-      try {
-        window.history.replaceState({}, '', `#/pet/${matchedPet.passportId}`);
-      } catch (err) {}
-
-      document.getElementById('landingExperience')?.classList.add('hidden');
-      document.getElementById('demoAppExperience')?.classList.add('hidden');
-      document.getElementById('publicScanRouteExperience')?.classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      renderLucideIcons();
-    }
-
-    function exitPublicScanRoute() {
-      try {
-        window.history.replaceState({}, '', window.location.pathname + window.location.search.replace(/([?&])pet=[^&]+(&|$)/, '$1').replace(/[?&]$/, ''));
-      } catch (err) {}
-      document.getElementById('publicScanRouteExperience')?.classList.add('hidden');
-      document.getElementById('demoAppExperience')?.classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function shareFinderLocationPin() {
-      const sendAlert = async (coordsLabel, lat, lng) => {
-        const sb = getSupabaseClient();
-        const petDbId = activePetData.dbId || livePetUuidMap[activePetData.id];
-        if (sb && petDbId) {
-          try {
-            await sb.from('pet_sightings').insert({
-              pet_id: petDbId,
-              location_text: coordsLabel,
-              latitude: lat || null,
-              longitude: lng || null,
-              notes: `Smart Tag scanned via TailPassport.com/pet/${activePetData.passportId}`,
-              reporter_contact: 'Smart Tag Finder (GPS Verified)'
-            });
-          } catch (err) {}
-        }
-
-        petSightingsLog.unshift({
-          time: 'Just now (GPS Scan)',
-          location: coordsLabel,
-          notes: `Smart Tag scanned at ${coordsLabel} via TailPassport.com/pet/${activePetData.passportId}`,
-          reporter: 'Smart Tag Finder (GPS Verified)'
-        });
-        renderSightingsList();
-        showToast(`📍 GPS location (${coordsLabel}) sent to ${activePetData.name}'s owner!`);
+      document.getElementById('subViewBackBar')?.classList.toggle('hidden', !isSubView);
+      const labels = {
+        passport: 'Home / Smart Pet Passport',
+        vault: 'Home / Health & Care Vault',
+        emergency: 'Home / Emergency & Lost Pet',
+        account: 'Home / Account & Smart Tags',
+        admin: 'Home / Admin Command Center'
       };
+      const crumb = document.getElementById('subViewBreadcrumb');
+      if (crumb && labels[target]) crumb.textContent = labels[target];
 
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            const lat = pos.coords.latitude.toFixed(4);
-            const lng = pos.coords.longitude.toFixed(4);
-            sendAlert(`GPS ${lat}, ${lng}`, pos.coords.latitude, pos.coords.longitude);
-          },
-          () => sendAlert('South Congress & Elizabeth St, Austin, TX (Approx.)'),
-          { timeout: 4000 }
-        );
-      } else {
-        sendAlert('South Congress & Elizabeth St, Austin, TX (Approx.)');
-      }
+      if (target === 'emergency') renderEmergencyTab();
+      if (target === 'account') renderAccountPortal();
+      if (target === 'admin') renderAdminPortal();
+      if (target === 'vault') renderVaultRecords();
+
+      renderLucideIcons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function checkInitialScanRoute() {
-      const pathMatch = window.location.pathname.match(/\/pet\/([A-Za-z0-9-]+)/i);
-      const hashMatch = window.location.hash.match(/\/pet\/([A-Za-z0-9-]+)/i);
-      const queryPet = new URLSearchParams(window.location.search).get('pet');
-      const scannedId = (pathMatch && pathMatch[1]) || (hashMatch && hashMatch[1]) || queryPet;
-      if (scannedId) {
-        openPublicQrPreview(scannedId);
-      }
+    function setPreviewViewport(mode) {
+      viewportMode = mode || 'desktop';
+      const wrapper = document.getElementById('appViewportWrapper');
+      if (!wrapper) return;
+      wrapper.classList.remove('preview-mobile', 'preview-tablet');
+      if (viewportMode === 'mobile') wrapper.classList.add('preview-mobile');
+      if (viewportMode === 'tablet') wrapper.classList.add('preview-tablet');
     }
 
-    function closePublicQrPreview() {
-      document.getElementById('publicQrModal')?.classList.add('hidden');
+    // =========================================================
+    // LOST PET ALERT, FLYER, SIGHTINGS & PUBLIC SCAN ROUTE
+    // =========================================================
+    function toggleLostPetAlert() {
+      isLostPetActive = !isLostPetActive;
+      renderEmergencyTab();
+      showToast(isLostPetActive
+        ? `🚨 Lost Pet Alert ACTIVATED for ${activePetData.name} (${activePetData.passportId})`
+        : `✓ ${activePetData.name} marked safe — Lost Pet Alert deactivated.`);
     }
 
-    function copyPassportUrl() {
-      const url = `https://tailpassport.com/pet/${activePetData.passportId}`;
-      const ta = document.createElement('textarea');
-      ta.value = url;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (err) {}
-      document.body.removeChild(ta);
-      showToast(`Copied Passport URL: ${url}`);
-    }
-
-    function sharePassportPacket(role) {
-      showToast(`Prepared ${role} Care Packet for ${activePetData.name} (${activePetData.passportId})`);
-    }
-
-    function shareViaChannel(channel) {
-      showToast(`Opening ${channel} with ${activePetData.name}’s TailPassport Smart Pet Passport link...`);
-    }
-
-    function openLostPetCenter() {
-      switchTab('emergency');
-    }
-
-    function updateLostPetDetails() {
-      const locInput = document.getElementById('lostLastSeenInput');
-      const rewInput = document.getElementById('lostRewardInput');
-      if (locInput) lostPetLastSeen = locInput.value.trim() || 'Not specified';
-      if (rewInput) lostPetReward = rewInput.value.trim() || 'Reward Offered';
-    }
-
-    function renderSightingsList() {
-      const list = document.getElementById('lostSightingsList');
-      if (!list) return;
-      if (!petSightingsLog.length) {
-        list.innerHTML = `<p class="text-[11px] text-warmGray">No sightings reported yet.</p>`;
-        return;
-      }
-      list.innerHTML = petSightingsLog.map(s => `
-        <div class="p-2.5 rounded-xl bg-white border border-rose-200/80 flex flex-wrap items-center justify-between gap-1.5">
-          <div class="min-w-0">
-            <p class="font-extrabold text-bark truncate">📍 ${s.location} <span class="text-[10px] font-semibold text-rose-700">(${s.time})</span></p>
-            <p class="text-[11px] text-warmGray truncate">${s.notes} — <span class="font-semibold text-bark">${s.reporter}</span></p>
-          </div>
-        </div>
-      `).join('');
+    function updateLostPetDetails(e) {
+      e.preventDefault();
+      lostPetLastSeen = document.getElementById('lostLastSeenInput')?.value.trim() || lostPetLastSeen;
+      lostPetReward = document.getElementById('lostRewardInput')?.value.trim() || 'None';
+      showToast('Lost Pet Alert & Flyer details saved!');
     }
 
     function openLostFlyerModal() {
-      updateLostPetDetails();
       const p = activePetData;
       const url = `https://tailpassport.com/pet/${p.passportId}`;
-      const photoEl = document.getElementById('flyerPetPhoto');
-      const nameEl = document.getElementById('flyerPetName');
-      const breedEl = document.getElementById('flyerPetBreed');
-      const rewardEl = document.getElementById('flyerRewardBanner');
-      const seenEl = document.getElementById('flyerLastSeen');
-      const medEl = document.getElementById('flyerMedical');
-      const contactEl = document.getElementById('flyerContactPhone');
-      const urlEl = document.getElementById('flyerPassportUrl');
-
-      if (photoEl) photoEl.src = p.photo;
-      if (nameEl) nameEl.textContent = `${p.name.toUpperCase()} (${p.passportId})`;
-      if (breedEl) breedEl.textContent = `${p.breed} • ${p.age} • ${p.weight}`;
-      if (rewardEl) rewardEl.textContent = `REWARD: ${lostPetReward.toUpperCase()} FOR SAFE RETURN`;
-      if (seenEl) seenEl.textContent = lostPetLastSeen;
-      if (medEl) medEl.textContent = `Allergies: ${p.allergies} • ${p.careNotes}`;
-      if (contactEl) contactEl.textContent = p.emergencyContact;
-      if (urlEl) urlEl.textContent = `tailpassport.com/pet/${p.passportId}`;
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      const photo = document.getElementById('flyerPetPhoto');
+      if (photo) photo.src = p.photo;
+      setTxt('flyerRewardBanner', lostPetReward ? `REWARD: ${lostPetReward} FOR SAFE RETURN` : 'PLEASE HELP BRING HOME');
+      setTxt('flyerPetName', `${p.name.toUpperCase()} (${p.passportId})`);
+      setTxt('flyerPetBreed', `${p.breed} • ${p.age} • ${p.weight}`);
+      setTxt('flyerLastSeen', lostPetLastSeen);
+      setTxt('flyerMedical', `${p.allergies} • ${p.careNotes}`);
+      setTxt('flyerContactPhone', p.emergencyContact);
+      setTxt('flyerPassportUrl', `tailpassport.com/pet/${p.passportId}`);
       renderQrSvg('flyerQrBox', url);
-
       document.getElementById('lostFlyerModal')?.classList.remove('hidden');
       renderLucideIcons();
     }
@@ -4301,34 +4073,26 @@
       document.getElementById('lostFlyerModal')?.classList.add('hidden');
     }
 
-    function buildLostPetShareCopy() {
-      updateLostPetDetails();
-      const p = activePetData;
-      return `🚨 LOST DOG ALERT: ${p.name} (${p.breed}, ${p.weight}). Last seen near ${lostPetLastSeen}. Reward: ${lostPetReward}. Please scan TailPassport Smart Tag or view live emergency passport: https://tailpassport.com/pet/${p.passportId}`;
+    function copyTextFallback(text, successMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      } catch (err) {
+        showToast(successMsg);
+      }
     }
 
     function copyLostAlertText() {
-      const text = buildLostPetShareCopy();
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (err) {}
-      document.body.removeChild(ta);
-      showToast('Lost Pet Alert post copied to clipboard!');
-    }
-
-    function shareLostPetSocial(platform) {
-      updateLostPetDetails();
-      const shareText = encodeURIComponent(buildLostPetShareCopy());
-      const passportUrl = encodeURIComponent(`https://tailpassport.com/pet/${activePetData.passportId}`);
-      copyLostAlertText();
-      if (platform === 'Facebook') {
-        window.open(`https://www.facebook.com/sharer/sharer.php?u=${passportUrl}&quote=${shareText}`, '_blank', 'noopener');
-      } else if (platform === 'Nextdoor') {
-        window.open(`https://nextdoor.com/`, '_blank', 'noopener');
-      }
-      showToast(`Prepared ${platform} Lost Pet post for ${activePetData.name} (text copied)!`);
+      const p = activePetData;
+      const post = `🚨 LOST PET ALERT: ${p.name} (${p.breed}, ${p.weight}). Last seen near ${lostPetLastSeen}. Reward: ${lostPetReward}. Please call ${p.emergencyContact} or scan TailPassport: https://tailpassport.com/pet/${p.passportId}`;
+      copyTextFallback(post, 'Lost Pet post text copied — ready to paste to Facebook or Nextdoor!');
     }
 
     function openReportSightingModal() {
@@ -4340,122 +4104,356 @@
       document.getElementById('reportSightingModal')?.classList.add('hidden');
     }
 
-    async function submitPetSighting(e) {
+    function submitPetSighting(e) {
       e.preventDefault();
       const loc = document.getElementById('sightingLocationInput')?.value.trim();
       const notes = document.getElementById('sightingNotesInput')?.value.trim();
       const reporter = document.getElementById('sightingReporterInput')?.value.trim() || 'Community Member';
       if (!loc) return;
-
-      const sb = getSupabaseClient();
-      const petDbId = activePetData.dbId || livePetUuidMap[activePetData.id];
-      if (sb && petDbId) {
-        try {
-          await sb.from('pet_sightings').insert({
-            pet_id: petDbId,
-            location_text: loc,
-            notes: notes || 'Spotted in area',
-            reporter_contact: reporter
-          });
-        } catch (err) {}
-      }
-
-      petSightingsLog.unshift({
-        time: 'Just now',
-        location: loc,
-        notes: notes || 'Spotted in area',
-        reporter: reporter
-      });
-      lostPetLastSeen = loc;
-      const lastSeenField = document.getElementById('lostLastSeenInput');
-      if (lastSeenField) lastSeenField.value = loc;
+      petSightingsLog.unshift({ time: 'Just now', location: loc, notes: notes || 'Sighting reported', reporter });
       renderSightingsList();
       closeReportSightingModal();
       e.target.reset();
-      showToast(`🚨 Sighting logged at ${loc} & Last Seen Location updated!`);
+      showToast('📍 Sighting logged and owner alerted!');
     }
 
-    async function activateLostPetMode() {
-      updateLostPetDetails();
-      isLostPetActive = !isLostPetActive;
-      const sb = getSupabaseClient();
-      const petDbId = activePetData.dbId || livePetUuidMap[activePetData.id];
-      if (sb && liveSupabaseUser && petDbId) {
-        try {
-          await sb.from('pets').update({
-            is_lost: isLostPetActive,
-            last_seen_location: lostPetLastSeen,
-            reward_amount: lostPetReward
-          }).eq('id', petDbId);
-        } catch (err) {}
+    function shareFinderLocationPin() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const coords = `${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
+            petSightingsLog.unshift({
+              time: 'Just now',
+              location: `GPS Pin (${coords})`,
+              notes: 'Live location shared from Smart Tag scan.',
+              reporter: 'Good Samaritan Scan'
+            });
+            showToast(`📍 GPS location (${coords}) sent to owner!`);
+          },
+          () => showToast('📍 Approximate location pin shared with owner!')
+        );
+      } else {
+        showToast('📍 Location pin shared with owner!');
       }
-
-      const btn = document.getElementById('lostPetToggleBtn');
-      const badge = document.getElementById('lostAlertStatusBadge');
-      if (btn) {
-        btn.textContent = isLostPetActive ? '✅ Mark Pet Found (Deactivate Alert)' : '🚨 Report Lost Pet';
-      }
-      if (badge) {
-        badge.textContent = isLostPetActive ? `🚨 ACTIVE • ${lostPetReward} Reward` : 'Standby Mode';
-        badge.className = isLostPetActive
-          ? 'px-2.5 py-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold'
-          : 'px-2.5 py-1 rounded-full bg-white border border-rose-200 text-[10px] font-extrabold text-rose-700';
-      }
-      showToast(isLostPetActive
-        ? `🚨 LOST PET ALERT ACTIVE (${lostPetReward} reward • Last seen: ${lostPetLastSeen})`
-        : `Lost Pet Alert deactivated for ${activePetData.name}.`);
     }
 
-    function triggerTriage(topic) {
-      const box = document.getElementById('triageResultBox');
-      if (!box) return;
-      box.classList.remove('hidden');
-      box.innerHTML = `
-        <p class="font-extrabold text-rose-800">Protocol: ${topic}</p>
-        <p>1. Keep ${activePetData.name} calm and check airway/gums. Do NOT induce vomiting unless instructed by a vet.</p>
-        <p>2. Primary Vet: <strong>${activePetData.vetName} (${activePetData.vetPhone})</strong> • ASPCA Poison Control: <strong>(888) 426-4435</strong>.</p>
-      `;
+    function openPublicQrPreview() {
+      openPublicScanRoute(activePetData.passportId);
+    }
+
+    function closePublicQrPreview() {
+      document.getElementById('publicQrModal')?.classList.add('hidden');
+    }
+
+    function openPublicScanRoute(passportCode) {
+      const matched = Object.values(PRESET_PETS).find(x => x.passportId === passportCode) || activePetData;
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      const photo = document.getElementById('scanRoutePetPhoto');
+      if (photo) photo.src = matched.photo;
+      setTxt('scanRouteUrlDisplay', `tailpassport.com/pet/${matched.passportId}`);
+      setTxt('scanRoutePassportId', matched.passportId);
+      setTxt('scanRoutePetName', matched.name);
+      setTxt('scanRoutePetMeta', `${matched.breed} • ${matched.age} • ${matched.weight}`);
+      setTxt('scanRouteAllergies', matched.allergies);
+      setTxt('scanRouteMeds', matched.medications);
+      setTxt('scanRouteVaccines', matched.vaccines);
+      setTxt('scanRouteEmergency', matched.emergencyContact);
+      setTxt('scanRouteVet', `${matched.vetName} • ${matched.vetPhone}`);
+      setTxt('scanRouteMicrochip', matched.microchip);
+      setTxt('scanRouteNotes', matched.careNotes);
+      setTxt('scanRouteRewardBadge', lostPetReward ? `REWARD: ${lostPetReward}` : 'LOST PET');
+      setTxt('scanRouteLastSeenText', `Last seen near ${lostPetLastSeen}. Please call or share location below.`);
+      document.getElementById('scanRouteLostBanner')?.classList.toggle('hidden', !isLostPetActive);
+
+      document.getElementById('landingExperience')?.classList.add('hidden');
+      document.getElementById('demoAppExperience')?.classList.add('hidden');
+      document.getElementById('onboardingExperience')?.classList.add('hidden');
+      document.getElementById('publicScanRouteExperience')?.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderLucideIcons();
+    }
+
+    function exitPublicScanRoute() {
+      document.getElementById('publicScanRouteExperience')?.classList.add('hidden');
+      document.getElementById('demoAppExperience')?.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyPassportUrl() {
+      const url = `https://tailpassport.com/pet/${activePetData.passportId}`;
+      copyTextFallback(url, `Copied ${url} to clipboard!`);
+    }
+
+    function shareViaChannel(channel) {
+      const url = `https://tailpassport.com/pet/${activePetData.passportId}`;
+      copyTextFallback(url, `Ready to share ${activePetData.name}’s TailPassport via ${channel} (link copied)!`);
+    }
+
+    function sharePassportPacket(recipient) {
+      showToast(`Shared ${activePetData.name}’s ${recipient} Care Packet & Vaccine Summary!`);
     }
 
     function selectTagTierPreview(tier) {
-      const front = document.getElementById('tagPreviewFrontText');
-      const back = document.getElementById('tagPreviewBackId');
-      if (front) front.textContent = tier === 'premium' ? `🐾 ${activePetData.name.toUpperCase()}` : 'TAILPASSPORT • SCAN IF FOUND';
-      if (back) back.textContent = activePetData.passportId;
+      const frontEl = document.getElementById('tagPreviewFrontText');
+      const backEl = document.getElementById('tagPreviewBackId');
+      if (frontEl) {
+        frontEl.textContent = tier === 'basic'
+          ? 'TAILPASSPORT • SCAN IF FOUND'
+          : `🐾 ${activePetData.name.toUpperCase()}`;
+      }
+      if (backEl) backEl.textContent = activePetData.passportId;
     }
 
+    // =========================================================
+    // ACCOUNT, PLAN & TAG ORDER ACTIONS
+    // =========================================================
+    async function saveAccountProfile(e) {
+      e.preventDefault();
+      const name = document.getElementById('accNameInput')?.value.trim();
+      const phone = document.getElementById('accPhoneInput')?.value.trim();
+      const address = document.getElementById('accAddressInput')?.value.trim();
+      if (name) {
+        const parts = name.split(/\s+/);
+        customerSession.name = name;
+        customerSession.shortName = parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : parts[0];
+        customerSession.initials = parts.map(p => p[0]).join('').slice(0, 2).toUpperCase();
+      }
+      customerSession.phone = phone;
+      customerSession.address = address;
+
+      const sb = getSupabaseClient();
+      if (sb && liveSupabaseUser) {
+        await sb.from('profiles').upsert({
+          id: liveSupabaseUser.id,
+          email: liveSupabaseUser.email,
+          full_name: customerSession.name,
+          phone: customerSession.phone,
+          shipping_address: customerSession.address
+        }, { onConflict: 'id' });
+      }
+      syncPetToHub();
+      renderAccountPortal();
+      showToast('Account profile saved!');
+    }
+
+    function saveCoOwnerInvite(e) {
+      e.preventDefault();
+      customerSession.coOwner.name = document.getElementById('coOwnerNameInput')?.value.trim() || customerSession.coOwner.name;
+      customerSession.coOwner.email = document.getElementById('coOwnerEmailInput')?.value.trim() || customerSession.coOwner.email;
+      customerSession.coOwner.status = 'Invited';
+      renderAccountPortal();
+      showToast(`Co-Owner invite sent to ${customerSession.coOwner.email}!`);
+    }
+
+    function switchPlan(planKey) {
+      customerSession.plan = planKey;
+      const subEl = document.getElementById('sidebarSubStatus');
+      if (subEl) {
+        subEl.textContent = planKey === 'annual'
+          ? 'TailPassport+ Annual • Active'
+          : planKey === 'monthly'
+            ? 'TailPassport+ Monthly • Active'
+            : 'Free Starter Plan';
+      }
+      renderAccountPortal();
+      showToast(`Membership updated to ${planKey.toUpperCase()} plan!`);
+    }
+
+    function orderReplacementSmartTag() {
+      const ordId = `ORD-${Math.floor(9200 + Math.random() * 799)}`;
+      customerTagOrders.unshift({
+        id: ordId,
+        petName: activePetData.name,
+        passportId: activePetData.passportId,
+        tagType: customerSession.plan === 'annual' ? 'Personalized TailPassport Smart Tag (Engraved)' : 'TailPassport Smart Tag',
+        status: 'Processing',
+        tracking: 'Pending USPS Label',
+        orderDate: 'Today'
+      });
+      recentCareActivities.unshift({ icon: '🏷️', text: `Ordered Smart Tag ${ordId} for ${activePetData.name}`, time: 'Just now' });
+      renderAccountPortal();
+      renderRecentActivityList();
+      showToast(`Smart Tag order ${ordId} placed for ${activePetData.name}!`);
+    }
+
+    // =========================================================
+    // HEALTH VAULT RECORDS & DASHBOARD STATUS
+    // =========================================================
+    function openAddRecordModal() {
+      document.getElementById('addRecordModal')?.classList.remove('hidden');
+      renderLucideIcons();
+    }
+
+    function closeAddRecordModal() {
+      document.getElementById('addRecordModal')?.classList.add('hidden');
+    }
+
+    function filterVaultRecords(category) {
+      activeVaultFilter = category;
+      ['all', 'Vaccination', 'Medication', 'Exam / Lab'].forEach(cat => {
+        const btn = document.getElementById(`vaultFilter-${cat}`);
+        if (btn) {
+          btn.className = cat === category
+            ? 'px-2.5 py-1 rounded-full bg-bark text-white transition'
+            : 'px-2.5 py-1 rounded-full bg-sand text-bark hover:bg-clay transition';
+        }
+      });
+      renderVaultRecords();
+    }
+
+    function renderVaultRecords() {
+      const list = document.getElementById('vaultRecordsList');
+      if (!list) return;
+      const records = petHealthRecords[activePetData.id] || [];
+      const filtered = activeVaultFilter === 'all' ? records : records.filter(r => r.category === activeVaultFilter);
+      if (!filtered.length) {
+        list.innerHTML = `<p class="text-xs text-warmGray p-4 rounded-2xl bg-linen border border-clay">No records in this category yet. Click <strong>+ Add Health Record</strong> to upload vaccines, prescriptions, or lab results.</p>`;
+        return;
+      }
+      list.innerHTML = filtered.map(r => `
+        <div class="p-3.5 rounded-2xl bg-linen border border-clay flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded-full ${r.status === 'Due Soon' ? 'bg-butter text-butterDark' : 'bg-sage text-sageDark'} text-[10px] font-extrabold">${r.status}</span>
+              <span class="font-extrabold text-bark">${r.title}</span>
+            </div>
+            <p class="text-[11px] text-warmGray">${r.category} • ${r.dueDate} • ${r.provider || 'Clinic'}</p>
+            ${r.notes ? `<p class="text-[11px] text-bark/80">${r.notes}</p>` : ''}
+          </div>
+          <button onclick="deleteVaultRecord('${r.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-clay hover:border-rose-400 text-[10px] font-bold text-warmGray hover:text-rose-700 transition">Remove</button>
+        </div>
+      `).join('');
+    }
+
+    async function saveNewRecord(e) {
+      e.preventDefault();
+      const category = document.getElementById('recCategoryInput')?.value || 'Vaccination';
+      const status = document.getElementById('recStatusInput')?.value || 'Current';
+      const title = document.getElementById('recTitleInput')?.value.trim();
+      const dueDate = document.getElementById('recDateInput')?.value.trim();
+      const provider = document.getElementById('recProviderInput')?.value.trim() || activePetData.vetName;
+      const notes = document.getElementById('recNotesInput')?.value.trim() || '';
+      if (!title) return;
+
+      const petKey = activePetData.id;
+      if (!petHealthRecords[petKey]) petHealthRecords[petKey] = [];
+      const newRec = {
+        id: `REC-${Math.floor(300 + Math.random() * 699)}`,
+        category,
+        title,
+        dueDate,
+        provider,
+        notes,
+        status
+      };
+      petHealthRecords[petKey].unshift(newRec);
+      recentCareActivities.unshift({ icon: '🩺', text: `${title} added for ${activePetData.name}`, time: 'Just now' });
+
+      const sb = getSupabaseClient();
+      const dbPetId = activePetData.dbId || livePetUuidMap[petKey];
+      if (sb && liveSupabaseUser && dbPetId) {
+        try {
+          await sb.from('health_records').insert({
+            pet_id: dbPetId,
+            category,
+            title,
+            due_date: dueDate,
+            provider,
+            notes,
+            status
+          });
+        } catch (err) {
+          console.warn('Health record cloud save note:', err);
+        }
+      }
+
+      closeAddRecordModal();
+      e.target.reset();
+      renderVaultRecords();
+      renderHomeProtectionStatus();
+      renderRecentActivityList();
+      showToast(`Saved "${title}" to ${activePetData.name}’s Health Vault!`);
+    }
+
+    function deleteVaultRecord(recId) {
+      const petKey = activePetData.id;
+      if (!petHealthRecords[petKey]) return;
+      petHealthRecords[petKey] = petHealthRecords[petKey].filter(r => r.id !== recId);
+      renderVaultRecords();
+      renderHomeProtectionStatus();
+      showToast('Record removed from Health Vault.');
+    }
+
+    function renderHomeProtectionStatus() {
+      const box = document.getElementById('homeProtectionStatusList');
+      if (!box) return;
+      const records = petHealthRecords[activePetData.id] || [];
+      const dueItem = records.find(r => r.status === 'Due Soon');
+      box.innerHTML = `
+        <div class="p-2.5 sm:p-3 rounded-2xl bg-sage/45 border border-sageDark/15 flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-bark truncate">✅ Vaccinations ${activePetData.vaccines || 'Current'}</span>
+          <span class="text-[10px] sm:text-[11px] font-semibold text-sageDark shrink-0">${records.filter(r => r.category === 'Vaccination').length || 2} on file</span>
+        </div>
+        <div class="p-2.5 sm:p-3 rounded-2xl bg-sage/45 border border-sageDark/15 flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-bark truncate">✅ Active Meds: ${activePetData.medications || 'None'}</span>
+          <span class="text-[10px] sm:text-[11px] font-semibold text-sageDark shrink-0">Tracked</span>
+        </div>
+        <div class="p-2.5 sm:p-3 rounded-2xl bg-butter/45 border border-butterDark/20 flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-bark truncate">⏰ ${dueItem ? dueItem.title : 'Grooming Due Soon'}</span>
+          <button onclick="switchTab('vault')" class="text-[11px] font-extrabold text-terracotta hover:underline shrink-0">${dueItem ? 'View →' : 'Book →'}</button>
+        </div>
+      `;
+    }
+
+    function renderRecentActivityList() {
+      const box = document.getElementById('homeRecentActivityList');
+      if (!box) return;
+      box.innerHTML = recentCareActivities.slice(0, 3).map((item, idx) => `
+        <div class="flex items-center justify-between gap-2 py-1.5 ${idx < 2 ? 'border-b border-clay/50' : ''}">
+          <span class="font-semibold text-bark truncate">${item.icon} ${item.text}</span>
+          <span class="text-warmGray text-[10px] shrink-0">${item.time}</span>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================
+    // 3-STEP CREATE / EDIT PET PROFILE WIZARD
+    // =========================================================
     let petWizardMode = 'edit';
     let petWizardStep = 1;
+
+    function startDeepOnboarding() {
+      openPetProfileWizard('edit');
+    }
 
     function openPetProfileWizard(mode) {
       petWizardMode = mode || 'edit';
       const isCreate = petWizardMode === 'create';
-      const badge = document.getElementById('wizardModeBadge');
-      const heading = document.getElementById('wizardModalHeading');
-
-      if (badge) badge.textContent = isCreate ? 'New Pet Passport' : 'Edit Pet Profile';
-      if (heading) heading.textContent = isCreate ? 'Create a TailPassport Smart Profile' : `Update ${activePetData.name}'s Smart Passport`;
-
       const p = isCreate ? {
         name: '',
         breed: '',
-        age: '2 yrs',
-        weight: '22 lbs',
+        age: '',
+        weight: '',
         passportId: `TP-${Math.floor(10000 + Math.random() * 89999)}`,
         photo: 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=400&q=80',
         allergies: 'None Known',
-        medications: 'Heartgard Plus',
-        vetName: activePetData.vetName,
-        vetPhone: activePetData.vetPhone,
-        emergencyContact: activePetData.emergencyContact,
-        microchip: `985-112-00${Math.floor(10000 + Math.random() * 89999)}`,
-        currentFood: 'Purina Pro Plan Sensitive Skin & Stomach',
-        feedingSchedule: '3/4 cup AM + 3/4 cup PM',
-        approvedTreats: 'Freeze-dried salmon bites',
-        careNotes: 'Friendly with people and pets. Scan tag to contact owner.'
+        medications: '',
+        vetName: activePetData.vetName || '',
+        vetPhone: activePetData.vetPhone || '',
+        emergencyContact: activePetData.emergencyContact || '',
+        microchip: '',
+        currentFood: '',
+        feedingSchedule: '',
+        approvedTreats: '',
+        careNotes: ''
       } : activePetData;
 
-      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      const badge = document.getElementById('wizardModeBadge');
+      const heading = document.getElementById('wizardModalHeading');
+      if (badge) badge.textContent = isCreate ? 'Add New Pet' : 'Edit Pet Profile';
+      if (heading) heading.textContent = isCreate ? 'Create a New Smart Passport' : `Update ${p.name}’s Smart Passport`;
+
       setVal('wizPetName', p.name);
       setVal('wizPetBreed', p.breed);
       setVal('wizPetAge', p.age);
@@ -4482,22 +4480,15 @@
       document.getElementById('petProfileWizardModal')?.classList.add('hidden');
     }
 
-    function selectWizardPhotoPreset(url) {
-      const input = document.getElementById('wizPetPhoto');
-      if (input) input.value = url;
-      showToast('Portrait photo selected');
-    }
-
     function setPetWizardStep(step) {
       petWizardStep = Math.max(1, Math.min(3, step));
-      [1, 2, 3].forEach(s => {
-        const panel = document.getElementById(`wizStepPanel-${s}`);
-        const tab = document.getElementById(`wizStepTab-${s}`);
-        if (panel) panel.classList.toggle('hidden', s !== petWizardStep);
+      [1, 2, 3].forEach(n => {
+        document.getElementById(`wizStepPanel-${n}`)?.classList.toggle('hidden', n !== petWizardStep);
+        const tab = document.getElementById(`wizStepTab-${n}`);
         if (tab) {
-          tab.className = s === petWizardStep
+          tab.className = n === petWizardStep
             ? 'py-2 px-2 rounded-xl bg-bark text-white text-center transition'
-            : 'py-2 px-2 rounded-xl bg-sand text-warmGray hover:text-bark text-center transition';
+            : 'py-2 px-2 rounded-xl bg-sand text-warmGray text-center transition';
         }
       });
       document.getElementById('wizBackBtn')?.classList.toggle('hidden', petWizardStep === 1);
@@ -4509,368 +4500,356 @@
       setPetWizardStep(petWizardStep + delta);
     }
 
+    function selectWizardPhotoPreset(url) {
+      const input = document.getElementById('wizPetPhoto');
+      if (input) input.value = url;
+      showToast('Portrait selected!');
+    }
+
     async function savePetProfileWizard(e) {
       e.preventDefault();
-      const getVal = (id, fallback) => {
-        const el = document.getElementById(id);
-        return (el && el.value.trim()) ? el.value.trim() : fallback;
-      };
+      const getVal = (id) => document.getElementById(id)?.value.trim() || '';
+      const name = getVal('wizPetName');
+      const breed = getVal('wizPetBreed');
+      if (!name) return;
 
-      const name = getVal('wizPetName', 'Bella');
-      const breed = getVal('wizPetBreed', 'Mixed Breed');
-      const passportId = getVal('wizPetPassportId', `TP-${Math.floor(10000 + Math.random() * 89999)}`);
-      const petKey = petWizardMode === 'create'
-        ? name.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + passportId.slice(-3)
-        : activePetData.id;
+      const passportId = getVal('wizPetPassportId') || `TP-${Math.floor(10000 + Math.random() * 89999)}`;
+      const isCreate = petWizardMode === 'create';
+      const petKey = isCreate ? (name.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + passportId.slice(-3)) : activePetData.id;
 
       const updatedPet = {
         id: petKey,
-        dbId: activePetData.dbId || livePetUuidMap[petKey] || null,
-        passportId: passportId,
-        name: name,
-        breed: breed,
-        age: getVal('wizPetAge', '2 yrs'),
-        weight: getVal('wizPetWeight', '25 lbs'),
-        photo: getVal('wizPetPhoto', 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=400&q=80'),
-        allergies: getVal('wizPetAllergies', 'None Known'),
-        medications: getVal('wizPetMeds', 'Heartgard Plus'),
+        dbId: isCreate ? null : (activePetData.dbId || livePetUuidMap[petKey] || null),
+        passportId,
+        name,
+        breed: breed || 'Companion Pet',
+        age: getVal('wizPetAge') || '2 yrs',
+        weight: getVal('wizPetWeight') || '25 lbs',
+        photo: getVal('wizPetPhoto') || 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=400&q=80',
+        allergies: getVal('wizPetAllergies') || 'None Known',
+        medications: getVal('wizPetMeds') || 'None',
         vaccines: 'Current',
-        vetName: getVal('wizPetVetName', 'Oakridge Animal Clinic'),
-        vetPhone: getVal('wizPetVetPhone', '(512) 555-0142'),
-        emergencyContact: getVal('wizPetEmergency', 'Sarah Mitchell • (512) 555-0194'),
-        microchip: getVal('wizPetMicrochip', '985-112-0048291'),
-        groomer: activePetData.groomer || 'Bark & Suds Grooming ($65 every 6 wks)',
-        currentFood: getVal('wizPetCurrentFood', 'Purina Pro Plan Sensitive Skin & Stomach'),
-        currentFoodNote: `✓ Tailored daily diet protocol for ${name}`,
-        foodReason1: `Formulated to match ${name}'s sensitivity profile (${getVal('wizPetAllergies', 'None Known')}) with omega-3 support.`,
-        foodReason2: `Gentle prebiotic digestion support tailored for ${breed} daily energy needs.`,
-        feedingSchedule: getVal('wizPetFeeding', '3/4 cup AM + 3/4 cup PM'),
-        approvedTreats: getVal('wizPetTreats', 'Freeze-dried salmon bites'),
-        careNotes: getVal('wizPetCareNotes', 'Scan TailPassport Smart Tag for immediate owner contact.')
+        vetName: getVal('wizPetVetName') || 'Primary Vet Clinic',
+        vetPhone: getVal('wizPetVetPhone') || '',
+        emergencyContact: getVal('wizPetEmergency') || customerSession.name,
+        microchip: getVal('wizPetMicrochip') || 'Not added yet',
+        careNotes: getVal('wizPetCareNotes') || 'Scan TailPassport Smart Tag to reach owner.',
+        groomer: activePetData.groomer || 'Bark & Suds Grooming',
+        currentFood: getVal('wizPetCurrentFood') || 'Balanced Daily Diet',
+        currentFoodNote: '✓ Updated from Pet Profile',
+        feedingSchedule: getVal('wizPetFeeding') || 'Twice daily',
+        approvedTreats: getVal('wizPetTreats') || 'Healthy vet-approved treats'
       };
 
       const sb = getSupabaseClient();
       if (sb && liveSupabaseUser) {
         try {
-          const { data: savedRow, error } = await sb
-            .from('pets')
-            .upsert({
-              owner_id: liveSupabaseUser.id,
-              passport_code: updatedPet.passportId,
-              name: updatedPet.name,
-              breed: updatedPet.breed,
-              age: updatedPet.age,
-              weight: updatedPet.weight,
-              photo_url: updatedPet.photo,
-              allergies: updatedPet.allergies,
-              medications: updatedPet.medications,
-              vet_name: updatedPet.vetName,
-              vet_phone: updatedPet.vetPhone,
-              emergency_contact: updatedPet.emergencyContact,
-              microchip_id: updatedPet.microchip,
-              current_food: updatedPet.currentFood,
-              feeding_schedule: updatedPet.feedingSchedule,
-              approved_treats: updatedPet.approvedTreats,
-              care_notes: updatedPet.careNotes
-            }, { onConflict: 'passport_code' })
-            .select()
-            .single();
-          if (!error && savedRow) {
-            updatedPet.dbId = savedRow.id;
-            livePetUuidMap[petKey] = savedRow.id;
+          const payload = {
+            owner_id: liveSupabaseUser.id,
+            passport_code: updatedPet.passportId,
+            name: updatedPet.name,
+            breed: updatedPet.breed,
+            age: updatedPet.age,
+            weight: updatedPet.weight,
+            photo_url: updatedPet.photo,
+            allergies: updatedPet.allergies,
+            medications: updatedPet.medications,
+            vet_name: updatedPet.vetName,
+            vet_phone: updatedPet.vetPhone,
+            emergency_contact: updatedPet.emergencyContact,
+            microchip_id: updatedPet.microchip,
+            current_food: updatedPet.currentFood,
+            feeding_schedule: updatedPet.feedingSchedule,
+            approved_treats: updatedPet.approvedTreats,
+            care_notes: updatedPet.careNotes
+          };
+          const query = updatedPet.dbId
+            ? sb.from('pets').update(payload).eq('id', updatedPet.dbId).select().single()
+            : sb.from('pets').upsert(payload, { onConflict: 'passport_code' }).select().single();
+          const { data: saved } = await query;
+          if (saved) {
+            updatedPet.id = saved.id;
+            updatedPet.dbId = saved.id;
+            livePetUuidMap[saved.id] = saved.id;
           }
         } catch (err) {
-          console.warn('Supabase pet save note:', err);
+          console.warn('Wizard pet cloud save note:', err);
         }
       }
 
-      PRESET_PETS[petKey] = updatedPet;
+      PRESET_PETS[updatedPet.id] = updatedPet;
       activePetData = Object.assign({}, updatedPet);
+      closePetProfileWizard();
       renderPetSwitcherPills();
       syncPetToHub();
-      closePetProfileWizard();
-      showToast(petWizardMode === 'create'
-        ? `🎉 Created Smart Passport ${passportId} for ${name}!`
-        : `✓ Updated ${name}'s TailPassport profile!`);
+      showToast(`✓ Saved ${updatedPet.name}’s TailPassport (${updatedPet.passportId})!`);
     }
 
-    function startDeepOnboarding() {
-      openPetProfileWizard('edit');
+    // =========================================================
+    // SUPABASE AUTHENTICATION & CLOUD DATA SYNC
+    // =========================================================
+    function openAuthOrAccount() {
+      if (liveSupabaseUser) switchTab('account');
+      else openAuthModal('signin');
     }
 
-    function openAddRecordModal() {
-      const form = document.getElementById('addRecordForm');
-      if (form) form.reset();
-      const prov = document.getElementById('recProviderInput');
-      if (prov) prov.value = activePetData.vetName || 'Oakridge Animal Clinic';
-      document.getElementById('addRecordModal')?.classList.remove('hidden');
+    function openAuthModal(mode) {
+      setAuthMode(mode || 'signin');
+      document.getElementById('authErrorBanner')?.classList.add('hidden');
+      document.getElementById('authModal')?.classList.remove('hidden');
       renderLucideIcons();
     }
 
-    function closeAddRecordModal() {
-      document.getElementById('addRecordModal')?.classList.add('hidden');
+    function closeAuthModal() {
+      document.getElementById('authModal')?.classList.add('hidden');
     }
 
-    function filterVaultRecords(category) {
-      activeVaultFilter = category;
-      ['all', 'Vaccination', 'Medication', 'Exam / Lab'].forEach(cat => {
-        const btn = document.getElementById(`vaultFilter-${cat}`);
-        if (btn) {
-          btn.className = cat === category
-            ? 'px-2.5 py-1 rounded-full bg-bark text-white transition'
-            : 'px-2.5 py-1 rounded-full bg-sand text-bark hover:bg-clay transition';
+    function setAuthMode(mode) {
+      authMode = mode || 'signin';
+      ['signin', 'signup', 'reset'].forEach(m => {
+        const tab = document.getElementById(`auth-tab-${m}`);
+        if (tab) {
+          tab.className = m === authMode
+            ? 'py-1.5 rounded-full bg-white text-bark shadow-xs transition'
+            : 'py-1.5 rounded-full text-warmGray hover:text-bark transition';
         }
       });
-      renderVaultRecords();
+      document.getElementById('authNameField')?.classList.toggle('hidden', authMode !== 'signup');
+      document.getElementById('authPasswordField')?.classList.toggle('hidden', authMode === 'reset');
+      const titleEl = document.getElementById('authModalTitle');
+      const submitEl = document.getElementById('authSubmitBtn');
+      if (titleEl) {
+        titleEl.textContent = authMode === 'signup'
+          ? 'Create Your TailPassport Account'
+          : authMode === 'reset'
+            ? 'Reset Your Password'
+            : 'Sign In to TailPassport';
+      }
+      if (submitEl) {
+        submitEl.textContent = authMode === 'signup'
+          ? 'Create Free Account →'
+          : authMode === 'reset'
+            ? 'Send Password Reset Email →'
+            : 'Sign In to Customer Portal →';
+      }
     }
 
-    function renderVaultRecords() {
-      const list = document.getElementById('vaultRecordsList');
-      if (!list) return;
-      const petKey = activePetData.id;
-      if (!petHealthRecords[petKey]) petHealthRecords[petKey] = [];
-      const records = petHealthRecords[petKey].filter(r => activeVaultFilter === 'all' || r.category === activeVaultFilter);
+    function showAuthError(msg) {
+      const box = document.getElementById('authErrorBanner');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
 
-      if (!records.length) {
-        list.innerHTML = `<div class="p-4 rounded-2xl bg-linen border border-clay text-xs text-warmGray text-center">No records in this category for ${activePetData.name} yet. Click <strong>+ Add Health Record</strong> above to log one.</div>`;
+    async function handleGoogleSignIn() {
+      const sb = getSupabaseClient();
+      if (!sb) {
+        showAuthError('Supabase client is still loading. Please try again in a moment.');
+        return;
+      }
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin }
+      });
+      if (error) showAuthError(error.message);
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      document.getElementById('authErrorBanner')?.classList.add('hidden');
+      const sb = getSupabaseClient();
+      const email = document.getElementById('authEmailInput')?.value.trim();
+      const password = document.getElementById('authPasswordInput')?.value || '';
+      const fullName = document.getElementById('authFullNameInput')?.value.trim() || '';
+      if (!sb) {
+        showAuthError('Cloud auth is unavailable in offline preview.');
         return;
       }
 
-      const categoryIcon = {
-        'Vaccination': '💉',
-        'Medication': '💊',
-        'Exam / Lab': '🩺'
-      };
-
-      list.innerHTML = records.map(rec => {
-        const isDueSoon = rec.status === 'Due Soon';
-        return `
-          <div class="p-3.5 rounded-2xl bg-linen border border-clay flex flex-wrap items-center justify-between gap-2.5 text-xs">
-            <div class="min-w-0 flex-1 space-y-0.5">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span>${categoryIcon[rec.category] || '📋'}</span>
-                <p class="font-extrabold text-bark">${rec.title}</p>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isDueSoon ? 'bg-butter text-butterDark' : 'bg-sage text-sageDark'}">${rec.status}</span>
-                ${rec.fileName ? `<span class="px-2 py-0.5 rounded-full bg-white border border-clay text-[10px] font-bold text-bark">📎 ${rec.fileName}</span>` : ''}
-              </div>
-              <p class="text-[11px] text-warmGray"><strong class="text-bark">${rec.dueDate}</strong> • ${rec.provider}${rec.notes ? ` • ${rec.notes}` : ''}</p>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button onclick="toggleRecordStatus('${rec.id}')" class="px-2.5 py-1 rounded-full bg-white border border-clay hover:border-terracotta text-[10px] font-extrabold text-bark transition">
-                ${isDueSoon ? 'Mark Current' : 'Set Reminder'}
-              </button>
-              <button onclick="deleteVaultRecord('${rec.id}')" class="px-2 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold transition" title="Remove Record">
-                ✕
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function toggleRecordStatus(recId) {
-      const records = petHealthRecords[activePetData.id] || [];
-      const item = records.find(r => r.id === recId);
-      if (!item) return;
-      item.status = item.status === 'Due Soon' ? 'Current' : 'Due Soon';
-      renderVaultRecords();
-      renderHomeProtectionStatus();
-      showToast(`Updated "${item.title}" to ${item.status}`);
-    }
-
-    function deleteVaultRecord(recId) {
-      const records = petHealthRecords[activePetData.id] || [];
-      const idx = records.findIndex(r => r.id === recId);
-      if (idx === -1) return;
-      const removed = records.splice(idx, 1)[0];
-      renderVaultRecords();
-      renderHomeProtectionStatus();
-      showToast(`Removed "${removed.title}" from Health Vault`);
-    }
-
-    function renderHomeProtectionStatus() {
-      const container = document.getElementById('homeProtectionStatusList');
-      if (!container) return;
-      const records = petHealthRecords[activePetData.id] || [];
-      const dueReminders = records.filter(r => r.status === 'Due Soon');
-      const currentVaccines = records.filter(r => r.category === 'Vaccination' && r.status === 'Current');
-
-      const vaccineSummary = currentVaccines.length
-        ? currentVaccines.map(v => v.title.split(' ')[0]).slice(0, 2).join(' & ')
-        : 'Up to date';
-
-      let html = `
-        <div class="p-2.5 sm:p-3 rounded-2xl bg-sage/45 border border-sageDark/15 flex items-center justify-between gap-2 text-xs">
-          <span class="font-bold text-bark truncate">✅ Vaccinations Current (${currentVaccines.length})</span>
-          <span class="text-[10px] sm:text-[11px] font-semibold text-sageDark shrink-0">${vaccineSummary}</span>
-        </div>
-        <div class="p-2.5 sm:p-3 rounded-2xl bg-sage/45 border border-sageDark/15 flex items-center justify-between gap-2 text-xs">
-          <span class="font-bold text-bark truncate">✅ ${activePetData.medications || 'Preventatives Active'}</span>
-          <span class="text-[10px] sm:text-[11px] font-semibold text-sageDark shrink-0">Active</span>
-        </div>
-      `;
-
-      if (dueReminders.length) {
-        html += dueReminders.slice(0, 2).map(rem => `
-          <div class="p-2.5 sm:p-3 rounded-2xl bg-butter/45 border border-butterDark/20 flex items-center justify-between gap-2 text-xs">
-            <span class="font-bold text-bark truncate">⏰ ${rem.title} (${rem.dueDate})</span>
-            <button onclick="switchTab('vault')" class="text-[11px] font-extrabold text-terracotta hover:underline shrink-0">Review →</button>
-          </div>
-        `).join('');
-      } else {
-        html += `
-          <div class="p-2.5 sm:p-3 rounded-2xl bg-butter/45 border border-butterDark/20 flex items-center justify-between gap-2 text-xs">
-            <span class="font-bold text-bark truncate">⏰ Grooming Due Soon</span>
-            <button onclick="switchTab('vault')" class="text-[11px] font-extrabold text-terracotta hover:underline shrink-0">Book →</button>
-          </div>
-        `;
+      if (authMode === 'reset') {
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+        if (error) return showAuthError(error.message);
+        showToast('Password reset email sent! Check your inbox.');
+        closeAuthModal();
+        return;
       }
 
-      container.innerHTML = html;
-    }
-
-    function renderRecentActivityList() {
-      const container = document.getElementById('homeRecentActivityList');
-      if (!container) return;
-      container.innerHTML = recentCareActivities.slice(0, 3).map((act, idx) => `
-        <div class="flex items-center justify-between gap-2 py-1.5 ${idx < Math.min(recentCareActivities.length, 3) - 1 ? 'border-b border-clay/50' : ''}">
-          <span class="font-semibold text-bark truncate">${act.icon} ${act.text}</span>
-          <span class="text-warmGray text-[10px] shrink-0">${act.time}</span>
-        </div>
-      `).join('');
-    }
-
-    async function saveNewRecord(e) {
-      if (e) e.preventDefault();
-      const category = document.getElementById('recCategoryInput')?.value || 'Vaccination';
-      const status = document.getElementById('recStatusInput')?.value || 'Current';
-      const title = document.getElementById('recTitleInput')?.value.trim();
-      const dueDate = document.getElementById('recDateInput')?.value.trim();
-      const provider = document.getElementById('recProviderInput')?.value.trim() || activePetData.vetName || 'Oakridge Animal Clinic';
-      const notes = document.getElementById('recNotesInput')?.value.trim();
-      const fileInput = document.getElementById('recFileInput');
-      const attachedFile = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
-      if (!title || !dueDate) return;
-
-      let uploadedStoragePath = null;
-      const sb = getSupabaseClient();
-      if (sb && liveSupabaseUser) {
-        try {
-          const petDbId = activePetData.dbId || livePetUuidMap[activePetData.id];
-          if (attachedFile && petDbId) {
-            const safeName = attachedFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-            const storagePath = `${liveSupabaseUser.id}/${petDbId}/${Date.now()}_${safeName}`;
-            const { error: uploadErr } = await sb.storage.from('health-records').upload(storagePath, attachedFile);
-            if (!uploadErr) uploadedStoragePath = storagePath;
-          }
-          if (petDbId) {
-            await sb.from('health_records').insert({
-              pet_id: petDbId,
-              category,
-              title,
-              due_date: dueDate,
-              provider,
-              notes,
-              status,
-              file_path: uploadedStoragePath,
-              file_name: attachedFile ? attachedFile.name : null
-            });
-          }
-        } catch (err) {
-          console.warn('Supabase health record sync note:', err);
+      if (authMode === 'signup') {
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: fullName } }
+        });
+        if (error) return showAuthError(error.message);
+        closeAuthModal();
+        if (data.user && data.session) {
+          await handleSignedInUser(data.user, true);
+        } else {
+          showToast('Account created! Please check your email to confirm, then sign in.');
         }
+        return;
       }
 
-      const petKey = activePetData.id;
-      if (!petHealthRecords[petKey]) petHealthRecords[petKey] = [];
-      petHealthRecords[petKey].unshift({
-        id: `REC-${Math.floor(300 + Math.random() * 699)}`,
-        category,
-        title,
-        dueDate,
-        provider,
-        notes,
-        status,
-        fileName: attachedFile ? attachedFile.name : null
-      });
-
-      if (category === 'Medication') {
-        activePetData.medications = title;
-        const medBadge = document.getElementById('badgeMeds');
-        if (medBadge) medBadge.textContent = title;
-      }
-
-      recentCareActivities.unshift({
-        icon: category === 'Medication' ? '💊' : category === 'Vaccination' ? '💉' : '🩺',
-        text: `${title} added to ${activePetData.name}'s Health Vault`,
-        time: 'Just now'
-      });
-
-      renderVaultRecords();
-      renderHomeProtectionStatus();
-      renderRecentActivityList();
-      closeAddRecordModal();
-      showToast(`✓ Saved "${title}" to ${activePetData.name}'s Health Vault!`);
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showAuthError(error.message);
+      closeAuthModal();
+      if (data.user) await handleSignedInUser(data.user, true);
     }
 
-    function setPreviewViewport(mode) {
-      viewportMode = mode;
-      const root = document.getElementById('appViewportWrapper');
-      if (!root) return;
-      root.classList.remove('preview-mobile', 'preview-tablet');
-      root.style.maxWidth = '';
-      root.style.margin = '';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    window.onload = async function () {
-      ensureSecondaryTabsMounted();
-      renderPetSwitcherPills();
-      syncPetToHub();
-      selectTagTierPreview('premium');
-      renderLucideIcons();
-
-      const hasScanRoute = Boolean(
-        window.location.pathname.match(/\/pet\/([A-Za-z0-9-]+)/i) ||
-        window.location.hash.match(/\/pet\/([A-Za-z0-9-]+)/i) ||
-        new URLSearchParams(window.location.search).get('pet')
-      );
-
+    async function handleSignOut() {
       const sb = getSupabaseClient();
       if (sb) {
-        let initialRouteHandled = false;
-        const routeAuthenticatedUser = async (user) => {
-          if (initialRouteHandled || !user) return;
-          initialRouteHandled = true;
-          const res = await bootstrapLiveSupabaseSession(user);
-          if (!hasScanRoute) {
-            if (res?.needsOnboarding) {
-              startTailPassportOnboarding(user.user_metadata?.full_name || '');
-            } else {
-              enterInteractiveDemo('home');
-            }
-          }
-        };
+        try { await sb.auth.signOut(); } catch (err) { console.warn('Sign out note:', err); }
+      }
+      liveSupabaseUser = null;
+      livePetUuidMap = {};
+      restoreDemoPets();
+      updateAuthUIState();
+      closeAuthModal();
+      returnToLandingPage();
+      showToast('Signed out of TailPassport.');
+    }
 
+    async function handleSignedInUser(user, shouldRoute) {
+      liveSupabaseUser = user;
+      updateAuthUIState();
+
+      const metaName = user.user_metadata?.full_name || user.user_metadata?.name || user.email.split('@')[0];
+      const parts = metaName.trim().split(/\s+/);
+      customerSession.signedIn = true;
+      customerSession.name = metaName;
+      customerSession.shortName = parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : parts[0];
+      customerSession.initials = parts.map(p => p[0]).join('').slice(0, 2).toUpperCase();
+      customerSession.email = user.email;
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('headerUserAvatar', customerSession.initials);
+      setTxt('headerUserName', customerSession.shortName);
+      setTxt('sidebarCustomerName', customerSession.name);
+      setTxt('homeAuthStatusPill', `● Live Cloud • ${user.email}`);
+
+      const sb = getSupabaseClient();
+      let loadedPets = [];
+      if (sb) {
         try {
-          sb.auth.onAuthStateChange(async (event, session) => {
-            if (event === 'SIGNED_OUT') {
-              initialRouteHandled = false;
-            } else if (event === 'SIGNED_IN' && session?.user) {
-              await routeAuthenticatedUser(session.user);
+          const { data: prof } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+          if (prof) {
+            if (prof.full_name) {
+              customerSession.name = prof.full_name;
+              setTxt('sidebarCustomerName', prof.full_name);
             }
-          });
+            if (prof.phone) customerSession.phone = prof.phone;
+            if (prof.shipping_address) customerSession.address = prof.shipping_address;
+            if (prof.plan_tier) customerSession.plan = prof.plan_tier;
+          }
 
-          const { data: { session } } = await sb.auth.getSession();
-          if (session?.user) {
-            await routeAuthenticatedUser(session.user);
+          const { data: petsRows } = await sb.from('pets').select('*').eq('owner_id', user.id).order('created_at', { ascending: true });
+          if (Array.isArray(petsRows)) loadedPets = petsRows;
+
+          if (loadedPets.length > 0) {
+            const petIds = loadedPets.map(p => p.id);
+            const { data: recRows } = await sb.from('health_records').select('*').in('pet_id', petIds).order('created_at', { ascending: false });
+            if (Array.isArray(recRows)) {
+              petIds.forEach(pid => { petHealthRecords[pid] = []; });
+              recRows.forEach(r => {
+                if (!petHealthRecords[r.pet_id]) petHealthRecords[r.pet_id] = [];
+                petHealthRecords[r.pet_id].push({
+                  id: r.id,
+                  category: r.category,
+                  title: r.title,
+                  dueDate: r.due_date || '',
+                  provider: r.provider || '',
+                  notes: r.notes || '',
+                  status: r.status || 'Current'
+                });
+              });
+            }
           }
         } catch (err) {
-          console.warn('Supabase session check:', err);
+          console.warn('Cloud fetch note:', err);
         }
       }
 
-      checkInitialScanRoute();
+      // Clear demo pets for real accounts
+      Object.keys(PRESET_PETS).forEach(k => delete PRESET_PETS[k]);
+
+      if (loadedPets.length > 0) {
+        loadedPets.forEach(row => {
+          livePetUuidMap[row.id] = row.id;
+          PRESET_PETS[row.id] = {
+            id: row.id,
+            dbId: row.id,
+            passportId: row.passport_code || `TP-${Math.floor(10000 + Math.random() * 89999)}`,
+            name: row.name || 'My Pet',
+            breed: row.breed || 'Companion Pet',
+            age: row.age || '2 yrs',
+            weight: row.weight || '25 lbs',
+            photo: row.photo_url || 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=400&q=80',
+            allergies: row.allergies || 'None Known',
+            medications: row.medications || 'None',
+            vaccines: row.vaccines_status || 'Current',
+            vetName: row.vet_name || 'Primary Vet Clinic',
+            vetPhone: row.vet_phone || '',
+            emergencyContact: row.emergency_contact || customerSession.name,
+            microchip: row.microchip_id || 'Not added yet',
+            careNotes: row.care_notes || 'Scan TailPassport Smart Tag to contact owner.',
+            groomer: 'Local Grooming Partner',
+            currentFood: row.current_food || 'Balanced Daily Diet',
+            currentFoodNote: '✓ Synced from TailPassport Cloud',
+            feedingSchedule: row.feeding_schedule || 'Twice daily',
+            approvedTreats: row.approved_treats || 'Vet-approved healthy treats'
+          };
+        });
+        activePetData = Object.assign({}, Object.values(PRESET_PETS)[0]);
+        if (shouldRoute) {
+          document.getElementById('landingExperience')?.classList.add('hidden');
+          document.getElementById('onboardingExperience')?.classList.add('hidden');
+          document.getElementById('demoAppExperience')?.classList.remove('hidden');
+          renderPetSwitcherPills();
+          syncPetToHub();
+          switchTab('home');
+        }
+      } else if (shouldRoute) {
+        // Fresh account with 0 pets -> Launch 13-Step Onboarding
+        startTailPassportOnboarding(customerSession.name);
+      }
+    }
+
+    let initialRouteHandled = false;
+    async function initSupabaseAuthListener() {
+      const pathMatch = window.location.pathname.match(/\/pet\/(TP-[A-Za-z0-9]+)/i);
+      if (pathMatch && pathMatch[1]) {
+        openPublicScanRoute(pathMatch[1].toUpperCase());
+        return;
+      }
+
+      const sb = getSupabaseClient();
+      if (!sb) return;
+
+      sb.auth.onAuthStateChange(async (event, session) => {
+        if (event === 'SIGNED_IN' && session?.user && !initialRouteHandled) {
+          initialRouteHandled = true;
+          await handleSignedInUser(session.user, true);
+        } else if (event === 'SIGNED_OUT') {
+          liveSupabaseUser = null;
+          initialRouteHandled = false;
+          updateAuthUIState();
+        }
+      });
+
+      const { data } = await sb.auth.getSession();
+      if (data?.session?.user && !initialRouteHandled) {
+        initialRouteHandled = true;
+        await handleSignedInUser(data.session.user, true);
+      }
+    }
+
+    window.onload = function () {
+      renderLucideIcons();
+      renderPetSwitcherPills();
+      syncPetToHub();
+      updateAuthUIState();
+      initSupabaseAuthListener();
     };
   </script>
 </body>

@@ -4583,6 +4583,416 @@
       }
     }
 
+    function setPetWizardStep(step) {
+      petWizardStep = Math.max(1, Math.min(3, step));
+      for (let i = 1; i <= 3; i++) {
+        const tab = document.getElementById(`wizStepTab-${i}`);
+        const panel = document.getElementById(`wizStepPanel-${i}`);
+        if (tab) {
+          tab.className = i === petWizardStep
+            ? 'py-2 px-2 rounded-xl bg-bark text-white text-center transition'
+            : 'py-2 px-2 rounded-xl bg-sand text-warmGray text-center transition';
+        }
+        if (panel) panel.classList.toggle('hidden', i !== petWizardStep);
+      }
+      document.getElementById('wizBackBtn')?.classList.toggle('hidden', petWizardStep === 1);
+      document.getElementById('wizNextBtn')?.classList.toggle('hidden', petWizardStep === 3);
+      document.getElementById('wizSaveBtn')?.classList.toggle('hidden', petWizardStep !== 3);
+    }
+
+    function stepPetWizard(delta) {
+      setPetWizardStep(petWizardStep + delta);
+    }
+
+    function selectWizardPhotoPreset(url) {
+      const el = document.getElementById('wizPetPhoto');
+      if (el) el.value = url;
+      showToast('Portrait photo updated!');
+    }
+
+    async function savePetProfileWizard(e) {
+      e.preventDefault();
+      const getVal = (id) => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+      const name = getVal('wizPetName');
+      if (!name) return;
+
+      const passportId = getVal('wizPetPassportId') || `TP-${Math.floor(10000 + Math.random() * 89999)}`;
+      const isCreate = petWizardMode === 'create';
+      const petKey = isCreate ? (name.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + passportId.slice(-3)) : activePetData.id;
+
+      const updatedPet = {
+        id: petKey,
+        dbId: isCreate ? null : (activePetData.dbId || livePetUuidMap[petKey] || null),
+        passportId,
+        name,
+        breed: getVal('wizPetBreed') || 'Not added yet',
+        age: getVal('wizPetAge') || 'Not added yet',
+        weight: getVal('wizPetWeight') || 'Not added yet',
+        photo: getVal('wizPetPhoto') || activePetData.photo || 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=400&q=80',
+        allergies: getVal('wizPetAllergies') || 'Not added yet',
+        medications: getVal('wizPetMeds') || 'Not added yet',
+        vaccines: isCreate ? 'Not added yet' : (activePetData.vaccines || 'Not added yet'),
+        vetName: getVal('wizPetVetName') || 'Not added yet',
+        vetPhone: getVal('wizPetVetPhone') || '',
+        emergencyContact: getVal('wizPetEmergency') || 'Not added yet',
+        microchip: getVal('wizPetMicrochip') || 'Not added yet',
+        currentFood: getVal('wizPetCurrentFood') || 'Not added yet',
+        feedingSchedule: getVal('wizPetFeeding') || 'Not added yet',
+        approvedTreats: getVal('wizPetTreats') || 'Not added yet',
+        careNotes: getVal('wizPetCareNotes') || 'Not added yet',
+        groomer: isCreate ? 'Not added yet' : (activePetData.groomer || 'Not added yet')
+      };
+
+      const sb = getSupabaseClient();
+      if (sb && liveSupabaseUser) {
+        try {
+          const payload = {
+            owner_id: liveSupabaseUser.id,
+            passport_code: updatedPet.passportId,
+            name: updatedPet.name,
+            breed: updatedPet.breed,
+            age: updatedPet.age,
+            weight: updatedPet.weight,
+            photo_url: updatedPet.photo,
+            allergies: updatedPet.allergies,
+            medications: updatedPet.medications,
+            vet_name: updatedPet.vetName,
+            vet_phone: updatedPet.vetPhone,
+            emergency_contact: updatedPet.emergencyContact,
+            microchip_id: updatedPet.microchip,
+            current_food: updatedPet.currentFood,
+            feeding_schedule: updatedPet.feedingSchedule,
+            approved_treats: updatedPet.approvedTreats,
+            care_notes: updatedPet.careNotes
+          };
+          const query = updatedPet.dbId
+            ? sb.from('pets').update(payload).eq('id', updatedPet.dbId).select().single()
+            : sb.from('pets').upsert(payload, { onConflict: 'passport_code' }).select().single();
+          const { data: savedPet, error } = await query;
+          if (error) {
+            showToast(`⚠️ Cloud save error: ${error.message}`);
+          } else if (savedPet) {
+            updatedPet.id = savedPet.id;
+            updatedPet.dbId = savedPet.id;
+            livePetUuidMap[savedPet.id] = savedPet.id;
+          }
+        } catch (err) {
+          console.warn('Wizard save cloud error:', err);
+        }
+      }
+
+      PRESET_PETS[updatedPet.id] = updatedPet;
+      activePetData = Object.assign({}, updatedPet);
+      closePetProfileWizard();
+      renderPetSwitcherPills();
+      syncPetToHub();
+      showToast(isCreate ? `Created Smart Passport for ${updatedPet.name}!` : `Updated ${updatedPet.name}'s Smart Passport!`);
+    }
+
+    // =========================================================
+    // AUTHENTICATION MODAL & LIVE SUPABASE CLOUD SYNC
+    // =========================================================
+    function openAuthModal(mode) {
+      setAuthMode(mode || 'signin');
+      const errBox = document.getElementById('authErrorBanner');
+      if (errBox) {
+        errBox.textContent = '';
+        errBox.classList.add('hidden');
+      }
+      const sessionBox = document.getElementById('activeSessionBox');
+      if (sessionBox) sessionBox.classList.toggle('hidden', !liveSupabaseUser);
+      document.getElementById('authModal')?.classList.remove('hidden');
+      renderLucideIcons();
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal')?.classList.add('hidden');
+    }
+
+    function openAuthOrAccount() {
+      if (liveSupabaseUser) {
+        switchTab('account');
+      } else {
+        openAuthModal('signin');
+      }
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode || 'signin';
+      const titleMap = {
+        signin: 'Sign In to TailPassport',
+        signup: 'Create Your Free TailPassport',
+        reset: 'Reset Your Password'
+      };
+      const btnMap = {
+        signin: 'Sign In to Customer Portal →',
+        signup: 'Create Free Account →',
+        reset: 'Send Password Reset Link →'
+      };
+      const titleEl = document.getElementById('authModalTitle');
+      const btnEl = document.getElementById('authSubmitBtn');
+      if (titleEl) titleEl.textContent = titleMap[authMode];
+      if (btnEl) btnEl.textContent = btnMap[authMode];
+
+      document.getElementById('authNameField')?.classList.toggle('hidden', authMode !== 'signup');
+      document.getElementById('authPasswordField')?.classList.toggle('hidden', authMode === 'reset');
+      document.getElementById('googleOAuthBtn')?.classList.toggle('hidden', authMode === 'reset');
+
+      ['signin', 'signup', 'reset'].forEach(tab => {
+        const el = document.getElementById(`auth-tab-${tab}`);
+        if (el) {
+          el.className = tab === authMode
+            ? 'py-1.5 rounded-full bg-white text-bark shadow-xs transition'
+            : 'py-1.5 rounded-full text-warmGray hover:text-bark transition';
+        }
+      });
+    }
+
+    function showAuthError(msg) {
+      const errBox = document.getElementById('authErrorBanner');
+      if (!errBox) return;
+      errBox.textContent = msg;
+      errBox.classList.remove('hidden');
+    }
+
+    async function handleGoogleSignIn() {
+      const sb = getSupabaseClient();
+      if (!sb) {
+        showAuthError('Cloud authentication is still loading—please try again in a second.');
+        return;
+      }
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo }
+      });
+      if (error) {
+        showAuthError(error.message || 'Google Sign-In could not be started.');
+      }
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const sb = getSupabaseClient();
+      if (!sb) {
+        showAuthError('Cloud authentication is still loading—please try again in a second.');
+        return;
+      }
+      const email = document.getElementById('authEmailInput')?.value.trim();
+      const password = document.getElementById('authPasswordInput')?.value || '';
+      const fullName = document.getElementById('authFullNameInput')?.value.trim() || '';
+      const errBox = document.getElementById('authErrorBanner');
+      if (errBox) errBox.classList.add('hidden');
+
+      if (authMode === 'reset') {
+        const { error } = await sb.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin
+        });
+        if (error) {
+          showAuthError(error.message);
+        } else {
+          showToast('Password reset link sent to your email!');
+          closeAuthModal();
+        }
+        return;
+      }
+
+      if (authMode === 'signup') {
+        if (password.length < 6) {
+          showAuthError('Please choose a password with at least 6 characters.');
+          return;
+        }
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: fullName } }
+        });
+        if (error) {
+          showAuthError(error.message);
+          return;
+        }
+        if (data?.user && data?.session) {
+          closeAuthModal();
+          initialRouteHandled = true;
+          await handleSignedInUser(data.user, true);
+        } else {
+          showToast('Account created! Please check your email to confirm, then sign in.');
+          setAuthMode('signin');
+        }
+        return;
+      }
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        showAuthError(error.message);
+        return;
+      }
+      if (data?.user) {
+        closeAuthModal();
+        initialRouteHandled = true;
+        await handleSignedInUser(data.user, true);
+      }
+    }
+
+    async function handleSignedInUser(user, autoEnterHub) {
+      liveSupabaseUser = user;
+      const metaName = user.user_metadata?.full_name || user.user_metadata?.name || (user.email ? user.email.split('@')[0] : 'Pet Owner');
+      const parts = metaName.trim().split(/\s+/);
+      customerSession.signedIn = true;
+      customerSession.name = metaName;
+      customerSession.shortName = parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : parts[0];
+      customerSession.initials = parts.map(p => p[0]).join('').slice(0, 2).toUpperCase() || 'TP';
+      customerSession.email = user.email || '';
+      customerSession.phone = '';
+      customerSession.address = '';
+      customerSession.plan = 'free';
+      customerSession.coOwner = { name: '', email: '', phone: '', role: 'Co-Owner / Partner', status: 'Not Invited' };
+
+      // Clear demo-only arrays so real accounts never show Minnie/Leo leftovers
+      recentCareActivities.length = 0;
+      customerTagOrders.length = 0;
+      petSightingsLog.length = 0;
+      lostPetLastSeen = '';
+      lostPetReward = '';
+
+      const sb = getSupabaseClient();
+      if (sb) {
+        try {
+          const { data: profileRow } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+          if (profileRow) {
+            if (profileRow.full_name) {
+              const pParts = profileRow.full_name.trim().split(/\s+/);
+              customerSession.name = profileRow.full_name;
+              customerSession.shortName = pParts.length > 1 ? `${pParts[0]} ${pParts[1][0]}.` : pParts[0];
+              customerSession.initials = pParts.map(p => p[0]).join('').slice(0, 2).toUpperCase();
+            }
+            if (profileRow.phone) customerSession.phone = profileRow.phone;
+            if (profileRow.shipping_address) customerSession.address = profileRow.shipping_address;
+            if (profileRow.plan_tier) customerSession.plan = profileRow.plan_tier;
+          }
+        } catch (err) {
+          console.warn('Profile fetch note:', err);
+        }
+      }
+
+      const avatarEl = document.getElementById('headerUserAvatar');
+      const nameEl = document.getElementById('headerUserName');
+      const sideNameEl = document.getElementById('sidebarCustomerName');
+      const statusPill = document.getElementById('homeAuthStatusPill');
+      const subStatusEl = document.getElementById('sidebarSubStatus');
+      if (avatarEl) avatarEl.textContent = customerSession.initials;
+      if (nameEl) nameEl.textContent = customerSession.shortName;
+      if (sideNameEl) sideNameEl.textContent = customerSession.name;
+      if (statusPill) statusPill.textContent = '● Live Cloud Connected';
+      if (subStatusEl) {
+        subStatusEl.textContent = customerSession.plan === 'annual'
+          ? 'TailPassport+ Annual • Active'
+          : customerSession.plan === 'monthly'
+            ? 'TailPassport+ Monthly • Active'
+            : 'Free Starter Plan';
+      }
+      updateAuthUIState();
+
+      // Clear demo pets and load real saved pets from Supabase
+      Object.keys(PRESET_PETS).forEach(k => delete PRESET_PETS[k]);
+      Object.keys(petHealthRecords).forEach(k => delete petHealthRecords[k]);
+      livePetUuidMap = {};
+
+      let savedPets = [];
+      if (sb) {
+        try {
+          const { data: petsData, error: petsErr } = await sb.from('pets').select('*').eq('owner_id', user.id);
+          if (!petsErr && Array.isArray(petsData)) {
+            savedPets = petsData;
+          }
+        } catch (err) {
+          console.warn('Pets fetch note:', err);
+        }
+      }
+
+      if (savedPets.length > 0) {
+        savedPets.forEach(row => {
+          livePetUuidMap[row.id] = row.id;
+          PRESET_PETS[row.id] = {
+            id: row.id,
+            dbId: row.id,
+            passportId: row.passport_code || `TP-${Math.floor(10000 + Math.random() * 89999)}`,
+            name: row.name || 'My Pet',
+            breed: row.breed || 'Not added yet',
+            age: row.age || 'Not added yet',
+            weight: row.weight || 'Not added yet',
+            photo: row.photo_url || 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=400&q=80',
+            allergies: row.allergies || 'Not added yet',
+            medications: row.medications || 'Not added yet',
+            vaccines: row.vaccines_status || 'Not added yet',
+            vetName: row.vet_name || 'Not added yet',
+            vetPhone: row.vet_phone || '',
+            emergencyContact: row.emergency_contact || 'Not added yet',
+            microchip: row.microchip_id || 'Not added yet',
+            careNotes: row.care_notes || 'Not added yet',
+            groomer: 'Not added yet',
+            currentFood: row.current_food || 'Not added yet',
+            feedingSchedule: row.feeding_schedule || 'Not added yet',
+            approvedTreats: row.approved_treats || 'Not added yet'
+          };
+          petHealthRecords[row.id] = [];
+        });
+
+        // Load saved Health Vault records for the user's pets
+        if (sb) {
+          try {
+            const petIds = savedPets.map(p => p.id);
+            const { data: recRows } = await sb.from('health_records').select('*').in('pet_id', petIds);
+            if (Array.isArray(recRows)) {
+              recRows.forEach(r => {
+                if (!petHealthRecords[r.pet_id]) petHealthRecords[r.pet_id] = [];
+                petHealthRecords[r.pet_id].push({
+                  id: r.id,
+                  category: r.category || 'Exam / Lab',
+                  title: r.title,
+                  dueDate: r.due_date || '',
+                  provider: r.provider || '',
+                  notes: r.notes || '',
+                  status: r.status || 'Current'
+                });
+              });
+            }
+          } catch (err) {
+            console.warn('Health records fetch note:', err);
+          }
+        }
+
+        activePetData = Object.assign({}, Object.values(PRESET_PETS)[0]);
+        if (autoEnterHub) {
+          document.getElementById('landingExperience')?.classList.add('hidden');
+          document.getElementById('onboardingExperience')?.classList.add('hidden');
+          document.getElementById('demoAppExperience')?.classList.remove('hidden');
+          renderPetSwitcherPills();
+          syncPetToHub();
+          switchTab('home');
+        }
+      } else if (autoEnterHub) {
+        startTailPassportOnboarding(customerSession.name);
+      }
+    }
+
+    async function handleSignOut() {
+      const sb = getSupabaseClient();
+      if (sb) {
+        try { await sb.auth.signOut(); } catch (err) { console.warn('Sign out note:', err); }
+      }
+      liveSupabaseUser = null;
+      initialRouteHandled = false;
+      livePetUuidMap = {};
+      restoreDemoPets();
+      const statusPill = document.getElementById('homeAuthStatusPill');
+      if (statusPill) statusPill.textContent = '● Demo Mode • Cloud Ready';
+      closeAuthModal();
+      updateAuthUIState();
+      returnToLandingPage();
+      showToast('Signed out of TailPassport.');
+    }
+
     let initialRouteHandled = false;
     async function initSupabaseAuthListener() {
       const pathMatch = window.location.pathname.match(/\/pet\/(TP-[A-Za-z0-9]+)/i);

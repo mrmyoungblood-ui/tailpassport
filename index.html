@@ -1715,38 +1715,9 @@
                 <button onclick="openAddRecordModal()" class="px-4 py-2 rounded-full bg-terracotta text-white text-xs font-extrabold shadow-xs hover:bg-terracottaDark transition">+ Add Health Record</button>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                <!-- Health & Vaccinations Card -->
-                <div class="p-4 rounded-2xl bg-linen border border-clay space-y-2">
-                  <p class="font-extrabold text-bark text-sm">💉 Vaccinations &amp; Preventive Health</p>
-                  <p><span class="text-warmGray">Rabies (3-Yr):</span> <strong class="text-sageDark">Current (Exp Sep 2028)</strong></p>
-                  <p><span class="text-warmGray">DHPP &amp; Bordetella:</span> <strong class="text-sageDark">Current (Exp May 2027)</strong></p>
-                  <p><span class="text-warmGray">Flea/Tick/Heartworm:</span> <strong id="vault_preventatives">Heartgard Plus + NexGard (1st of month)</strong></p>
-                  <p><span class="text-warmGray">Last Wellness Exam:</span> <strong id="vault_lastExam">Sep 12, 2026 • Healthy Weight &amp; Heart</strong></p>
-                </div>
-
-                <!-- Daily Diet & Nutrition Plan Card -->
-                <div class="p-4 rounded-2xl bg-blush/35 border border-terracotta/25 space-y-2">
-                  <p class="font-extrabold text-bark text-sm">🥣 Daily Diet &amp; Allergy Protocol</p>
-                  <p><span class="text-warmGray">Current Diet:</span> <strong id="vault_currentDiet">Blue Buffalo Chicken &amp; Brown Rice (Transitioning)</strong></p>
-                  <p><span class="text-warmGray">Feeding Schedule:</span> <strong id="vault_feedingSchedule">3/4 cup AM + 3/4 cup PM (~520 kcal/day)</strong></p>
-                  <p><span class="text-warmGray">Strict Allergens:</span> <strong class="text-rose-700" id="vault_allergies">Chicken, Wheat</strong></p>
-                  <p><span class="text-warmGray">Approved Treats:</span> <strong id="vault_treats">Freeze-dried wild salmon bites &amp; blueberries</strong></p>
-                </div>
-
-                <!-- Medications & Supplements Card -->
-                <div class="p-4 rounded-2xl bg-linen border border-clay space-y-2">
-                  <p class="font-extrabold text-bark text-sm">💊 Active Medications &amp; Supplements</p>
-                  <p><span class="text-warmGray">Daily Supplement:</span> <strong id="vault_supplements">Wild Alaskan Salmon Oil (1 pump with breakfast)</strong></p>
-                  <p><span class="text-warmGray">Allergy Relief:</span> <strong>Zesty Paws Aller-Immune Bites (as needed)</strong></p>
-                </div>
-
-                <!-- Grooming & Coat Care Card -->
-                <div class="p-4 rounded-2xl bg-linen border border-clay space-y-2">
-                  <p class="font-extrabold text-bark text-sm">✂️ Grooming &amp; Coat Care</p>
-                  <p><span class="text-warmGray">Groomer:</span> <strong id="vault_groomerFacility">Bark &amp; Suds Grooming ($65 every 6 wks)</strong></p>
-                  <p><span class="text-warmGray">Coat &amp; Fold Routine:</span> <strong>Weekly hypoallergenic wipe &amp; nail trim</strong></p>
-                </div>
+              <!-- Dynamic 4-Card Health, Diet, Meds & Grooming Summary -->
+              <div id="vaultSummaryCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <!-- Populated dynamically by renderHealthVaultSummary() -->
               </div>
 
               <!-- Dynamic Saved Records & Reminders Feed -->
@@ -1766,30 +1737,17 @@
                 <div id="vaultRecordsList" class="space-y-2.5"></div>
               </div>
 
-              <!-- Pet Services & Local Care Providers (Integrated inside Health & Care Vault) -->
+              <!-- Pet Services & Local Care Providers (Dynamic for Real Users vs. Demo) -->
               <div class="pt-4 border-t border-clay space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-sageDark bg-sage px-2.5 py-0.5 rounded-full">Verified Local Providers</span>
+                    <span id="vaultServicesBadge" class="text-[10px] font-extrabold uppercase tracking-wider text-sageDark bg-sage px-2.5 py-0.5 rounded-full">Care Providers</span>
                     <h3 class="font-serif text-lg font-bold text-bark mt-1">Pet Services &amp; Care</h3>
-                    <p class="text-[11px] text-warmGray">Book trusted groomers and walkers and share your pet’s Smart Passport in one tap.</p>
+                    <p id="vaultServicesSubtitle" class="text-[11px] text-warmGray">Your saved vet, groomer, and local care options.</p>
                   </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div class="p-4 rounded-2xl warm-card-soft flex items-center justify-between gap-3">
-                    <div>
-                      <p class="text-sm font-extrabold text-bark">✂️ Bark &amp; Suds Grooming</p>
-                      <p class="text-xs text-warmGray">Full Groom &amp; Deshed • 1.2 mi away</p>
-                    </div>
-                    <button onclick="showToast(`Booking request sent with ${activePetData.name}’s Passport!`)" class="px-3.5 py-2 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-bold transition shrink-0">Book</button>
-                  </div>
-                  <div class="p-4 rounded-2xl warm-card-soft flex items-center justify-between gap-3">
-                    <div>
-                      <p class="text-sm font-extrabold text-bark">🚶 Austin Paws Walkers</p>
-                      <p class="text-xs text-warmGray">Insured GPS Walks • 4.9 ★</p>
-                    </div>
-                    <button onclick="showToast(`Walk inquiry sent with ${activePetData.name}’s care instructions!`)" class="px-3.5 py-2 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-bold transition shrink-0">Book</button>
-                  </div>
+                <div id="vaultPetServicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <!-- Populated dynamically by renderVaultPetServices() -->
                 </div>
               </div>
             </div>
@@ -2087,13 +2045,42 @@
 
         <!-- Wizard Navigation Footer -->
         <div class="pt-2 border-t border-clay flex items-center justify-between gap-2">
-          <button type="button" id="wizBackBtn" onclick="stepPetWizard(-1)" class="px-4 py-2.5 rounded-full bg-sand hover:bg-clay text-bark font-bold hidden">← Back</button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="wizBackBtn" onclick="stepPetWizard(-1)" class="px-4 py-2.5 rounded-full bg-sand hover:bg-clay text-bark font-bold hidden">← Back</button>
+            <button type="button" id="wizDeleteBtn" onclick="openDeletePetModal()" class="px-3.5 py-2.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold transition">Remove Pet</button>
+          </div>
           <div class="ml-auto flex items-center gap-2">
             <button type="button" id="wizNextBtn" onclick="stepPetWizard(1)" class="px-5 py-2.5 rounded-full bg-bark text-white font-extrabold hover:opacity-90 transition">Next Step →</button>
             <button type="submit" id="wizSaveBtn" class="hidden px-5 py-2.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white font-extrabold shadow-sm transition">✓ Save Smart Passport</button>
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Compassionate Remove / Delete Pet Confirmation Modal -->
+  <div id="deletePetConfirmModal" class="fixed inset-0 bg-bark/65 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="warm-card rounded-[28px] max-w-sm w-full p-6 space-y-4 border-2 border-rose-200">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-full">Remove Pet Profile</span>
+          <h3 id="deletePetModalTitle" class="font-serif text-xl font-bold text-bark mt-1.5">Remove this pet profile?</h3>
+        </div>
+        <button type="button" onclick="closeDeletePetModal()" class="p-1.5 rounded-full bg-sand text-bark hover:bg-clay transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p id="deletePetModalMessage" class="text-xs text-warmGray leading-relaxed">
+        Whether you're cleaning up a duplicate profile or saying goodbye to a beloved companion, removing this profile will permanently delete their TailPassport and saved health records from your account.
+      </p>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" onclick="closeDeletePetModal()" class="py-2.5 px-4 rounded-full bg-sand hover:bg-clay text-bark text-xs font-extrabold transition">
+          Keep Profile
+        </button>
+        <button type="button" id="confirmDeletePetBtn" onclick="confirmDeletePetProfile()" class="py-2.5 px-4 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition">
+          Yes, Remove
+        </button>
+      </div>
     </div>
   </div>
 
@@ -2326,6 +2313,55 @@
         PRESET_PETS[k] = Object.assign({}, v);
       });
       activePetData = Object.assign({}, PRESET_PETS.minnie);
+      customerSession.name = 'Sarah Mitchell';
+      customerSession.shortName = 'Sarah M.';
+      customerSession.initials = 'SM';
+      customerSession.email = 'sarah.mitchell@example.com';
+      customerSession.phone = '(512) 555-0194';
+      customerSession.address = '1408 South Congress Ave, Austin, TX 78704';
+      customerSession.plan = 'annual';
+      customerSession.coOwner = {
+        name: 'Michael Mitchell',
+        email: 'michael.mitchell@example.com',
+        phone: '(512) 555-0199',
+        role: 'Co-Owner / Partner',
+        status: 'Active'
+      };
+      recentCareActivities.length = 0;
+      recentCareActivities.push(
+        { icon: '🏷️', text: "Leo's TailPassport Smart Tag shipped via USPS", time: '2d ago' },
+        { icon: '🩺', text: 'Rabies Certificate added to Health Vault', time: 'Sep 12' }
+      );
+      customerTagOrders.length = 0;
+      customerTagOrders.push(
+        {
+          id: 'ORD-9041',
+          petName: 'Minnie',
+          passportId: 'TP-48291',
+          tagType: 'Personalized TailPassport Smart Tag (Brass)',
+          status: 'Delivered',
+          tracking: '9400111899223847102934',
+          orderDate: 'Oct 18, 2026'
+        },
+        {
+          id: 'ORD-9118',
+          petName: 'Leo',
+          passportId: 'TP-11387',
+          tagType: 'TailPassport Smart Tag',
+          status: 'Shipped',
+          tracking: '9400111899223988411022',
+          orderDate: 'Nov 21, 2026'
+        }
+      );
+      petSightingsLog.length = 0;
+      petSightingsLog.push({
+        time: '18 mins ago',
+        location: 'Near South Congress & W Mary St',
+        notes: 'Spotted trotting along sidewalk with TailPassport collar tag.',
+        reporter: 'Neighbor Jordan • (512) 555-0164'
+      });
+      lostPetLastSeen = 'South Congress & Elizabeth St, Austin, TX';
+      lostPetReward = '$250';
     }
 
     // =========================================================
@@ -2817,35 +2853,39 @@
 
       const foodSummary = onboardingState.foodBrand
         ? `${onboardingState.foodBrand}${onboardingState.foodType ? ` (${onboardingState.foodType})` : ''}`
-        : 'Balanced Daily Diet';
-      const scheduleSummary = [onboardingState.portionSize, onboardingState.feedingSchedule].filter(Boolean).join(' • ') || 'Daily feeding schedule';
+        : 'Not added yet';
+      const scheduleSummary = [onboardingState.portionSize, onboardingState.feedingSchedule].filter(Boolean).join(' • ') || 'Not added yet';
+      const uploadedCount = (onboardingState.uploadedRecords || []).length;
 
       return {
         id: petKey,
         dbId: onboardingState.petDbId || livePetUuidMap[petKey] || null,
         passportId: passportId,
         name: petName,
-        breed: onboardingState.breed || onboardingState.petType || 'Companion Pet',
-        age: formatOnboardingAge(),
-        weight: onboardingState.weight || 'Weight optional',
+        breed: onboardingState.breed || onboardingState.petType || 'Not added yet',
+        age: (onboardingState.birthday || onboardingState.ageYears || onboardingState.ageMonths || onboardingState.ageMode === 'unsure')
+          ? formatOnboardingAge()
+          : 'Not added yet',
+        weight: onboardingState.weight || 'Not added yet',
         photo: onboardingState.photoUrl || 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=400&q=80',
-        allergies: onboardingState.allergies || 'None Known',
-        medications: onboardingState.medications || 'None',
-        vaccines: 'Current',
-        vetName: onboardingState.clinicName || onboardingState.vetName || 'Primary Vet Clinic',
-        vetPhone: onboardingState.vetPhone || 'Not added yet',
-        emergencyContact: emergencyLine,
+        allergies: onboardingState.allergies || 'Not added yet',
+        medications: onboardingState.medications || 'Not added yet',
+        conditions: onboardingState.conditions || 'Not added yet',
+        vaccines: uploadedCount > 0 ? `${uploadedCount} uploaded` : 'Not added yet',
+        vetName: onboardingState.clinicName || onboardingState.vetName || 'Not added yet',
+        vetPhone: onboardingState.vetPhone || '',
+        emergencyContact: emergencyLine || 'Not added yet',
         microchip: onboardingState.microchip || 'Not added yet',
-        careNotes: careBits.length ? careBits.join(' • ') : 'Scan TailPassport Smart Tag to contact owner.',
-        groomer: onboardingState.wellnessItems.length ? `Routine: ${onboardingState.wellnessItems.join(', ')}` : 'Local Grooming Partner',
+        careNotes: careBits.length ? careBits.join(' • ') : 'Not added yet',
+        groomer: onboardingState.wellnessItems.length ? onboardingState.wellnessItems.join(', ') : 'Not added yet',
         currentFood: foodSummary,
-        currentFoodNote: onboardingState.allergies && onboardingState.allergies !== 'None' && onboardingState.allergies !== 'None Known'
-          ? `⚠️ Allergy Guard Active (${onboardingState.allergies})`
-          : '✓ Saved from TailPassport Onboarding',
-        foodReason1: 'Allergy-safe formula tailored to your pet’s TailPassport profile.',
-        foodReason2: 'Gentle digestion & skin support recommended for daily wellness.',
+        currentFoodNote: foodSummary === 'Not added yet'
+          ? 'No daily food added yet — click Update Diet to add what is in their bowl.'
+          : (onboardingState.allergies && onboardingState.allergies !== 'None' && onboardingState.allergies !== 'None Known' && onboardingState.allergies !== 'Not added yet'
+            ? `⚠️ Allergy Guard Active (${onboardingState.allergies})`
+            : '✓ Saved from TailPassport Onboarding'),
         feedingSchedule: scheduleSummary,
-        approvedTreats: 'Vet-approved healthy treats'
+        approvedTreats: 'Not added yet'
       };
     }
 
@@ -3257,34 +3297,30 @@
     function syncPetToHub() {
       const p = activePetData;
       const url = `https://tailpassport.com/pet/${p.passportId}`;
+      const vetDisplay = p.vetName && p.vetName !== 'Not added yet'
+        ? (p.vetPhone ? `${p.vetName} • ${p.vetPhone}` : p.vetName)
+        : 'Not added yet';
       const textMap = {
         homeCustomerWelcome: `Welcome Back, ${customerSession.name.split(' ')[0]}`,
-        homeWelcomeTitle: `Active Pet: ${p.name} • ${p.breed} (${p.weight})`,
-        homeCurrentFoodName: p.currentFood,
-        homeCurrentFoodNote: p.currentFoodNote,
-        foodMatch1Reason: p.foodReason1,
-        foodMatch2Reason: p.foodReason2,
+        homeWelcomeTitle: `Active Pet: ${p.name} • ${p.breed}${p.weight && p.weight !== 'Not added yet' ? ` (${p.weight})` : ''}`,
+        homeCurrentFoodName: p.currentFood || 'Not added yet',
+        homeCurrentFoodNote: p.currentFoodNote || 'No daily food added yet',
         passportPetName: p.name,
         passportPetMeta: `${p.breed} • ${p.age} • ${p.weight}`,
         passportIdBadge: p.passportId,
         passportUrlText: url,
-        badgeAllergies: p.allergies,
-        badgeMeds: p.medications,
-        badgeVaccines: p.vaccines,
-        passportVetInfo: `${p.vetName} • ${p.vetPhone}`,
-        passportEmergencyInfo: p.emergencyContact,
-        passportMicrochipInfo: p.microchip,
-        passportCareNotes: p.careNotes,
-        vault_groomerFacility: p.groomer,
-        vault_currentDiet: p.currentFood,
-        vault_feedingSchedule: p.feedingSchedule,
-        vault_allergies: p.allergies,
-        vault_treats: p.approvedTreats,
+        badgeAllergies: p.allergies || 'Not added yet',
+        badgeMeds: p.medications || 'Not added yet',
+        badgeVaccines: p.vaccines || 'Not added yet',
+        passportVetInfo: vetDisplay,
+        passportEmergencyInfo: p.emergencyContact || 'Not added yet',
+        passportMicrochipInfo: p.microchip || 'Not added yet',
+        passportCareNotes: p.careNotes || 'Not added yet',
         modalQrPetTitle: `${p.name} • ${p.passportId}`,
-        modalQrPetSub: `${p.breed} • ${p.weight} • Allergies: ${p.allergies}`,
-        modalQrEmergency: p.emergencyContact,
-        modalQrVet: `${p.vetName} ${p.vetPhone}`,
-        modalQrNotes: p.careNotes
+        modalQrPetSub: `${p.breed} • ${p.weight} • Allergies: ${p.allergies || 'Not added yet'}`,
+        modalQrEmergency: p.emergencyContact || 'Not added yet',
+        modalQrVet: vetDisplay,
+        modalQrNotes: p.careNotes || 'Not added yet'
       };
       Object.entries(textMap).forEach(([id, val]) => {
         const el = document.getElementById(id);
@@ -3298,375 +3334,297 @@
       renderQrSvg('homeQrCodeBox', url);
       renderQrSvg('passportQrCodeBox', url);
       renderTailoredPantryPicks();
+      renderHealthVaultSummary();
+      renderVaultPetServices();
       renderVaultRecords();
       renderHomeProtectionStatus();
       renderRecentActivityList();
     }
 
-    function generateTailoredRecommendations(pet) {
+    function renderHealthVaultSummary() {
+      const grid = document.getElementById('vaultSummaryCardsGrid');
+      if (!grid) return;
+      const p = activePetData;
+      const records = petHealthRecords[p.id] || [];
+      const vaxRecords = records.filter(r => r.category === 'Vaccination');
+      const medRecords = records.filter(r => r.category === 'Medication');
+      const examRecords = records.filter(r => r.category === 'Exam / Lab');
+
+      const vaxSummary = vaxRecords.length
+        ? vaxRecords.map(r => `<p><span class="text-warmGray">${r.title}:</span> <strong class="${r.status === 'Due Soon' ? 'text-butterDark' : 'text-sageDark'}">${r.status}${r.dueDate ? ` (${r.dueDate})` : ''}</strong></p>`).join('')
+        : `<p class="text-warmGray">No vaccinations added yet. <button onclick="openAddRecordModal()" class="text-terracotta font-extrabold hover:underline">+ Add vaccination</button></p>`;
+
+      const latestExam = examRecords[0]
+        ? `${examRecords[0].title}${examRecords[0].dueDate ? ` • ${examRecords[0].dueDate}` : ''}`
+        : 'Not added yet';
+
+      const medsDisplay = (p.medications && p.medications !== 'Not added yet')
+        ? p.medications
+        : (medRecords.length ? medRecords.map(m => m.title).join(', ') : 'Not added yet');
+
+      const dietDisplay = p.currentFood && p.currentFood !== 'Not added yet' ? p.currentFood : 'Not added yet';
+      const scheduleDisplay = p.feedingSchedule && p.feedingSchedule !== 'Not added yet' ? p.feedingSchedule : 'Not added yet';
+      const allergiesDisplay = p.allergies && p.allergies !== 'Not added yet' ? p.allergies : 'Not added yet';
+      const treatsDisplay = p.approvedTreats && p.approvedTreats !== 'Not added yet' ? p.approvedTreats : 'Not added yet';
+      const groomDisplay = p.groomer && p.groomer !== 'Not added yet' ? p.groomer : 'Not added yet';
+
+      grid.innerHTML = `
+        <!-- Health & Vaccinations Card -->
+        <div class="p-4 rounded-2xl bg-linen border border-clay space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <p class="font-extrabold text-bark text-sm">💉 Vaccinations &amp; Preventive Health</p>
+            <button onclick="openAddRecordModal()" class="text-[11px] font-extrabold text-terracotta hover:underline">+ Add</button>
+          </div>
+          ${vaxSummary}
+          <p><span class="text-warmGray">Last Wellness Exam:</span> <strong class="text-bark">${latestExam}</strong></p>
+        </div>
+
+        <!-- Daily Diet & Nutrition Plan Card -->
+        <div class="p-4 rounded-2xl bg-blush/35 border border-terracotta/25 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <p class="font-extrabold text-bark text-sm">🥣 Daily Diet &amp; Allergy Protocol</p>
+            <button onclick="startDeepOnboarding()" class="text-[11px] font-extrabold text-terracotta hover:underline">Edit</button>
+          </div>
+          <p><span class="text-warmGray">Current Diet:</span> <strong class="text-bark">${dietDisplay}</strong></p>
+          <p><span class="text-warmGray">Feeding Schedule:</span> <strong class="text-bark">${scheduleDisplay}</strong></p>
+          <p><span class="text-warmGray">Allergies:</span> <strong class="${allergiesDisplay !== 'Not added yet' && allergiesDisplay !== 'None' && allergiesDisplay !== 'None Known' ? 'text-rose-700' : 'text-bark'}">${allergiesDisplay}</strong></p>
+          <p><span class="text-warmGray">Approved Treats:</span> <strong class="text-bark">${treatsDisplay}</strong></p>
+        </div>
+
+        <!-- Medications & Conditions Card -->
+        <div class="p-4 rounded-2xl bg-linen border border-clay space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <p class="font-extrabold text-bark text-sm">💊 Active Medications &amp; Care</p>
+            <button onclick="openAddRecordModal()" class="text-[11px] font-extrabold text-terracotta hover:underline">+ Add Med</button>
+          </div>
+          <p><span class="text-warmGray">Current Medications:</span> <strong class="text-bark">${medsDisplay}</strong></p>
+          <p><span class="text-warmGray">Primary Vet:</span> <strong class="text-bark">${p.vetName && p.vetName !== 'Not added yet' ? `${p.vetName}${p.vetPhone ? ` • ${p.vetPhone}` : ''}` : 'Not added yet'}</strong></p>
+        </div>
+
+        <!-- Grooming & Coat Care Card -->
+        <div class="p-4 rounded-2xl bg-linen border border-clay space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <p class="font-extrabold text-bark text-sm">✂️ Grooming &amp; Wellness Care</p>
+            <button onclick="startDeepOnboarding()" class="text-[11px] font-extrabold text-terracotta hover:underline">Edit</button>
+          </div>
+          <p><span class="text-warmGray">Coat &amp; Wellness Routine:</span> <strong class="text-bark">${groomDisplay}</strong></p>
+          <p><span class="text-warmGray">Special Care Notes:</span> <strong class="text-bark">${p.careNotes && p.careNotes !== 'Not added yet' ? p.careNotes : 'Not added yet'}</strong></p>
+        </div>
+      `;
+    }
+
+    function renderVaultPetServices() {
+      const grid = document.getElementById('vaultPetServicesGrid');
+      const badge = document.getElementById('vaultServicesBadge');
+      const sub = document.getElementById('vaultServicesSubtitle');
+      if (!grid) return;
+      const p = activePetData;
+
+      if (!liveSupabaseUser) {
+        if (badge) badge.textContent = 'Sample Demo Providers';
+        if (sub) sub.textContent = 'Example local care providers shown in Demo Mode.';
+        grid.innerHTML = `
+          <div class="p-4 rounded-2xl warm-card-soft flex items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-extrabold text-bark">✂️ Bark &amp; Suds Grooming</p>
+              <p class="text-xs text-warmGray">Full Groom &amp; Deshed • Sample Provider</p>
+            </div>
+            <button onclick="showToast('Booking request sent with ${p.name}’s Passport!')" class="px-3.5 py-2 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-bold transition shrink-0">Book</button>
+          </div>
+          <div class="p-4 rounded-2xl warm-card-soft flex items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-extrabold text-bark">🚶 Austin Paws Walkers</p>
+              <p class="text-xs text-warmGray">Insured GPS Walks • Sample Provider</p>
+            </div>
+            <button onclick="showToast('Walk inquiry sent with ${p.name}’s care instructions!')" class="px-3.5 py-2 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-bold transition shrink-0">Book</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (badge) badge.textContent = 'Your Care Team';
+      if (sub) sub.textContent = 'Share your TailPassport with your vet, groomer, or pet sitter in one tap.';
+      const hasVet = p.vetName && p.vetName !== 'Not added yet';
+      const cityQuery = customerSession.address ? encodeURIComponent(`pet grooming near ${customerSession.address}`) : encodeURIComponent('top rated pet grooming near me');
+
+      grid.innerHTML = `
+        <div class="p-4 rounded-2xl warm-card-soft flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-sm font-extrabold text-bark truncate">🏥 ${hasVet ? p.vetName : 'Primary Veterinarian'}</p>
+            <p class="text-xs text-warmGray truncate">${hasVet ? (p.vetPhone || 'Saved in TailPassport') : 'Not added yet'}</p>
+          </div>
+          ${hasVet
+            ? `<button onclick="sharePassportPacket('Veterinarian')" class="px-3.5 py-2 rounded-full bg-bark text-white text-xs font-bold hover:opacity-90 transition shrink-0">Share</button>`
+            : `<button onclick="startDeepOnboarding()" class="px-3.5 py-2 rounded-full bg-terracotta text-white text-xs font-bold hover:bg-terracottaDark transition shrink-0">+ Add Vet</button>`}
+        </div>
+        <div class="p-4 rounded-2xl warm-card-soft flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-sm font-extrabold text-bark truncate">✂️ Find Local Groomers &amp; Sitters</p>
+            <p class="text-xs text-warmGray truncate">${customerSession.address ? `Near ${customerSession.address}` : 'Search trusted care providers near you'}</p>
+          </div>
+          <a href="https://www.google.com/maps/search/${cityQuery}" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-full bg-white border border-clay hover:border-terracotta text-bark text-xs font-extrabold transition shrink-0">Search →</a>
+        </div>
+      `;
+    }
+
+    function renderTailoredPantryPicks() {
+      const grid = document.getElementById('tailoredPantryGrid');
+      if (!grid) return;
+
+      const pet = activePetData || {};
       const name = pet.name || 'Your Pet';
       const breed = pet.breed || 'Companion Pet';
       const breedLower = breed.toLowerCase();
-      const foodLower = (pet.currentFood || '').toLowerCase();
-      const allergyText = (pet.allergies || '').trim();
+      const allergyText = pet.allergies || 'None Known';
       const allergyLower = allergyText.toLowerCase();
-      const hasAllergy = Boolean(allergyLower && !allergyLower.includes('none'));
+      const foodLower = (pet.currentFood || '').toLowerCase();
+      const ageStr = (pet.age || '').toLowerCase();
+      const weightNum = parseFloat((pet.weight || '').replace(/[^0-9.]/g, '')) || 30;
+      const ageYears = parseFloat(ageStr.replace(/[^0-9.]/g, '')) || 3;
+
+      const isCat = breedLower.includes('cat') || breedLower.includes('tabby') || breedLower.includes('siamese') || breedLower.includes('feline') || onboardingState.petType === 'Cat';
+      const isRabbit = breedLower.includes('rabbit') || breedLower.includes('bunny') || onboardingState.petType === 'Rabbit';
+      const isBird = breedLower.includes('bird') || breedLower.includes('parrot') || breedLower.includes('parakeet') || onboardingState.petType === 'Bird';
+      const isReptile = breedLower.includes('reptile') || breedLower.includes('gecko') || breedLower.includes('turtle') || onboardingState.petType === 'Reptile';
+
       const hasChickenAllergy = allergyLower.includes('chicken') || allergyLower.includes('poultry');
-      const hasGrainAllergy = allergyLower.includes('grain') || allergyLower.includes('wheat') || allergyLower.includes('corn') || allergyLower.includes('soy');
-
-      // Detect species
-      let species = (onboardingState && onboardingState.petName && onboardingState.petName.toLowerCase() === name.toLowerCase() && onboardingState.petType)
-        ? onboardingState.petType.toLowerCase()
-        : 'dog';
-      if (breedLower.includes('cat') || breedLower.includes('tabby') || breedLower.includes('siamese') || breedLower.includes('ragdoll') || breedLower.includes('maine coon') || breedLower.includes('shorthair') || breedLower.includes('persian') || breedLower.includes('bengal')) {
-        species = 'cat';
-      } else if (breedLower.includes('bird') || breedLower.includes('parrot') || breedLower.includes('parakeet') || breedLower.includes('cockatiel')) {
-        species = 'bird';
-      } else if (breedLower.includes('rabbit') || breedLower.includes('bunny')) {
-        species = 'rabbit';
-      } else if (breedLower.includes('reptile') || breedLower.includes('gecko') || breedLower.includes('lizard') || breedLower.includes('turtle') || breedLower.includes('bearded')) {
-        species = 'reptile';
-      }
-
-      // Parse weight & life stage
-      const weightMatch = String(pet.weight || '').match(/(\d+(\.\d+)?)/);
-      const weightLbs = weightMatch ? parseFloat(weightMatch[1]) : 30;
-      const sizeLabel = weightLbs <= 25 ? 'Small' : weightLbs <= 55 ? 'Medium' : 'Large';
-
-      const ageStr = String(pet.age || '').toLowerCase();
-      const ageNumMatch = ageStr.match(/(\d+)/);
-      const ageYears = ageNumMatch ? parseInt(ageNumMatch[1], 10) : 3;
+      const hasGrainAllergy = allergyLower.includes('wheat') || allergyLower.includes('grain') || allergyLower.includes('corn');
+      const hasAllergy = allergyLower && !allergyLower.includes('none') && !allergyLower.includes('not added');
       const isYoung = ageStr.includes('puppy') || ageStr.includes('kitten') || ageStr.includes('under 1') || ageStr.includes('mo');
       const isSenior = ageStr.includes('senior') || (!isYoung && ageYears >= 7);
 
-      // Dynamic current-food note check
+      // Update baseline food note dynamically
       let baselineNote = pet.currentFoodNote || `✓ Tailored baseline for ${name} (${breed})`;
-      if (hasChickenAllergy && foodLower.includes('chicken')) {
+      if (!pet.currentFood || pet.currentFood === 'Not added yet') {
+        baselineNote = `No daily food added yet for ${name} — click Update Diet to add what is in their bowl.`;
+      } else if (hasChickenAllergy && foodLower.includes('chicken')) {
         baselineNote = `⚠️ Contains Chicken — conflicts with ${name}'s allergy profile (${allergyText})`;
       } else if (hasGrainAllergy && (foodLower.includes('wheat') || foodLower.includes('rice') || foodLower.includes('grain'))) {
         baselineNote = `⚠️ Contains Grain/Wheat — conflicts with ${name}'s allergy profile (${allergyText})`;
       } else if (hasAllergy) {
         baselineNote = `✓ Allergy Guard active for ${name} (Avoiding: ${allergyText})`;
       } else {
-        baselineNote = `✓ Personalized for ${name} • ${breed} (${pet.age || 'Adult'}, ${pet.weight || sizeLabel})`;
+        baselineNote = `✓ Personalized for ${name} • ${breed}${pet.age && pet.age !== 'Not added yet' ? ` (${pet.age})` : ''}`;
       }
-
-      let food1, food2, gear;
-
-      if (species === 'cat') {
-        if (hasChickenAllergy || hasGrainAllergy) {
-          food1 = {
-            badge: '#1 ALLERGY-SAFE MATCH',
-            tag: hasChickenAllergy ? '100% Poultry-Free' : 'Grain-Free',
-            title: 'Instinct Limited Ingredient Diet Grain-Free Salmon Cat Food',
-            subtitle: 'Single-Protein Wild-Caught Salmon • Zero Chicken or Wheat',
-            reason: `Formulated specifically for ${name}'s sensitivity (${allergyText}) with a single animal protein and gentle digestion.`
-          };
-          food2 = {
-            badge: '#2 VET RECOMMENDED',
-            tag: 'Sensitive Stomach',
-            title: "Hill's Science Diet Sensitive Stomach & Skin Cat Food",
-            subtitle: 'Prebiotic Fiber & Omega-6 • Gentle Daily Nutrition',
-            reason: `Supports a calm stomach and glossy coat for ${name} (${breed}) with easily digestible ingredients.`
-          };
-        } else if (isSenior) {
-          food1 = {
-            badge: '#1 SENIOR CAT PICK',
-            tag: 'Age 7+ Support',
-            title: "Hill's Science Diet Adult 7+ Senior Vitality Cat Food",
-            subtitle: 'Brain, Kidney & Joint Support • Easy-to-Chew Kibble',
-            reason: `Tailored for ${name}'s senior years (${pet.age}) to keep energy, mobility, and coat health strong.`
-          };
-          food2 = {
-            badge: '#2 HYDRATION BOOST',
-            tag: 'High Protein Wet',
-            title: 'Purina Pro Plan Prime Plus Adult 7+ Salmon & Tuna',
-            subtitle: 'Antioxidants + Extra Moisture for Kidney Health',
-            reason: `Adds healthy hydration and omega fatty acids tailored for mature cats like ${name}.`
-          };
-        } else {
-          food1 = {
-            badge: '#1 TAILORED CAT PICK',
-            tag: 'Vet Recommended',
-            title: 'Purina Pro Plan Complete Essentials Salmon & Rice Cat',
-            subtitle: 'High-Protein Real Salmon • Live Probiotics',
-            reason: `Balanced daily nutrition for ${name} (${breed}) with probiotics for healthy digestion and immune support.`
-          };
-          food2 = {
-            badge: '#2 INDOOR WELLNESS',
-            tag: 'Hairball & Weight',
-            title: 'Wellness CORE Grain-Free Indoor Formula Cat Food',
-            subtitle: 'Protein-Rich Turkey & Salmon • Natural Fiber',
-            reason: `Great alternative to ${pet.currentFood || 'standard kibble'} for lean muscle and healthy indoor weight.`
-          };
-        }
-        gear = {
-          badge: 'TOP CAT ESSENTIAL',
-          tag: 'Safety & Comfort',
-          title: 'Rogz SafeLoc Breakaway Reflective Cat Collar',
-          subtitle: 'Quick-Release Safety Buckle • TailPassport Tag Ready',
-          reason: `Keeps ${name}'s TailPassport Smart Tag secure while safely releasing if caught during indoor/outdoor exploring.`
-        };
-      } else if (species === 'rabbit') {
-        food1 = {
-          badge: '#1 RABBIT NUTRITION',
-          tag: 'Vet Recommended',
-          title: 'Oxbow Essentials Adult Rabbit Food Pellets',
-          subtitle: 'High-Fiber Timothy Hay Base • Essential Vitamins',
-          reason: `Formulated to support healthy digestion and dental wear for ${name}.`
-        };
-        food2 = {
-          badge: '#2 DAILY FORAGE',
-          tag: '100% Natural',
-          title: 'Oxbow Western Timothy Hay',
-          subtitle: 'Hand-Sorted High Fiber • Supports Gut Motility',
-          reason: `Essential daily fiber to keep ${name}'s digestive tract happy and active.`
-        };
-        gear = {
-          badge: 'TOP ENRICHMENT PICK',
-          tag: 'Comfort Care',
-          title: 'Oxbow Enriched Life Woven Hideout & Chew Mat',
-          subtitle: '100% Safe Natural Materials • Stress Relief',
-          reason: `Gives ${name} a cozy resting spot and safe chewing enrichment.`
-        };
-      } else if (species === 'bird' || species === 'reptile') {
-        food1 = {
-          badge: '#1 SPECIES NUTRITION',
-          tag: 'Vet Formulated',
-          title: species === 'bird' ? "Harrison's High Potency Organic Bird Pellets" : 'Repashy Superfoods Balanced Reptile Diet',
-          subtitle: species === 'bird' ? 'Certified Organic • Complete Daily Micronutrients' : 'Vitamin & Calcium Balanced • Easy Prep',
-          reason: `Provides balanced daily vitamins and minerals tailored specifically for ${name} (${breed}).`
-        };
-        food2 = {
-          badge: '#2 WELLNESS BOOST',
-          tag: 'Daily Enrichment',
-          title: species === 'bird' ? 'Lafeber Nutri-Berries Foraging Diet' : 'Zoo Med Repti Calcium with D3 Supplement',
-          subtitle: species === 'bird' ? 'Whole Seeds & Pellets • Encourages Foraging' : 'Supports Strong Bones & Healthy Shell/Growth',
-          reason: `Complements ${name}'s primary diet with vet-trusted daily nutritional support.`
-        };
-        gear = {
-          badge: 'TOP HABITAT PICK',
-          tag: 'Daily Care',
-          title: species === 'bird' ? 'Prevue Hendryx Natural Wood Perch & Foraging Toy' : 'Zoo Med Digital Thermometer & Humidity Gauge',
-          subtitle: 'Vet-Recommended Habitat Essential',
-          reason: `Helps keep ${name}'s daily environment comfortable, safe, and enriching.`
-        };
-      } else {
-        // DOG RECOMMENDATIONS (Tailored by Allergy, Age, Weight & Breed)
-        if (hasChickenAllergy) {
-          food1 = {
-            badge: '#1 ALLERGY-SAFE UPGRADE',
-            tag: '100% Chicken-Free',
-            title: `Purina Pro Plan Sensitive Skin & Stomach (${sizeLabel === 'Large' ? 'Large Breed ' : sizeLabel === 'Small' ? 'Small Breed ' : ''}Salmon & Rice)`,
-            subtitle: `Real Salmon Protein • Zero Chicken for ${sizeLabel} Dogs`,
-            reason: `Eliminates chicken/poultry triggers for ${name} (${breed}, ${pet.weight || sizeLabel}) while boosting omega-3s for calm skin.`
-          };
-          food2 = hasGrainAllergy ? {
-            badge: '#2 LIMITED INGREDIENT',
-            tag: 'Grain & Chicken Free',
-            title: 'Natural Balance L.I.D. Sweet Potato & Venison Formula',
-            subtitle: 'Single Novel Protein • Zero Wheat, Corn or Soy',
-            reason: `Strict limited-ingredient recipe built around ${name}'s allergy list (${allergyText}) for calmer digestion.`
-          } : {
-            badge: '#2 GENTLE DIGESTION',
-            tag: 'Vet Recommended',
-            title: "Hill's Science Diet Sensitive Stomach & Skin (Pollock & Insect)",
-            subtitle: 'Prebiotic Fiber • Zero Chicken By-Products',
-            reason: `Easier on sensitive stomachs than ${pet.currentFood || 'standard kibble'} and formulated for ${name}'s daily comfort.`
-          };
-        } else if (hasGrainAllergy) {
-          food1 = {
-            badge: '#1 GRAIN-FREE MATCH',
-            tag: 'Zero Wheat / Corn',
-            title: 'Taste of the Wild High Prairie Roasted Bison & Venison',
-            subtitle: 'Grain-Free Novel Proteins • Species-Specific Probiotics',
-            reason: `Avoids ${allergyText} completely while fueling ${name} (${breed}, ${pet.weight || sizeLabel}) with digestible protein.`
-          };
-          food2 = {
-            badge: '#2 LIMITED INGREDIENT',
-            tag: 'Gentle Formula',
-            title: 'Wellness CORE Grain-Free Wholesome Turkey & Salmon',
-            subtitle: 'Omega-Rich Coat Support • Zero Wheat or Soy',
-            reason: `Clean, grain-free daily formula tailored to keep ${name}'s skin and stomach calm.`
-          };
-        } else if (isYoung) {
-          food1 = {
-            badge: '#1 PUPPY GROWTH PICK',
-            tag: `${sizeLabel} Breed Puppy`,
-            title: `Purina Pro Plan Development ${sizeLabel === 'Large' ? 'Large Breed ' : sizeLabel === 'Small' ? 'Small Breed ' : ''}Puppy Formula`,
-            subtitle: 'DHA for Brain & Vision • Balanced Calcium',
-            reason: `Supports steady bone growth and immune development for ${name} (${breed}, ${pet.age}).`
-          };
-          food2 = {
-            badge: '#2 VET RECOMMENDED',
-            tag: 'Gentle Digestion',
-            title: "Hill's Science Diet Puppy Healthy Development",
-            subtitle: 'Natural DHA from Fish Oil • Easy-to-Chew Kibble',
-            reason: `Provides complete puppy nutrition and gentle digestion as ${name} grows.`
-          };
-        } else if (isSenior) {
-          food1 = {
-            badge: '#1 SENIOR VITALITY PICK',
-            tag: 'Age 7+ Formula',
-            title: 'Purina Pro Plan Bright Mind Adult 7+ Formula',
-            subtitle: 'Enhanced Botanical Oils • Glucosamine & EPA',
-            reason: `Clinically shown to support mental sharpness and joint comfort for senior dogs like ${name} (${pet.age}).`
-          };
-          food2 = {
-            badge: '#2 JOINT & MOBILITY',
-            tag: 'Vet Recommended',
-            title: "Hill's Science Diet Adult 7+ Senior Vitality",
-            subtitle: 'Antioxidants & Omega-6 • Easy Digestion',
-            reason: `Formulated for mature ${breed} dogs to maintain daily energy, mobility, and a healthy coat.`
-          };
-        } else if (sizeLabel === 'Large') {
-          food1 = {
-            badge: '#1 LARGE BREED MATCH',
-            tag: 'Joint & Hip Support',
-            title: 'Purina Pro Plan Large Breed Shredded Blend',
-            subtitle: `Glucosamine & EPA • Tailored for ${pet.weight || '55+ lb'} Dogs`,
-            reason: `Supports strong joints, lean muscle, and healthy digestion for active large dogs like ${name} (${breed}).`
-          };
-          food2 = {
-            badge: '#2 VET RECOMMENDED',
-            tag: 'Healthy Coat & Gut',
-            title: "Hill's Science Diet Large Breed Adult",
-            subtitle: 'Natural Glucosamine & Chondroitin • Omega-6',
-            reason: `Balanced calories and joint nutrition specifically scaled for ${name}'s frame (${pet.weight}).`
-          };
-        } else if (sizeLabel === 'Small') {
-          food1 = {
-            badge: '#1 SMALL BREED MATCH',
-            tag: 'Bite-Sized Kibble',
-            title: 'Purina Pro Plan Small Breed Shredded Blend',
-            subtitle: `Nutrient-Dense for ${pet.weight || 'Under 25 lb'} Dogs • Probiotics`,
-            reason: `Easy-to-chew kibble with high-metabolism energy tailored for ${name} (${breed}).`
-          };
-          food2 = {
-            badge: '#2 SKIN & COAT CARE',
-            tag: 'Vet Recommended',
-            title: "Hill's Science Diet Small Paws Adult",
-            subtitle: 'Antioxidant Blend • Gentle Digestion',
-            reason: `Supports small-breed immune health, dental comfort, and shiny coat for ${name}.`
-          };
-        } else {
-          food1 = {
-            badge: '#1 TAILORED DAILY PICK',
-            tag: 'Vet Recommended',
-            title: 'Purina Pro Plan Complete Essentials Shredded Blend',
-            subtitle: `High-Protein Real Meat • Live Probiotics for ${sizeLabel} Dogs`,
-            reason: `Well-rounded daily nutrition tailored for ${name} (${breed}, ${pet.weight || 'Medium'}) with gut and coat support.`
-          };
-          food2 = {
-            badge: '#2 DIGESTIVE HEALTH',
-            tag: 'Prebiotic Blend',
-            title: "Hill's Science Diet Adult Perfect Digestion",
-            subtitle: 'ActivBiome+ Prebiotics • Balanced Energy',
-            reason: `Promotes steady digestion and healthy microbiome balance as a strong upgrade to ${pet.currentFood || 'standard kibble'}.`
-          };
-        }
-
-        // Personalized Dog Gear Pick (respects Step 10 onboarding selections if present)
-        const selectedGear = (onboardingState && Array.isArray(onboardingState.gearItems)) ? onboardingState.gearItems : [];
-        if (selectedGear.includes('GPS Tracker')) {
-          gear = {
-            badge: 'CONCIERGE GEAR PICK',
-            tag: 'Price Watch Active',
-            title: 'Fi Series 3 Smart GPS Dog Collar',
-            subtitle: `Size ${sizeLabel} • Live Escape Alerts & Step Tracking`,
-            reason: `Pairs with ${name}'s TailPassport Smart Tag for real-time GPS tracking if ${name} ever slips out.`
-          };
-        } else if (selectedGear.includes('Bed') || isSenior) {
-          gear = {
-            badge: isSenior ? 'SENIOR COMFORT PICK' : 'CONCIERGE GEAR PICK',
-            tag: 'Price Watch Active',
-            title: `FurHaven Orthopedic Memory Foam Dog Bed (Size ${sizeLabel})`,
-            subtitle: 'Joint-Relief Egg-Crate Foam • Washable Cover',
-            reason: `Cushions ${name}'s hips and joints (${breed}, ${pet.weight || sizeLabel}) for deeper, more restful sleep.`
-          };
-        } else if (selectedGear.includes('Car Seat') || selectedGear.includes('Travel Carrier')) {
-          gear = {
-            badge: 'TRAVEL SAFETY PICK',
-            tag: 'Price Watch Active',
-            title: sizeLabel === 'Small' ? 'Kurgo Heather Booster Dog Car Seat' : 'Kurgo Tru-Fit Crash-Tested Dog Car Harness',
-            subtitle: `Size ${sizeLabel} • Crash-Tested Safety Restraint`,
-            reason: `Keeps ${name} safe and comfortable on vet visits and road trips.`
-          };
-        } else if (selectedGear.includes('Crate')) {
-          gear = {
-            badge: 'HOME COMFORT PICK',
-            tag: 'Price Watch Active',
-            title: `Diggs Revol Collapsible Dog Crate (Size ${sizeLabel})`,
-            subtitle: 'Pinch-Free Diamond Mesh • Easy Fold Travel Design',
-            reason: `Gives ${name} a safe, den-like resting space at home or while traveling.`
-          };
-        } else {
-          gear = {
-            badge: 'TOP WALKING GEAR',
-            tag: 'Price Watch Active',
-            title: `Ruffwear Front Range No-Pull Harness (Size ${sizeLabel})`,
-            subtitle: `Size ${sizeLabel} (${pet.weight || sizeLabel}) • Padded Chest & ID Tag Pocket`,
-            reason: `Distributes leash pressure comfortably for ${name} (${breed}) and includes a quiet pocket for their TailPassport Smart Tag.`
-          };
-        }
-      }
-
-      return { baselineNote, food1, food2, gear };
-    }
-
-    function renderTailoredPantryPicks() {
-      const grid = document.getElementById('tailoredPantryGrid');
-      if (!grid) return;
-      const p = activePetData;
-      const recs = generateTailoredRecommendations(p);
-
       const noteEl = document.getElementById('homeCurrentFoodNote');
-      if (noteEl) noteEl.textContent = recs.baselineNote;
+      if (noteEl) noteEl.textContent = baselineNote;
 
-      const chewy1 = `https://www.chewy.com/s?query=${encodeURIComponent(recs.food1.title)}`;
-      const chewy2 = `https://www.chewy.com/s?query=${encodeURIComponent(recs.food2.title)}`;
-      const amazonGear = `https://www.amazon.com/s?k=${encodeURIComponent(recs.gear.title)}`;
+      // Build 3 dynamic recommendations (2 Nutrition + 1 Comfort/Gear)
+      let picks = [];
+      if (isCat) {
+        picks = [
+          {
+            badge: hasAllergy ? 'Allergy-Safe Match' : 'Vet-Trusted Formula',
+            title: hasChickenAllergy ? 'Purina Pro Plan Sensitive Skin & Stomach Salmon Cat' : (isSenior ? 'Hill’s Science Diet Adult 7+ Indoor Cat' : 'Purina Pro Plan Complete Essentials Cat'),
+            why: hasChickenAllergy
+              ? `Avoids chicken proteins for ${name} while supporting healthy skin, digestion, and shiny coat.`
+              : `Tailored protein & taurine support for ${name}’s ${isSenior ? 'senior' : isYoung ? 'growing kitten' : 'daily indoor'} energy needs.`,
+            query: hasChickenAllergy ? 'Purina Pro Plan Sensitive Skin Salmon Cat Food' : 'Purina Pro Plan Cat Food'
+          },
+          {
+            badge: 'Hydration & Digestion',
+            title: 'Tiki Cat Luau Wild Salmon & Mackeral Wet Food',
+            why: `Moisture-rich, grain-free topper that keeps ${name} hydrated and gentle on sensitive stomachs.`,
+            query: 'Tiki Cat Wild Salmon Wet Cat Food'
+          },
+          {
+            badge: 'Comfort & Safety Gear',
+            title: 'Breakaway Reflective Collar + Stainless Water Fountain',
+            why: `Pairs safely with ${name}’s TailPassport Smart Tag while encouraging daily hydration.`,
+            query: 'Breakaway Cat Collar Reflective'
+          }
+        ];
+      } else if (isRabbit || isBird || isReptile) {
+        const speciesLabel = isRabbit ? 'Rabbit' : isBird ? 'Bird' : 'Reptile';
+        picks = [
+          {
+            badge: `${speciesLabel} Essential`,
+            title: isRabbit ? 'Oxbow Essentials Western Timothy Hay' : isBird ? 'Harrison’s Organic Bird Pellets' : 'Zoo Med Natural Complete Diet',
+            why: `Vet-recommended daily staple tailored for ${name}’s digestive and nutritional balance.`,
+            query: isRabbit ? 'Oxbow Timothy Hay Rabbit' : isBird ? 'Harrisons Organic Bird Food' : 'Zoo Med Reptile Diet'
+          },
+          {
+            badge: 'Enrichment & Wellness',
+            title: isRabbit ? 'Oxbow Natural Science Digestive Support' : isBird ? 'Foraging Wood & Natural Perch Set' : 'Digital Habitat Hygrometer & UVB Bulb',
+            why: `Supports everyday vitality and habitat comfort for ${name}.`,
+            query: isRabbit ? 'Oxbow Digestive Support Rabbit' : isBird ? 'Natural Bird Perch Foraging Toy' : 'Reptile Digital Hygrometer Thermometer'
+          },
+          {
+            badge: 'Travel & Emergency',
+            title: 'Ventilated Travel Carrier with Passport Pouch',
+            why: `Keeps ${name} secure during vet visits and quick emergency evacuations.`,
+            query: `Small Pet Travel Carrier ${speciesLabel}`
+          }
+        ];
+      } else {
+        // Dog recommendations adapted to size, life stage, allergies & gear
+        const sizeLabel = weightNum <= 25 ? 'Small Breed' : weightNum >= 55 ? 'Large Breed' : 'Medium Breed';
+        const food1Title = hasChickenAllergy
+          ? `Purina Pro Plan Sensitive Skin & Stomach Salmon (${sizeLabel})`
+          : isSenior
+            ? `Hill’s Science Diet Adult 7+ ${sizeLabel} Formula`
+            : isYoung
+              ? `Purina Pro Plan Development Puppy ${sizeLabel}`
+              : `Purina Pro Plan Shredded Blend ${sizeLabel}`;
+        const food1Why = hasChickenAllergy
+          ? `Eliminates chicken from ${name}’s bowl with omega-rich salmon for calmer skin and ears.`
+          : `Sized kibble and balanced nutrients tailored for ${name} (${breed}, ${pet.weight && pet.weight !== 'Not added yet' ? pet.weight : sizeLabel}).`;
 
-      grid.innerHTML = `
-        <div class="p-4 rounded-2xl warm-card-soft recommendation-pulse space-y-2 flex flex-col justify-between">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2 py-0.5 rounded-full bg-terracotta text-white text-[10px] font-extrabold">${recs.food1.badge}</span>
-              <span class="text-[10px] font-bold text-sageDark">${recs.food1.tag}</span>
+        const food2Title = hasGrainAllergy
+          ? 'Taste of the Wild Pacific Stream Grain-Free Salmon'
+          : 'Hill’s Science Diet Sensitive Stomach & Skin';
+        const food2Why = hasGrainAllergy
+          ? `Grain-free smoked salmon recipe with prebiotic fiber aligned with ${name}’s allergy guard.`
+          : `Gentle prebiotic digestion support with vitamin E & omega-6 fatty acids for ${name}’s coat.`;
+
+        const gearList = onboardingState.gearItems || [];
+        let gearPick = {
+          badge: 'Comfort & Everyday Gear',
+          title: weightNum >= 50 ? 'Orthopedic Memory Foam Dog Bed (Large)' : 'No-Pull Padded Comfort Harness',
+          why: weightNum >= 50
+            ? `Cushions joints and hips for ${name} after walks and playtime.`
+            : `Even chest support with a sturdy D-ring for ${name}’s TailPassport Smart Tag.`,
+          query: weightNum >= 50 ? 'Orthopedic Memory Foam Dog Bed Large' : 'Ruffwear No Pull Dog Harness'
+        };
+        if (gearList.includes('GPS Tracker')) {
+          gearPick = {
+            badge: 'Concierge Gear Match',
+            title: 'Fi Series 3 Smart GPS Collar',
+            why: `Selected from your Step 10 concierge list—adds live GPS tracking alongside ${name}’s QR Smart Tag.`,
+            query: 'Fi Series 3 GPS Dog Collar'
+          };
+        } else if (gearList.includes('Car Seat') || gearList.includes('Travel Carrier')) {
+          gearPick = {
+            badge: 'Concierge Travel Match',
+            title: 'Crash-Tested Pet Car Booster & Seatbelt Tether',
+            why: `Matched to your travel gear request to keep ${name} safe on road trips and vet rides.`,
+            query: 'Crash Tested Dog Car Seat Harness'
+          };
+        }
+
+        picks = [
+          { badge: hasAllergy ? 'Allergy-Safe Match' : `${sizeLabel} Match`, title: food1Title, why: food1Why, query: food1Title },
+          { badge: 'Digestive & Coat Support', title: food2Title, why: food2Why, query: food2Title },
+          gearPick
+        ];
+      }
+
+      grid.innerHTML = picks.map((item, idx) => {
+        const q = encodeURIComponent(item.query);
+        return `
+          <div class="p-4 rounded-2xl warm-card-soft flex flex-col justify-between space-y-3 ${idx === 0 ? 'border-terracotta/40 recommendation-pulse' : ''}">
+            <div class="space-y-1.5">
+              <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${idx === 0 ? 'bg-blush text-terracottaDark' : 'bg-sage text-sageDark'}">${item.badge}</span>
+              <h3 class="font-serif text-base font-bold text-bark leading-snug">${item.title}</h3>
+              <p class="text-xs text-warmGray leading-relaxed">${item.why}</p>
             </div>
-            <h3 class="text-base sm:text-lg font-extrabold text-bark w-full">${recs.food1.title}</h3>
-            <p class="text-xs font-bold text-terracotta w-full">${recs.food1.subtitle}</p>
-            <p class="text-xs text-warmGray leading-relaxed">${recs.food1.reason}</p>
-          </div>
-          <a href="${chewy1}" target="_blank" rel="noopener" class="block w-full text-center py-2.5 rounded-xl bg-bark text-white text-xs font-extrabold hover:opacity-90 transition mt-2">Compare on Chewy →</a>
-        </div>
-
-        <div class="p-4 rounded-2xl warm-card-soft recommendation-pulse space-y-2 flex flex-col justify-between">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2 py-0.5 rounded-full bg-bark text-white text-[10px] font-extrabold">${recs.food2.badge}</span>
-              <span class="text-[10px] font-bold text-warmGray">${recs.food2.tag}</span>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <a href="https://www.chewy.com/s?query=${q}" target="_blank" rel="noopener" class="py-2 px-3 rounded-xl bg-bark text-white text-[11px] font-extrabold text-center hover:opacity-90 transition">Chewy →</a>
+              <a href="https://www.amazon.com/s?k=${q}" target="_blank" rel="noopener" class="py-2 px-3 rounded-xl bg-white border border-clay hover:border-terracotta text-bark text-[11px] font-extrabold text-center transition">Amazon →</a>
             </div>
-            <h3 class="text-base sm:text-lg font-extrabold text-bark w-full">${recs.food2.title}</h3>
-            <p class="text-xs font-bold text-terracotta w-full">${recs.food2.subtitle}</p>
-            <p class="text-xs text-warmGray leading-relaxed">${recs.food2.reason}</p>
           </div>
-          <a href="${chewy2}" target="_blank" rel="noopener" class="block w-full text-center py-2.5 rounded-xl bg-white border border-clay text-bark text-xs font-extrabold hover:border-terracotta transition mt-2">View Formula on Chewy →</a>
-        </div>
-
-        <div class="p-4 rounded-2xl bg-sage/40 border border-sageDark/25 recommendation-pulse space-y-2 flex flex-col justify-between">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2 py-0.5 rounded-full bg-sageDark text-white text-[10px] font-extrabold">${recs.gear.badge}</span>
-              <span class="text-[10px] font-bold text-sageDark">${recs.gear.tag}</span>
-            </div>
-            <h3 class="text-base sm:text-lg font-extrabold text-bark w-full">${recs.gear.title}</h3>
-            <p class="text-xs font-bold text-sageDark w-full">${recs.gear.subtitle}</p>
-            <p class="text-xs text-bark/80 leading-relaxed">${recs.gear.reason}</p>
-          </div>
-          <a href="${amazonGear}" target="_blank" rel="noopener" class="block w-full text-center py-2.5 rounded-xl bg-sageDark text-white text-xs font-extrabold hover:opacity-90 transition mt-2">Check Price on Amazon →</a>
-        </div>
-      `;
+        `;
+      }).join('');
     }
 
     function ensureSecondaryTabsMounted() {
@@ -3730,12 +3688,12 @@
               </div>
             </div>
 
-            <!-- Community Sightings Log -->
+            <!-- Community Sightings & GPS Pins Log -->
             <div class="pt-3 border-t border-clay space-y-3">
-              <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 class="font-serif text-lg font-bold text-bark">Community Sightings &amp; GPS Scans</h3>
-                  <p class="text-[11px] text-warmGray">Real-time sightings logged by neighbors or Smart Tag scans.</p>
+                  <h3 class="font-serif text-lg font-bold text-bark">Community Sightings &amp; GPS Pins</h3>
+                  <p class="text-[11px] text-warmGray">Live locations shared by neighbors or Smart Tag scans appear here automatically.</p>
                 </div>
                 <button onclick="openReportSightingModal()" class="px-3.5 py-2 rounded-full bg-sand hover:bg-clay text-bark text-xs font-extrabold transition">+ Log Sighting</button>
               </div>
@@ -3886,13 +3844,41 @@
               <button onclick="orderReplacementSmartTag()" class="px-4 py-2 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold transition">+ Order Smart Tag for ${activePetData.name}</button>
             </div>
             <div class="space-y-2">
-              ${customerTagOrders.map(o => `
+              ${customerTagOrders.length ? customerTagOrders.map(o => `
                 <div class="p-3.5 rounded-2xl bg-linen border border-clay flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div>
                     <p class="font-extrabold text-bark">🏷️ ${o.petName} (${o.passportId}) • ${o.tagType}</p>
                     <p class="text-[11px] text-warmGray">Order ${o.id} • Placed ${o.orderDate} • Tracking: <span class="font-mono">${o.tracking}</span></p>
                   </div>
                   <span class="px-2.5 py-1 rounded-full bg-sage text-sageDark text-[10px] font-extrabold">${o.status}</span>
+                </div>
+              `).join('') : `<p class="text-xs text-warmGray p-3.5 rounded-2xl bg-linen border border-clay">No Smart Tag orders yet.</p>`}
+            </div>
+          </div>
+
+          <!-- Manage Household Pet Profiles -->
+          <div class="pt-3 border-t border-clay space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-serif text-lg font-bold text-bark">Manage Pet Profiles</h3>
+                <p class="text-[11px] text-warmGray">Edit details or respectfully remove a pet profile from your household.</p>
+              </div>
+              <button onclick="openPetProfileWizard('create')" class="px-3.5 py-1.5 rounded-full bg-sand hover:bg-clay text-bark text-xs font-extrabold transition">+ Add Pet</button>
+            </div>
+            <div class="space-y-2">
+              ${Object.values(PRESET_PETS).map(pet => `
+                <div class="p-3.5 rounded-2xl bg-linen border border-clay flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <img src="${pet.photo}" alt="${pet.name}" class="w-10 h-10 rounded-xl object-cover border border-clay shrink-0" />
+                    <div class="min-w-0">
+                      <p class="font-extrabold text-bark truncate">${pet.name} <span class="font-mono text-[10px] text-terracotta ml-1">${pet.passportId}</span></p>
+                      <p class="text-[11px] text-warmGray truncate">${pet.breed}${pet.age && pet.age !== 'Not added yet' ? ` • ${pet.age}` : ''}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="selectPresetPet('${pet.id}'); openPetProfileWizard('edit');" class="px-3 py-1.5 rounded-full bg-white border border-clay hover:border-terracotta text-bark text-[11px] font-bold transition">Edit</button>
+                    <button onclick="openDeletePetModal('${pet.id}')" class="px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition">Remove</button>
+                  </div>
                 </div>
               `).join('')}
             </div>
@@ -4387,29 +4373,66 @@
     function renderHomeProtectionStatus() {
       const box = document.getElementById('homeProtectionStatusList');
       if (!box) return;
-      const records = petHealthRecords[activePetData.id] || [];
+      const p = activePetData;
+      const records = petHealthRecords[p.id] || [];
+      const vaxCount = records.filter(r => r.category === 'Vaccination').length;
       const dueItem = records.find(r => r.status === 'Due Soon');
-      box.innerHTML = `
-        <div class="p-2.5 sm:p-3 rounded-2xl bg-sage/45 border border-sageDark/15 flex items-center justify-between gap-2 text-xs">
-          <span class="font-bold text-bark truncate">✅ Vaccinations ${activePetData.vaccines || 'Current'}</span>
-          <span class="text-[10px] sm:text-[11px] font-semibold text-sageDark shrink-0">${records.filter(r => r.category === 'Vaccination').length || 2} on file</span>
-        </div>
-        <div class="p-2.5 sm:p-3 rounded-2xl bg-sage/45 border border-sageDark/15 flex items-center justify-between gap-2 text-xs">
-          <span class="font-bold text-bark truncate">✅ Active Meds: ${activePetData.medications || 'None'}</span>
-          <span class="text-[10px] sm:text-[11px] font-semibold text-sageDark shrink-0">Tracked</span>
-        </div>
-        <div class="p-2.5 sm:p-3 rounded-2xl bg-butter/45 border border-butterDark/20 flex items-center justify-between gap-2 text-xs">
-          <span class="font-bold text-bark truncate">⏰ ${dueItem ? dueItem.title : 'Grooming Due Soon'}</span>
-          <button onclick="switchTab('vault')" class="text-[11px] font-extrabold text-terracotta hover:underline shrink-0">${dueItem ? 'View →' : 'Book →'}</button>
-        </div>
-      `;
+
+      const hasMeds = p.medications && p.medications !== 'Not added yet' && p.medications !== 'None' && p.medications !== 'None Known';
+      const markedNoMeds = p.medications === 'None' || p.medications === 'None Known';
+
+      const vaxRow = vaxCount > 0
+        ? `<div class="p-2.5 sm:p-3 rounded-2xl bg-sage/45 border border-sageDark/15 flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-bark truncate">✅ Vaccinations on File</span>
+            <span class="text-[10px] sm:text-[11px] font-semibold text-sageDark shrink-0">${vaxCount} record${vaxCount === 1 ? '' : 's'}</span>
+          </div>`
+        : `<div class="p-2.5 sm:p-3 rounded-2xl bg-linen border border-clay flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-warmGray truncate">⚪ Vaccinations Not Added Yet</span>
+            <button onclick="openAddRecordModal()" class="text-[11px] font-extrabold text-terracotta hover:underline shrink-0">+ Add →</button>
+          </div>`;
+
+      const medsRow = hasMeds
+        ? `<div class="p-2.5 sm:p-3 rounded-2xl bg-sage/45 border border-sageDark/15 flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-bark truncate">✅ Active Meds: ${p.medications}</span>
+            <span class="text-[10px] sm:text-[11px] font-semibold text-sageDark shrink-0">Tracked</span>
+          </div>`
+        : markedNoMeds
+          ? `<div class="p-2.5 sm:p-3 rounded-2xl bg-sage/45 border border-sageDark/15 flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-bark truncate">✅ No Active Medications</span>
+              <span class="text-[10px] sm:text-[11px] font-semibold text-sageDark shrink-0">Confirmed</span>
+            </div>`
+          : `<div class="p-2.5 sm:p-3 rounded-2xl bg-linen border border-clay flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-warmGray truncate">⚪ Medications Not Added Yet</span>
+              <button onclick="startDeepOnboarding()" class="text-[11px] font-extrabold text-terracotta hover:underline shrink-0">+ Add →</button>
+            </div>`;
+
+      const thirdRow = dueItem
+        ? `<div class="p-2.5 sm:p-3 rounded-2xl bg-butter/45 border border-butterDark/20 flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-bark truncate">⏰ ${dueItem.title}</span>
+            <button onclick="switchTab('vault')" class="text-[11px] font-extrabold text-terracotta hover:underline shrink-0">View →</button>
+          </div>`
+        : !liveSupabaseUser
+          ? `<div class="p-2.5 sm:p-3 rounded-2xl bg-butter/45 border border-butterDark/20 flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-bark truncate">⏰ Grooming Due Soon</span>
+              <button onclick="switchTab('vault')" class="text-[11px] font-extrabold text-terracotta hover:underline shrink-0">Book →</button>
+            </div>`
+          : `<div class="p-2.5 sm:p-3 rounded-2xl bg-sage/45 border border-sageDark/15 flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-bark truncate">🛡️ Smart Passport ${p.passportId} Ready</span>
+              <button onclick="switchTab('passport')" class="text-[11px] font-extrabold text-terracotta hover:underline shrink-0">View →</button>
+            </div>`;
+
+      box.innerHTML = vaxRow + medsRow + thirdRow;
     }
 
     function renderRecentActivityList() {
       const box = document.getElementById('homeRecentActivityList');
       if (!box) return;
+      if (!recentCareActivities.length) {
+        box.innerHTML = `<p class="text-xs text-warmGray py-1">No recent activity yet. Add a health record or order a Smart Tag to track updates here.</p>`;
+        return;
+      }
       box.innerHTML = recentCareActivities.slice(0, 3).map((item, idx) => `
-        <div class="flex items-center justify-between gap-2 py-1.5 ${idx < 2 ? 'border-b border-clay/50' : ''}">
+        <div class="flex items-center justify-between gap-2 py-1.5 ${idx < Math.min(recentCareActivities.length, 3) - 1 ? 'border-b border-clay/50' : ''}">
           <span class="font-semibold text-bark truncate">${item.icon} ${item.text}</span>
           <span class="text-warmGray text-[10px] shrink-0">${item.time}</span>
         </div>
@@ -4472,6 +4495,7 @@
       setVal('wizPetCareNotes', p.careNotes);
 
       setPetWizardStep(1);
+      document.getElementById('wizDeleteBtn')?.classList.toggle('hidden', isCreate);
       document.getElementById('petProfileWizardModal')?.classList.remove('hidden');
       renderLucideIcons();
     }
@@ -4480,337 +4504,81 @@
       document.getElementById('petProfileWizardModal')?.classList.add('hidden');
     }
 
-    function setPetWizardStep(step) {
-      petWizardStep = Math.max(1, Math.min(3, step));
-      [1, 2, 3].forEach(n => {
-        document.getElementById(`wizStepPanel-${n}`)?.classList.toggle('hidden', n !== petWizardStep);
-        const tab = document.getElementById(`wizStepTab-${n}`);
-        if (tab) {
-          tab.className = n === petWizardStep
-            ? 'py-2 px-2 rounded-xl bg-bark text-white text-center transition'
-            : 'py-2 px-2 rounded-xl bg-sand text-warmGray text-center transition';
-        }
-      });
-      document.getElementById('wizBackBtn')?.classList.toggle('hidden', petWizardStep === 1);
-      document.getElementById('wizNextBtn')?.classList.toggle('hidden', petWizardStep === 3);
-      document.getElementById('wizSaveBtn')?.classList.toggle('hidden', petWizardStep !== 3);
-    }
+    let pendingDeletePetKey = null;
 
-    function stepPetWizard(delta) {
-      setPetWizardStep(petWizardStep + delta);
-    }
-
-    function selectWizardPhotoPreset(url) {
-      const input = document.getElementById('wizPetPhoto');
-      if (input) input.value = url;
-      showToast('Portrait selected!');
-    }
-
-    async function savePetProfileWizard(e) {
-      e.preventDefault();
-      const getVal = (id) => document.getElementById(id)?.value.trim() || '';
-      const name = getVal('wizPetName');
-      const breed = getVal('wizPetBreed');
-      if (!name) return;
-
-      const passportId = getVal('wizPetPassportId') || `TP-${Math.floor(10000 + Math.random() * 89999)}`;
-      const isCreate = petWizardMode === 'create';
-      const petKey = isCreate ? (name.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + passportId.slice(-3)) : activePetData.id;
-
-      const updatedPet = {
-        id: petKey,
-        dbId: isCreate ? null : (activePetData.dbId || livePetUuidMap[petKey] || null),
-        passportId,
-        name,
-        breed: breed || 'Companion Pet',
-        age: getVal('wizPetAge') || '2 yrs',
-        weight: getVal('wizPetWeight') || '25 lbs',
-        photo: getVal('wizPetPhoto') || 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=400&q=80',
-        allergies: getVal('wizPetAllergies') || 'None Known',
-        medications: getVal('wizPetMeds') || 'None',
-        vaccines: 'Current',
-        vetName: getVal('wizPetVetName') || 'Primary Vet Clinic',
-        vetPhone: getVal('wizPetVetPhone') || '',
-        emergencyContact: getVal('wizPetEmergency') || customerSession.name,
-        microchip: getVal('wizPetMicrochip') || 'Not added yet',
-        careNotes: getVal('wizPetCareNotes') || 'Scan TailPassport Smart Tag to reach owner.',
-        groomer: activePetData.groomer || 'Bark & Suds Grooming',
-        currentFood: getVal('wizPetCurrentFood') || 'Balanced Daily Diet',
-        currentFoodNote: '✓ Updated from Pet Profile',
-        feedingSchedule: getVal('wizPetFeeding') || 'Twice daily',
-        approvedTreats: getVal('wizPetTreats') || 'Healthy vet-approved treats'
-      };
-
-      const sb = getSupabaseClient();
-      if (sb && liveSupabaseUser) {
-        try {
-          const payload = {
-            owner_id: liveSupabaseUser.id,
-            passport_code: updatedPet.passportId,
-            name: updatedPet.name,
-            breed: updatedPet.breed,
-            age: updatedPet.age,
-            weight: updatedPet.weight,
-            photo_url: updatedPet.photo,
-            allergies: updatedPet.allergies,
-            medications: updatedPet.medications,
-            vet_name: updatedPet.vetName,
-            vet_phone: updatedPet.vetPhone,
-            emergency_contact: updatedPet.emergencyContact,
-            microchip_id: updatedPet.microchip,
-            current_food: updatedPet.currentFood,
-            feeding_schedule: updatedPet.feedingSchedule,
-            approved_treats: updatedPet.approvedTreats,
-            care_notes: updatedPet.careNotes
-          };
-          const query = updatedPet.dbId
-            ? sb.from('pets').update(payload).eq('id', updatedPet.dbId).select().single()
-            : sb.from('pets').upsert(payload, { onConflict: 'passport_code' }).select().single();
-          const { data: saved } = await query;
-          if (saved) {
-            updatedPet.id = saved.id;
-            updatedPet.dbId = saved.id;
-            livePetUuidMap[saved.id] = saved.id;
-          }
-        } catch (err) {
-          console.warn('Wizard pet cloud save note:', err);
-        }
+    function openDeletePetModal(petKey) {
+      const targetKey = petKey || activePetData.id;
+      const pet = PRESET_PETS[targetKey] || activePetData;
+      if (!pet) return;
+      pendingDeletePetKey = pet.id;
+      const titleEl = document.getElementById('deletePetModalTitle');
+      const msgEl = document.getElementById('deletePetModalMessage');
+      if (titleEl) titleEl.textContent = `Remove ${pet.name}'s Profile?`;
+      if (msgEl) {
+        msgEl.textContent = `Whether you're cleaning up a test profile or saying goodbye to a beloved companion, removing this profile will permanently delete ${pet.name}'s TailPassport (${pet.passportId}) and saved health records from your account.`;
       }
-
-      PRESET_PETS[updatedPet.id] = updatedPet;
-      activePetData = Object.assign({}, updatedPet);
-      closePetProfileWizard();
-      renderPetSwitcherPills();
-      syncPetToHub();
-      showToast(`✓ Saved ${updatedPet.name}’s TailPassport (${updatedPet.passportId})!`);
-    }
-
-    // =========================================================
-    // SUPABASE AUTHENTICATION & CLOUD DATA SYNC
-    // =========================================================
-    function openAuthOrAccount() {
-      if (liveSupabaseUser) switchTab('account');
-      else openAuthModal('signin');
-    }
-
-    function openAuthModal(mode) {
-      setAuthMode(mode || 'signin');
-      document.getElementById('authErrorBanner')?.classList.add('hidden');
-      document.getElementById('authModal')?.classList.remove('hidden');
+      document.getElementById('deletePetConfirmModal')?.classList.remove('hidden');
       renderLucideIcons();
     }
 
-    function closeAuthModal() {
-      document.getElementById('authModal')?.classList.add('hidden');
+    function closeDeletePetModal() {
+      pendingDeletePetKey = null;
+      document.getElementById('deletePetConfirmModal')?.classList.add('hidden');
     }
 
-    function setAuthMode(mode) {
-      authMode = mode || 'signin';
-      ['signin', 'signup', 'reset'].forEach(m => {
-        const tab = document.getElementById(`auth-tab-${m}`);
-        if (tab) {
-          tab.className = m === authMode
-            ? 'py-1.5 rounded-full bg-white text-bark shadow-xs transition'
-            : 'py-1.5 rounded-full text-warmGray hover:text-bark transition';
-        }
-      });
-      document.getElementById('authNameField')?.classList.toggle('hidden', authMode !== 'signup');
-      document.getElementById('authPasswordField')?.classList.toggle('hidden', authMode === 'reset');
-      const titleEl = document.getElementById('authModalTitle');
-      const submitEl = document.getElementById('authSubmitBtn');
-      if (titleEl) {
-        titleEl.textContent = authMode === 'signup'
-          ? 'Create Your TailPassport Account'
-          : authMode === 'reset'
-            ? 'Reset Your Password'
-            : 'Sign In to TailPassport';
-      }
-      if (submitEl) {
-        submitEl.textContent = authMode === 'signup'
-          ? 'Create Free Account →'
-          : authMode === 'reset'
-            ? 'Send Password Reset Email →'
-            : 'Sign In to Customer Portal →';
-      }
-    }
-
-    function showAuthError(msg) {
-      const box = document.getElementById('authErrorBanner');
-      if (!box) return;
-      box.textContent = msg;
-      box.classList.remove('hidden');
-    }
-
-    async function handleGoogleSignIn() {
-      const sb = getSupabaseClient();
-      if (!sb) {
-        showAuthError('Supabase client is still loading. Please try again in a moment.');
-        return;
-      }
-      const { error } = await sb.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: window.location.origin }
-      });
-      if (error) showAuthError(error.message);
-    }
-
-    async function handleAuthSubmit(e) {
-      e.preventDefault();
-      document.getElementById('authErrorBanner')?.classList.add('hidden');
-      const sb = getSupabaseClient();
-      const email = document.getElementById('authEmailInput')?.value.trim();
-      const password = document.getElementById('authPasswordInput')?.value || '';
-      const fullName = document.getElementById('authFullNameInput')?.value.trim() || '';
-      if (!sb) {
-        showAuthError('Cloud auth is unavailable in offline preview.');
+    async function confirmDeletePetProfile() {
+      const targetKey = pendingDeletePetKey || activePetData.id;
+      const pet = PRESET_PETS[targetKey];
+      if (!pet) {
+        closeDeletePetModal();
         return;
       }
 
-      if (authMode === 'reset') {
-        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
-        if (error) return showAuthError(error.message);
-        showToast('Password reset email sent! Check your inbox.');
-        closeAuthModal();
-        return;
+      const btn = document.getElementById('confirmDeletePetBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Removing...';
       }
-
-      if (authMode === 'signup') {
-        const { data, error } = await sb.auth.signUp({
-          email,
-          password,
-          options: { data: { full_name: fullName } }
-        });
-        if (error) return showAuthError(error.message);
-        closeAuthModal();
-        if (data.user && data.session) {
-          await handleSignedInUser(data.user, true);
-        } else {
-          showToast('Account created! Please check your email to confirm, then sign in.');
-        }
-        return;
-      }
-
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) return showAuthError(error.message);
-      closeAuthModal();
-      if (data.user) await handleSignedInUser(data.user, true);
-    }
-
-    async function handleSignOut() {
-      const sb = getSupabaseClient();
-      if (sb) {
-        try { await sb.auth.signOut(); } catch (err) { console.warn('Sign out note:', err); }
-      }
-      liveSupabaseUser = null;
-      livePetUuidMap = {};
-      restoreDemoPets();
-      updateAuthUIState();
-      closeAuthModal();
-      returnToLandingPage();
-      showToast('Signed out of TailPassport.');
-    }
-
-    async function handleSignedInUser(user, shouldRoute) {
-      liveSupabaseUser = user;
-      updateAuthUIState();
-
-      const metaName = user.user_metadata?.full_name || user.user_metadata?.name || user.email.split('@')[0];
-      const parts = metaName.trim().split(/\s+/);
-      customerSession.signedIn = true;
-      customerSession.name = metaName;
-      customerSession.shortName = parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : parts[0];
-      customerSession.initials = parts.map(p => p[0]).join('').slice(0, 2).toUpperCase();
-      customerSession.email = user.email;
-
-      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-      setTxt('headerUserAvatar', customerSession.initials);
-      setTxt('headerUserName', customerSession.shortName);
-      setTxt('sidebarCustomerName', customerSession.name);
-      setTxt('homeAuthStatusPill', `● Live Cloud • ${user.email}`);
 
       const sb = getSupabaseClient();
-      let loadedPets = [];
-      if (sb) {
+      const dbPetId = pet.dbId || livePetUuidMap[targetKey];
+      if (sb && liveSupabaseUser && dbPetId) {
         try {
-          const { data: prof } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
-          if (prof) {
-            if (prof.full_name) {
-              customerSession.name = prof.full_name;
-              setTxt('sidebarCustomerName', prof.full_name);
+          const { error } = await sb.from('pets').delete().eq('id', dbPetId);
+          if (error) {
+            showToast(`⚠️ Could not delete from cloud: ${error.message}`);
+            if (btn) {
+              btn.disabled = false;
+              btn.textContent = 'Yes, Remove';
             }
-            if (prof.phone) customerSession.phone = prof.phone;
-            if (prof.shipping_address) customerSession.address = prof.shipping_address;
-            if (prof.plan_tier) customerSession.plan = prof.plan_tier;
-          }
-
-          const { data: petsRows } = await sb.from('pets').select('*').eq('owner_id', user.id).order('created_at', { ascending: true });
-          if (Array.isArray(petsRows)) loadedPets = petsRows;
-
-          if (loadedPets.length > 0) {
-            const petIds = loadedPets.map(p => p.id);
-            const { data: recRows } = await sb.from('health_records').select('*').in('pet_id', petIds).order('created_at', { ascending: false });
-            if (Array.isArray(recRows)) {
-              petIds.forEach(pid => { petHealthRecords[pid] = []; });
-              recRows.forEach(r => {
-                if (!petHealthRecords[r.pet_id]) petHealthRecords[r.pet_id] = [];
-                petHealthRecords[r.pet_id].push({
-                  id: r.id,
-                  category: r.category,
-                  title: r.title,
-                  dueDate: r.due_date || '',
-                  provider: r.provider || '',
-                  notes: r.notes || '',
-                  status: r.status || 'Current'
-                });
-              });
-            }
+            return;
           }
         } catch (err) {
-          console.warn('Cloud fetch note:', err);
+          console.warn('Delete pet cloud error:', err);
         }
       }
 
-      // Clear demo pets for real accounts
-      Object.keys(PRESET_PETS).forEach(k => delete PRESET_PETS[k]);
+      const deletedName = pet.name;
+      delete PRESET_PETS[targetKey];
+      delete livePetUuidMap[targetKey];
+      delete petHealthRecords[targetKey];
 
-      if (loadedPets.length > 0) {
-        loadedPets.forEach(row => {
-          livePetUuidMap[row.id] = row.id;
-          PRESET_PETS[row.id] = {
-            id: row.id,
-            dbId: row.id,
-            passportId: row.passport_code || `TP-${Math.floor(10000 + Math.random() * 89999)}`,
-            name: row.name || 'My Pet',
-            breed: row.breed || 'Companion Pet',
-            age: row.age || '2 yrs',
-            weight: row.weight || '25 lbs',
-            photo: row.photo_url || 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=400&q=80',
-            allergies: row.allergies || 'None Known',
-            medications: row.medications || 'None',
-            vaccines: row.vaccines_status || 'Current',
-            vetName: row.vet_name || 'Primary Vet Clinic',
-            vetPhone: row.vet_phone || '',
-            emergencyContact: row.emergency_contact || customerSession.name,
-            microchip: row.microchip_id || 'Not added yet',
-            careNotes: row.care_notes || 'Scan TailPassport Smart Tag to contact owner.',
-            groomer: 'Local Grooming Partner',
-            currentFood: row.current_food || 'Balanced Daily Diet',
-            currentFoodNote: '✓ Synced from TailPassport Cloud',
-            feedingSchedule: row.feeding_schedule || 'Twice daily',
-            approvedTreats: row.approved_treats || 'Vet-approved healthy treats'
-          };
-        });
-        activePetData = Object.assign({}, Object.values(PRESET_PETS)[0]);
-        if (shouldRoute) {
-          document.getElementById('landingExperience')?.classList.add('hidden');
-          document.getElementById('onboardingExperience')?.classList.add('hidden');
-          document.getElementById('demoAppExperience')?.classList.remove('hidden');
-          renderPetSwitcherPills();
-          syncPetToHub();
-          switchTab('home');
-        }
-      } else if (shouldRoute) {
-        // Fresh account with 0 pets -> Launch 13-Step Onboarding
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Yes, Remove';
+      }
+      closeDeletePetModal();
+      closePetProfileWizard();
+
+      const remainingPets = Object.values(PRESET_PETS);
+      if (remainingPets.length > 0) {
+        activePetData = Object.assign({}, remainingPets[0]);
+        renderPetSwitcherPills();
+        syncPetToHub();
+        renderAccountPortal();
+        showToast(`${deletedName}'s profile has been removed.`);
+      } else {
+        showToast(`${deletedName}'s profile has been removed.`);
         startTailPassportOnboarding(customerSession.name);
       }
     }

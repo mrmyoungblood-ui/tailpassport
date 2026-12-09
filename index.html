@@ -188,7 +188,7 @@
             <button id="landingSignOutBtn" onclick="handleSignOut()" class="hidden px-3 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition">
               Sign Out
             </button>
-            <button onclick="enterInteractiveDemo('admin')" class="px-3 py-2 rounded-full bg-bark hover:opacity-90 text-white text-xs font-extrabold flex items-center gap-1.5 transition" title="Admin Command Center">
+            <button id="landingAdminBtn" onclick="enterInteractiveDemo('admin')" class="hidden px-3 py-2 rounded-full bg-bark hover:opacity-90 text-white text-xs font-extrabold flex items-center gap-1.5 transition" title="Admin Command Center">
               <i data-lucide="shield-check" class="w-3.5 h-3.5 text-butter shrink-0"></i>
               <span class="hidden sm:inline">Admin</span>
             </button>
@@ -1304,6 +1304,10 @@
               <i data-lucide="user-cog" class="w-4 h-4 shrink-0"></i>
               <span>Account &amp; Smart Tags</span>
             </button>
+            <button onclick="switchTab('admin')" id="side-admin" class="hidden w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-bark hover:bg-sand font-semibold text-xs transition border-t border-clay/60 mt-1 pt-3">
+              <i data-lucide="shield-check" class="w-4 h-4 shrink-0 text-terracotta"></i>
+              <span>Admin Command Center</span>
+            </button>
           </div>
 
           <!-- Account Status Card -->
@@ -2078,6 +2082,32 @@
     </div>
   </div>
 
+  <!-- Admin Delete Pet Confirmation Modal -->
+  <div id="adminConfirmModal" class="fixed inset-0 bg-bark/65 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="warm-card rounded-[28px] max-w-sm w-full p-6 space-y-4 border-2 border-rose-300">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-butter bg-bark px-2.5 py-0.5 rounded-full">Admin Action</span>
+          <h3 id="adminConfirmTitle" class="font-serif text-xl font-bold text-bark mt-1.5">Delete Pet Profile?</h3>
+        </div>
+        <button type="button" onclick="closeAdminConfirmModal()" class="p-1.5 rounded-full bg-sand text-bark hover:bg-clay transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p id="adminConfirmMessage" class="text-xs text-warmGray leading-relaxed">
+        This will permanently delete the pet profile and its linked health records from Supabase.
+      </p>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" onclick="closeAdminConfirmModal()" class="py-2.5 px-4 rounded-full bg-sand hover:bg-clay text-bark text-xs font-extrabold transition">
+          Cancel
+        </button>
+        <button type="button" id="adminConfirmActionBtn" onclick="executeAdminPendingDelete()" class="py-2.5 px-4 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition">
+          Delete Permanently
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Customer Authentication Modal -->
   <div id="authModal" class="fixed inset-0 bg-bark/60 backdrop-blur-md z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
     <div class="warm-card rounded-[32px] max-w-md w-full p-6 space-y-5 my-auto">
@@ -2173,6 +2203,7 @@
     }
 
     let liveSupabaseUser = null;
+    let isLiveAdmin = false;
     let livePetUuidMap = {};
 
     function updateAuthUIState() {
@@ -2180,6 +2211,8 @@
       document.getElementById('landingLoginBtn')?.classList.toggle('hidden', isSignedInLive);
       document.getElementById('landingDashboardBtn')?.classList.toggle('hidden', !isSignedInLive);
       document.getElementById('landingSignOutBtn')?.classList.toggle('hidden', !isSignedInLive);
+      document.getElementById('landingAdminBtn')?.classList.toggle('hidden', !isLiveAdmin);
+      document.getElementById('side-admin')?.classList.toggle('hidden', !isLiveAdmin);
     }
 
     function renderLucideIcons() {
@@ -3159,14 +3192,19 @@
 
     function switchTab(tabId) {
       ensureSecondaryTabsMounted();
+      if (tabId === 'admin' && !isLiveAdmin) {
+        showToast('🔒 Admin access requires an authorized TailPassport admin login.');
+        tabId = 'home';
+      }
       const tabs = ['home', 'passport', 'vault', 'emergency', 'account', 'admin'];
       tabs.forEach(t => {
         document.getElementById(`tab-${t}`)?.classList.toggle('hidden', t !== tabId);
         const sideBtn = document.getElementById(`side-${t}`);
         if (sideBtn) {
+          const isAdminHidden = t === 'admin' && !isLiveAdmin;
           sideBtn.className = t === tabId
-            ? 'w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-terracotta text-white font-bold text-xs shadow-sm transition'
-            : 'w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-bark hover:bg-sand font-semibold text-xs transition';
+            ? `${isAdminHidden ? 'hidden ' : ''}w-full flex items-center gap-3 px-4 py-3 rounded-2xl bg-terracotta text-white font-bold text-xs shadow-sm transition`
+            : `${isAdminHidden ? 'hidden ' : ''}w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-bark hover:bg-sand font-semibold text-xs transition`;
         }
         const navBtn = document.getElementById(`nav-${t}`);
         if (navBtn) {
@@ -3192,7 +3230,7 @@
       if (tabId === 'vault') { renderHealthVaultSummary(); renderVaultRecords(); renderVaultPetServices(); }
       if (tabId === 'emergency') renderSightingsLog();
       if (tabId === 'account') { renderAccountOrders(); renderAccountPetsList(); }
-      if (tabId === 'admin') renderAdminQueue();
+      if (tabId === 'admin') loadAdminDashboardData();
       renderLucideIcons();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -3450,9 +3488,9 @@
         `;
       }).join('');
     }
-// ... existing code ... -->
+
     // =========================================================
-    // 3-STEP CREATE / EDIT PET PROFILE WIZARD
+    // 3-STEP CREATE / EDIT PET PROFILE WIZARD STATE
     // =========================================================
     let petWizardMode = 'edit';
     let petWizardStep = 1;
@@ -3839,15 +3877,53 @@
 
         <!-- TAB 6: ADMIN COMMAND CENTER -->
         <section id="tab-admin" class="hidden space-y-5">
-          <div class="warm-card rounded-[28px] sm:rounded-[32px] p-5 sm:p-7 space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="warm-card rounded-[28px] sm:rounded-[32px] p-5 sm:p-7 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-butterDark bg-butter px-2.5 py-1 rounded-full">Operations</span>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-butter bg-bark px-2.5 py-1 rounded-full">Live Operations • Admin Locked</span>
                 <h2 class="font-serif text-2xl font-bold text-bark mt-1.5">TailPassport Admin Command Center</h2>
+                <p id="adminSyncSubtitle" class="text-[11px] text-warmGray mt-0.5">Connected to live Supabase Cloud</p>
               </div>
-              <span class="text-xs font-bold text-warmGray">Smart Tag Fulfillment Queue</span>
+              <div class="flex items-center gap-2">
+                <button onclick="exportAdminTagOrdersCsv()" class="px-3.5 py-2 rounded-full bg-sand hover:bg-clay text-bark text-xs font-extrabold transition">⬇️ Export Tags CSV</button>
+                <button onclick="loadAdminDashboardData()" class="px-3.5 py-2 rounded-full bg-bark hover:opacity-90 text-white text-xs font-extrabold transition">↻ Refresh Live Data</button>
+              </div>
             </div>
-            <div id="adminQueueList" class="space-y-2.5 text-xs"></div>
+
+            <!-- Live KPI Snapshot -->
+            <div id="adminKpiGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs"></div>
+
+            <!-- Smart Tag Fulfillment Queue -->
+            <div class="pt-4 border-t border-clay space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-serif text-lg font-bold text-bark">🏷️ Smart Tag Fulfillment Queue</h3>
+                  <p class="text-[11px] text-warmGray">Update production/shipping status and attach USPS tracking numbers directly to customer accounts.</p>
+                </div>
+              </div>
+              <div id="adminQueueList" class="space-y-2.5 text-xs"></div>
+            </div>
+
+            <!-- Member & Pet Directory -->
+            <div class="pt-4 border-t border-clay space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-serif text-lg font-bold text-bark">👥 Members &amp; Pet Profiles</h3>
+                  <p class="text-[11px] text-warmGray">Search members, override subscription tiers, or remove pet profiles.</p>
+                </div>
+                <input id="adminMemberSearchInput" type="search" oninput="handleAdminSearchInput(this.value)" placeholder="Search name, email, pet or TP-ID..." class="w-full sm:w-64 px-3.5 py-2 rounded-full bg-linen border border-clay text-xs font-semibold text-bark" />
+              </div>
+              <div id="adminMembersList" class="space-y-3 text-xs"></div>
+            </div>
+
+            <!-- Active Lost Pets & Recent Sightings Monitor -->
+            <div class="pt-4 border-t border-clay space-y-3">
+              <div>
+                <h3 class="font-serif text-lg font-bold text-bark">🚨 Active Lost Pet &amp; Sightings Monitor</h3>
+                <p class="text-[11px] text-warmGray">Real-time view of any pet marked Lost across TailPassport.com.</p>
+              </div>
+              <div id="adminLostPetsList" class="space-y-2.5 text-xs"></div>
+            </div>
           </div>
         </section>
       `;
@@ -3857,10 +3933,10 @@
       renderSightingsLog();
       renderAccountOrders();
       renderAccountPetsList();
-      renderAdminQueue();
+      if (isLiveAdmin) loadAdminDashboardData();
     }
 
-    function toggleLostPetAlert() {
+    async function toggleLostPetAlert() {
       isLostPetActive = !isLostPetActive;
       const btn = document.getElementById('lostPetToggleBtn');
       if (btn) {
@@ -3869,7 +3945,377 @@
           ? 'px-5 py-2.5 rounded-full bg-sageDark text-white text-xs font-extrabold shadow-sm transition'
           : 'px-5 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition';
       }
+      const sb = getSupabaseClient();
+      const petUuid = activePetData && (activePetData.dbId || livePetUuidMap[activePetData.id]);
+      if (sb && liveSupabaseUser && petUuid) {
+        try {
+          await sb.from('pets').update({
+            is_lost: isLostPetActive,
+            last_seen_location: lostPetLastSeen || null,
+            reward_amount: lostPetReward || null
+          }).eq('id', petUuid);
+        } catch (err) {
+          console.warn('Lost pet cloud sync note:', err);
+        }
+      }
       showToast(isLostPetActive ? `🚨 Lost Pet Alert ACTIVE for ${activePetData.name}!` : `❤️ Lost Pet Alert deactivated for ${activePetData.name}.`);
+    }
+    async function orderNewSmartTag() {
+      const sb = getSupabaseClient();
+      const petUuid = activePetData && (activePetData.dbId || livePetUuidMap[activePetData.id]);
+      const tagTier = customerSession.plan === 'annual' ? 'Personalized TailPassport Smart Tag' : 'Standard TailPassport Smart Tag';
+      const newOrder = {
+        id: `ORD-${Math.floor(1000 + Math.random() * 8999)}`,
+        petName: activePetData.name,
+        passportId: activePetData.passportId,
+        tagType: tagTier,
+        status: 'Processing',
+        tracking: 'Pending USPS Label',
+        orderDate: 'Today'
+      };
+
+      if (sb && liveSupabaseUser && petUuid) {
+        try {
+          const { data, error } = await sb.from('tag_orders').insert({
+            owner_id: liveSupabaseUser.id,
+            pet_id: petUuid,
+            passport_code: activePetData.passportId,
+            tag_tier: tagTier,
+            engraving_name: activePetData.name,
+            shipping_address: customerSession.address || 'Address pending — contact owner',
+            status: 'Processing',
+            tracking_number: ''
+          }).select().single();
+          if (error) {
+            showToast(`⚠️ Tag order cloud issue: ${error.message}`);
+          } else if (data) {
+            newOrder.id = data.id.slice(0, 8).toUpperCase();
+            newOrder.dbId = data.id;
+          }
+        } catch (err) {
+          console.warn('Tag order cloud save note:', err);
+        }
+      }
+
+      customerTagOrders.unshift(newOrder);
+      renderAccountOrders();
+      if (isLiveAdmin) loadAdminDashboardData();
+      showToast(`Smart Tag order placed for ${activePetData.name}!`);
+    }
+
+    function renderAccountPetsList() {
+      const box = document.getElementById('accountManagePetsList');
+      if (!box) return;
+      const pets = Object.values(PRESET_PETS);
+      if (!pets.length) {
+        box.innerHTML = `<p class="text-warmGray">No pets saved yet.</p>`;
+        return;
+      }
+      box.innerHTML = pets.map(p => `
+        <div class="p-2.5 rounded-xl bg-white border border-clay flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img src="${p.photo}" alt="${p.name}" class="w-8 h-8 rounded-full object-cover shrink-0" />
+            <div class="min-w-0">
+              <p class="font-extrabold text-bark truncate">${p.name}</p>
+              <p class="text-[10px] font-mono text-warmGray">${p.passportId}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="selectPresetPet('${p.id}'); openPetProfileWizard('edit', 1);" class="px-2.5 py-1 rounded-full bg-sand text-bark text-[11px] font-bold">Edit</button>
+            <button onclick="openDeletePetModal('${p.id}')" class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">Remove</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================
+    // LIVE SUPABASE ADMIN COMMAND CENTER ENGINE
+    // =========================================================
+    let adminDashboardData = { profiles: [], pets: [], tagOrders: [], sightings: [] };
+    let adminSearchQuery = '';
+    let pendingAdminDeletePet = null;
+
+    function handleAdminSearchInput(val) {
+      adminSearchQuery = (val || '').trim().toLowerCase();
+      renderAdminMembersList();
+    }
+
+    async function loadAdminDashboardData() {
+      if (!isLiveAdmin) return;
+      const sb = getSupabaseClient();
+      const subtitle = document.getElementById('adminSyncSubtitle');
+      if (subtitle) subtitle.textContent = 'Syncing live data from Supabase...';
+      if (!sb) return;
+
+      try {
+        const [profRes, petsRes, ordersRes, sightRes] = await Promise.all([
+          sb.from('profiles').select('*'),
+          sb.from('pets').select('*'),
+          sb.from('tag_orders').select('*'),
+          sb.from('pet_sightings').select('*')
+        ]);
+
+        if (profRes.error) showToast(`⚠️ Admin profiles load: ${profRes.error.message}`);
+        if (petsRes.error) showToast(`⚠️ Admin pets load: ${petsRes.error.message}`);
+        if (ordersRes.error) showToast(`⚠️ Admin orders load: ${ordersRes.error.message}`);
+
+        adminDashboardData.profiles = (profRes.data || []).sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+        adminDashboardData.pets = (petsRes.data || []).sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+        adminDashboardData.tagOrders = (ordersRes.data || []).sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+        adminDashboardData.sightings = (sightRes.data || []).sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+
+        if (subtitle) subtitle.textContent = `Live Supabase Cloud • Last synced ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        renderAdminDashboard();
+      } catch (err) {
+        console.warn('Admin load error:', err);
+        if (subtitle) subtitle.textContent = 'Could not load admin data — check Supabase Admin SQL policies.';
+      }
+    }
+
+    function renderAdminDashboard() {
+      renderAdminKpis();
+      renderAdminQueue();
+      renderAdminMembersList();
+      renderAdminLostPets();
+    }
+
+    function renderAdminKpis() {
+      const grid = document.getElementById('adminKpiGrid');
+      if (!grid) return;
+      const totalMembers = adminDashboardData.profiles.length;
+      const paidMembers = adminDashboardData.profiles.filter(p => p.plan_tier === 'monthly' || p.plan_tier === 'annual').length;
+      const totalPets = adminDashboardData.pets.length;
+      const pendingTags = adminDashboardData.tagOrders.filter(o => o.status !== 'Delivered').length;
+      const activeLost = adminDashboardData.pets.filter(p => p.is_lost).length;
+
+      grid.innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-linen border border-clay">
+          <p class="text-[10px] font-bold uppercase text-warmGray">Total Members</p>
+          <p class="font-serif text-2xl font-bold text-bark mt-1">${totalMembers}</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-sage/40 border border-sageDark/20">
+          <p class="text-[10px] font-bold uppercase text-sageDark">Paid Plans</p>
+          <p class="font-serif text-2xl font-bold text-bark mt-1">${paidMembers}</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-linen border border-clay">
+          <p class="text-[10px] font-bold uppercase text-warmGray">Passports</p>
+          <p class="font-serif text-2xl font-bold text-bark mt-1">${totalPets}</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-blush/50 border border-terracotta/25">
+          <p class="text-[10px] font-bold uppercase text-terracottaDark">Pending Tags</p>
+          <p class="font-serif text-2xl font-bold text-terracottaDark mt-1">${pendingTags}</p>
+        </div>
+        <div class="p-3.5 rounded-2xl ${activeLost > 0 ? 'bg-rose-100 border-rose-300' : 'bg-linen border-clay'} border">
+          <p class="text-[10px] font-bold uppercase ${activeLost > 0 ? 'text-rose-800' : 'text-warmGray'}">Lost Alerts</p>
+          <p class="font-serif text-2xl font-bold ${activeLost > 0 ? 'text-rose-700' : 'text-bark'} mt-1">${activeLost}</p>
+        </div>
+      `;
+    }
+
+    function renderAdminQueue() {
+      const box = document.getElementById('adminQueueList');
+      if (!box) return;
+      const orders = adminDashboardData.tagOrders;
+      if (!orders.length) {
+        box.innerHTML = `<div class="p-4 rounded-2xl bg-linen border border-clay text-warmGray">No Smart Tag orders in Supabase yet. When a member orders a tag, it appears here automatically.</div>`;
+        return;
+      }
+      box.innerHTML = orders.map(o => {
+        const owner = adminDashboardData.profiles.find(pr => pr.id === o.owner_id);
+        const ownerLabel = owner ? `${owner.full_name || owner.email}` : 'Member';
+        const shortId = (o.id || '').slice(0, 8).toUpperCase();
+        return `
+          <div class="p-4 rounded-2xl bg-linen border border-clay space-y-2.5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="space-y-0.5">
+                <p class="font-extrabold text-bark">ORD-${shortId} • ${o.engraving_name || 'Pet'} <span class="font-mono text-terracotta">(${o.passport_code})</span></p>
+                <p class="text-[11px] text-warmGray">${o.tag_tier || 'Smart Tag'} • Owner: <strong>${ownerLabel}</strong></p>
+                <p class="text-[11px] text-bark">📦 Ship To: ${o.shipping_address || 'Not provided'}</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full ${o.status === 'Delivered' ? 'bg-sage text-sageDark' : 'bg-butter text-butterDark'} text-[10px] font-extrabold">${o.status}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
+              <select id="adminOrderStatus-${o.id}" class="sm:col-span-4 px-3 py-2 rounded-xl bg-white border border-clay font-bold text-bark">
+                ${['Processing', 'Produced', 'Shipped', 'Delivered'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+              <input id="adminOrderTrack-${o.id}" type="text" value="${o.tracking_number || ''}" placeholder="USPS Tracking Number..." class="sm:col-span-5 px-3 py-2 rounded-xl bg-white border border-clay font-mono text-bark" />
+              <button onclick="adminSaveTagOrder('${o.id}')" class="sm:col-span-3 py-2 px-3 rounded-xl bg-bark hover:opacity-90 text-white font-extrabold transition">Save Order</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function adminSaveTagOrder(orderId) {
+      const sb = getSupabaseClient();
+      if (!sb || !isLiveAdmin) return;
+      const status = document.getElementById(`adminOrderStatus-${orderId}`)?.value || 'Processing';
+      const tracking = document.getElementById(`adminOrderTrack-${orderId}`)?.value.trim() || '';
+      const { error } = await sb.from('tag_orders').update({ status, tracking_number: tracking }).eq('id', orderId);
+      if (error) {
+        showToast(`⚠️ Could not update order: ${error.message}`);
+        return;
+      }
+      showToast(`✓ Order updated to ${status}`);
+      await loadAdminDashboardData();
+    }
+
+    function exportAdminTagOrdersCsv() {
+      const orders = adminDashboardData.tagOrders;
+      if (!orders.length) {
+        showToast('No Smart Tag orders to export yet.');
+        return;
+      }
+      const headers = ['Order ID', 'Passport Code', 'Engraving Name', 'Tag Type', 'Status', 'Tracking Number', 'Shipping Address', 'Created At'];
+      const esc = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+      const rows = orders.map(o => [
+        o.id, o.passport_code, o.engraving_name, o.tag_tier, o.status, o.tracking_number, o.shipping_address, o.created_at
+      ].map(esc).join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `tailpassport_tag_orders_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast(`Exported ${orders.length} tag order(s) to CSV!`);
+    }
+
+    function renderAdminMembersList() {
+      const box = document.getElementById('adminMembersList');
+      if (!box) return;
+      const q = adminSearchQuery;
+      const profiles = adminDashboardData.profiles.filter(prof => {
+        if (!q) return true;
+        const memberPets = adminDashboardData.pets.filter(pt => pt.owner_id === prof.id);
+        const hay = [
+          prof.full_name, prof.email, prof.phone, prof.plan_tier,
+          ...memberPets.map(pt => `${pt.name} ${pt.passport_code} ${pt.breed}`)
+        ].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (!profiles.length) {
+        box.innerHTML = `<div class="p-4 rounded-2xl bg-linen border border-clay text-warmGray">No matching members found.</div>`;
+        return;
+      }
+
+      box.innerHTML = profiles.map(prof => {
+        const memberPets = adminDashboardData.pets.filter(pt => pt.owner_id === prof.id);
+        return `
+          <div class="p-4 rounded-2xl bg-linen border border-clay space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-extrabold text-bark text-sm truncate">
+                  ${prof.full_name || 'Unnamed Member'}
+                  ${prof.is_admin ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-bark text-butter text-[9px] font-extrabold uppercase">Admin</span>' : ''}
+                </p>
+                <p class="text-[11px] text-warmGray truncate">${prof.email}${prof.phone ? ` • ${prof.phone}` : ''}</p>
+                ${prof.shipping_address ? `<p class="text-[10px] text-warmGray truncate">📍 ${prof.shipping_address}</p>` : ''}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <label class="text-[10px] font-bold text-warmGray uppercase">Plan:</label>
+                <select onchange="adminUpdateMemberPlan('${prof.id}', this.value)" class="px-2.5 py-1.5 rounded-xl bg-white border border-clay font-extrabold text-bark text-[11px]">
+                  <option value="free" ${(prof.plan_tier || 'free') === 'free' ? 'selected' : ''}>Free ($0)</option>
+                  <option value="monthly" ${prof.plan_tier === 'monthly' ? 'selected' : ''}>Monthly ($7.99)</option>
+                  <option value="annual" ${prof.plan_tier === 'annual' ? 'selected' : ''}>Annual ($79)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              ${memberPets.length ? memberPets.map(pt => `
+                <div class="p-2.5 rounded-xl bg-white border border-clay flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <img src="${pt.photo_url || 'https://placehold.co/80x80/F3ECE1/261E1B?text=Pet'}" alt="${pt.name}" class="w-8 h-8 rounded-lg object-cover border border-clay shrink-0" />
+                    <div class="min-w-0">
+                      <p class="font-extrabold text-bark truncate">${pt.name} <span class="font-mono text-[10px] text-terracotta ml-1">${pt.passport_code}</span> ${pt.is_lost ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px]">LOST</span>' : ''}</p>
+                      <p class="text-[10px] text-warmGray truncate">${pt.breed || 'Pet'}${pt.weight ? ` • ${pt.weight}` : ''}</p>
+                    </div>
+                  </div>
+                  <button onclick="adminPromptDeletePet('${pt.id}', '${(pt.name || 'Pet').replace(/'/g, "\\'")}', '${pt.passport_code || ''}')" class="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition shrink-0">Delete Pet</button>
+                </div>
+              `).join('') : `<p class="text-[11px] text-warmGray italic">No pets registered yet (will open Step 1 onboarding on next login).</p>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function adminUpdateMemberPlan(profileId, newPlan) {
+      const sb = getSupabaseClient();
+      if (!sb || !isLiveAdmin) return;
+      const { error } = await sb.from('profiles').update({ plan_tier: newPlan }).eq('id', profileId);
+      if (error) {
+        showToast(`⚠️ Plan update failed: ${error.message}`);
+        return;
+      }
+      showToast(`✓ Member plan updated to ${newPlan.toUpperCase()}`);
+      await loadAdminDashboardData();
+    }
+
+    function adminPromptDeletePet(petId, petName, passportCode) {
+      pendingAdminDeletePet = { id: petId, name: petName, code: passportCode };
+      const title = document.getElementById('adminConfirmTitle');
+      const msg = document.getElementById('adminConfirmMessage');
+      if (title) title.textContent = `Delete ${petName} (${passportCode})?`;
+      if (msg) msg.textContent = `This will permanently remove ${petName}'s TailPassport (${passportCode}) and all linked health records from Supabase.`;
+      document.getElementById('adminConfirmModal')?.classList.remove('hidden');
+      renderLucideIcons();
+    }
+
+    function closeAdminConfirmModal() {
+      pendingAdminDeletePet = null;
+      document.getElementById('adminConfirmModal')?.classList.add('hidden');
+    }
+
+    async function executeAdminPendingDelete() {
+      if (!pendingAdminDeletePet || !isLiveAdmin) {
+        closeAdminConfirmModal();
+        return;
+      }
+      const { id, name } = pendingAdminDeletePet;
+      const sb = getSupabaseClient();
+      if (sb) {
+        const { error } = await sb.from('pets').delete().eq('id', id);
+        if (error) {
+          showToast(`⚠️ Admin delete failed: ${error.message}`);
+          closeAdminConfirmModal();
+          return;
+        }
+      }
+      if (PRESET_PETS[id]) {
+        delete PRESET_PETS[id];
+        delete livePetUuidMap[id];
+        renderPetSwitcherPills();
+      }
+      closeAdminConfirmModal();
+      showToast(`✓ Deleted ${name}'s profile from Supabase.`);
+      await loadAdminDashboardData();
+    }
+
+    function renderAdminLostPets() {
+      const box = document.getElementById('adminLostPetsList');
+      if (!box) return;
+      const lostPets = adminDashboardData.pets.filter(p => p.is_lost);
+      if (!lostPets.length) {
+        box.innerHTML = `<div class="p-4 rounded-2xl bg-sage/35 border border-sageDark/20 text-sageDark font-bold">✓ All pets are currently marked safe — 0 active Lost Pet alerts.</div>`;
+        return;
+      }
+      box.innerHTML = lostPets.map(pt => {
+        const sightings = adminDashboardData.sightings.filter(s => s.pet_id === pt.id);
+        return `
+          <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-extrabold text-rose-900">🚨 ${pt.name} (${pt.passport_code}) — ${pt.breed || 'Pet'}</p>
+              <span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">${sightings.length} Sighting(s)</span>
+            </div>
+            <p class="text-[11px] text-rose-800"><strong>Last Seen:</strong> ${pt.last_seen_location || 'Not specified'} • <strong>Reward:</strong> ${pt.reward_amount || 'None'}</p>
+            <p class="text-[11px] text-bark"><strong>Emergency Contact:</strong> ${pt.emergency_contact || 'Not listed'}</p>
+          </div>
+        `;
+      }).join('');
     }
 
     function openLostFlyerModal() {
@@ -3944,71 +4390,6 @@
           <span class="px-2.5 py-0.5 rounded-full bg-sage text-sageDark text-[10px] font-extrabold shrink-0">${o.status}</span>
         </div>
       `).join('');
-    }
-
-    function orderNewSmartTag() {
-      customerTagOrders.unshift({
-        id: `ORD-${Math.floor(1000 + Math.random() * 8999)}`,
-        petName: activePetData.name,
-        passportId: activePetData.passportId,
-        tagType: 'Personalized TailPassport Smart Tag',
-        status: 'Processing',
-        tracking: 'Pending USPS Label',
-        orderDate: 'Today'
-      });
-      renderAccountOrders();
-      renderAdminQueue();
-      showToast(`Smart Tag order placed for ${activePetData.name}!`);
-    }
-
-    function renderAccountPetsList() {
-      const box = document.getElementById('accountManagePetsList');
-      if (!box) return;
-      const pets = Object.values(PRESET_PETS);
-      if (!pets.length) {
-        box.innerHTML = `<p class="text-warmGray">No pets saved yet.</p>`;
-        return;
-      }
-      box.innerHTML = pets.map(p => `
-        <div class="p-2.5 rounded-xl bg-white border border-clay flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <img src="${p.photo}" alt="${p.name}" class="w-8 h-8 rounded-full object-cover shrink-0" />
-            <div class="min-w-0">
-              <p class="font-extrabold text-bark truncate">${p.name}</p>
-              <p class="text-[10px] font-mono text-warmGray">${p.passportId}</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="selectPresetPet('${p.id}'); openPetProfileWizard('edit', 1);" class="px-2.5 py-1 rounded-full bg-sand text-bark text-[11px] font-bold">Edit</button>
-            <button onclick="openDeletePetModal('${p.id}')" class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">Remove</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function renderAdminQueue() {
-      const box = document.getElementById('adminQueueList');
-      if (!box) return;
-      box.innerHTML = customerTagOrders.map((o, idx) => `
-        <div class="p-3.5 rounded-2xl bg-linen border border-clay flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p class="font-extrabold text-bark">${o.id} • ${o.petName} (${o.passportId})</p>
-            <p class="text-[11px] text-warmGray">${o.tagType} • Status: <strong>${o.status}</strong></p>
-          </div>
-          <button onclick="advanceTagOrderStatus(${idx})" class="px-3 py-1.5 rounded-full bg-bark text-white text-[11px] font-extrabold">Advance Status →</button>
-        </div>
-      `).join('');
-    }
-
-    function advanceTagOrderStatus(idx) {
-      const flow = ['Processing', 'Produced', 'Shipped', 'Delivered'];
-      const order = customerTagOrders[idx];
-      if (!order) return;
-      const next = flow[(flow.indexOf(order.status) + 1) % flow.length];
-      order.status = next;
-      renderAdminQueue();
-      renderAccountOrders();
-      showToast(`Order ${order.id} updated to ${next}`);
     }
 
     // =========================================================
@@ -4355,6 +4736,7 @@
         try { await sb.auth.signOut(); } catch (e) {}
       }
       liveSupabaseUser = null;
+      isLiveAdmin = false;
       livePetUuidMap = {};
       initialRouteHandled = false;
       restoreDemoPets();
@@ -4436,6 +4818,24 @@
             if (prof.full_name) customerSession.name = prof.full_name;
             if (prof.phone) customerSession.phone = prof.phone;
             if (prof.shipping_address) customerSession.address = prof.shipping_address;
+            if (prof.plan_tier) customerSession.plan = prof.plan_tier;
+            isLiveAdmin = Boolean(prof.is_admin);
+            updateAuthUIState();
+          }
+          const { data: ordersData } = await sb.from('tag_orders').select('*').eq('owner_id', user.id).order('created_at', { ascending: false });
+          if (Array.isArray(ordersData)) {
+            ordersData.forEach(o => {
+              customerTagOrders.push({
+                id: `ORD-${(o.id || '').slice(0, 8).toUpperCase()}`,
+                dbId: o.id,
+                petName: o.engraving_name || 'Pet',
+                passportId: o.passport_code || '',
+                tagType: o.tag_tier || 'TailPassport Smart Tag',
+                status: o.status || 'Processing',
+                tracking: o.tracking_number || 'Pending USPS Label',
+                orderDate: o.created_at ? new Date(o.created_at).toLocaleDateString() : 'Recent'
+              });
+            });
           }
           const { data: pets } = await sb.from('pets').select('*').eq('owner_id', user.id).order('created_at', { ascending: true });
           if (pets && pets.length > 0) {

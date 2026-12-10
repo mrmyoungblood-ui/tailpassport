@@ -2189,6 +2189,21 @@
     let livePetUuidMap = {};
     let activeScannedPet = null;
     let enteredScanDirectly = false;
+    let sharedHouseholdInfo = null;
+    let householdCoOwners = [];
+
+    function canManageCoOwners() {
+      if (!liveSupabaseUser) return true; // Previewable in Demo Mode
+      if (sharedHouseholdInfo) return false; // Billing & invites managed by Primary Owner
+      return Boolean(isLiveAdmin || customerSession.plan === 'monthly' || customerSession.plan === 'annual');
+    }
+
+    function getEffectiveHouseholdOwnerId() {
+      if (sharedHouseholdInfo && sharedHouseholdInfo.primaryOwnerId) {
+        return sharedHouseholdInfo.primaryOwnerId;
+      }
+      return liveSupabaseUser ? liveSupabaseUser.id : null;
+    }
 
     function buildPublicPassportUrl(code) {
       const cleanCode = (code || 'TP-48291').trim().toUpperCase();
@@ -3254,7 +3269,7 @@
 
       if (tabId === 'vault') { renderHealthVaultSummary(); renderVaultRecords(); renderVaultPetServices(); }
       if (tabId === 'emergency') loadOwnerPetSightings();
-      if (tabId === 'account') { renderAccountOrders(); renderAccountPetsList(); }
+      if (tabId === 'account') { renderAccountOrders(); renderAccountPetsList(); renderCoOwnerSection(); }
       if (tabId === 'admin') loadAdminDashboardData();
       renderLucideIcons();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3272,8 +3287,16 @@
       setText('headerUserName', customerSession.shortName || firstName);
       setText('headerUserAvatar', customerSession.initials || firstName[0].toUpperCase());
       setText('sidebarCustomerName', customerSession.name || firstName);
-      setText('sidebarSubStatus', liveSupabaseUser ? 'Cloud Synced • Active' : 'TailPassport+ Annual • Demo');
-      setText('homeAuthStatusPill', liveSupabaseUser ? '● Cloud Synced • Live Account' : '● Demo Mode • Cloud Ready');
+      setText('sidebarSubStatus', sharedHouseholdInfo
+        ? 'Co-Owner • Shared Household'
+        : liveSupabaseUser
+          ? (customerSession.plan === 'annual' ? 'TailPassport+ Annual • Active' : customerSession.plan === 'monthly' ? 'TailPassport+ Monthly • Active' : 'Free Starter Plan')
+          : 'TailPassport+ Annual • Demo');
+      setText('homeAuthStatusPill', sharedHouseholdInfo
+        ? '● Shared Household • 2nd Owner Access'
+        : liveSupabaseUser
+          ? '● Cloud Synced • Live Account'
+          : '● Demo Mode • Cloud Ready');
       setImg('homePetPhoto', p.photo);
 
       const url = buildPublicPassportUrl(p.passportId);
@@ -4072,6 +4095,9 @@
                 <div id="accountManagePetsList" class="space-y-2 pt-1"></div>
               </div>
             </div>
+
+            <!-- 2nd Pet Owner (Co-Owner) Login Card -->
+            <div id="accountCoOwnerSection" class="p-4 sm:p-5 rounded-2xl bg-linen border border-clay space-y-3 text-xs"></div>
           </div>
         </section>
 
@@ -4124,6 +4150,156 @@
       renderSightingsLog();
       renderAccountOrders();
       renderAccountPetsList();
+      renderCoOwnerSection();
+    }
+
+    function renderCoOwnerSection() {
+      const box = document.getElementById('accountCoOwnerSection');
+      if (!box) return;
+
+      // Case 1: Signed in as a Co-Owner viewing a shared household
+      if (sharedHouseholdInfo) {
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <p class="font-extrabold text-bark text-sm">👥 2nd Pet Owner Access</p>
+                <span class="px-2.5 py-0.5 rounded-full bg-sage text-sageDark text-[10px] font-extrabold">Active Co-Owner</span>
+              </div>
+              <p class="text-[11px] text-warmGray">You have shared household access to <strong>${sharedHouseholdInfo.primaryOwnerName}’s</strong> pets, Smart Passports, Health Vault, and Emergency Recovery tools.</p>
+            </div>
+          </div>
+          <p class="text-[11px] text-warmGray bg-white border border-clay rounded-xl p-3">Membership billing and Smart Tag plan settings are managed by the Primary Owner.</p>
+        `;
+        return;
+      }
+
+      // Case 2: Live Free-plan member (Gated to Premium / Annual / Admin)
+      if (!canManageCoOwners()) {
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1 max-w-xl">
+              <div class="flex items-center gap-2 flex-wrap">
+                <p class="font-extrabold text-bark text-sm">👥 2nd Pet Owner Login</p>
+                <span class="px-2.5 py-0.5 rounded-full bg-blush text-terracottaDark text-[10px] font-extrabold uppercase">Premium Feature</span>
+              </div>
+              <p class="text-[11px] text-warmGray leading-relaxed">Give your spouse, partner, or family member their own login with full shared access to your pets’ Smart Passports, Health Vault, and Lost Pet alerts.</p>
+            </div>
+            <button onclick="returnToLandingPage(); setTimeout(() => document.getElementById('landingPricing')?.scrollIntoView({ behavior: 'smooth' }), 150);" class="px-4 py-2 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold shadow-xs transition shrink-0">
+              Upgrade to Unlock →
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // Case 3: Eligible Primary Owner (Premium / Annual / Admin / Demo)
+      const listHtml = householdCoOwners.length
+        ? householdCoOwners.map(co => `
+            <div class="p-3 rounded-xl bg-white border border-clay flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <p class="font-extrabold text-bark truncate">${co.co_owner_name || 'Co-Owner'}</p>
+                  <span class="px-2 py-0.5 rounded-full ${co.invite_status === 'active' ? 'bg-sage text-sageDark' : 'bg-butter text-butterDark'} text-[10px] font-extrabold uppercase">${co.invite_status || 'invited'}</span>
+                </div>
+                <p class="text-[11px] text-warmGray truncate">${co.co_owner_email}${co.co_owner_phone ? ` • ${co.co_owner_phone}` : ''}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="copyCoOwnerInviteLink('${(co.co_owner_email || '').replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full bg-sand hover:bg-clay text-bark text-[11px] font-bold transition">📋 Copy Invite Link</button>
+                <button type="button" onclick="removeCoOwner('${co.id}')" class="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition">Remove</button>
+              </div>
+            </div>
+          `).join('')
+        : `<p class="text-[11px] text-warmGray">No 2nd pet owner invited yet. Add your partner or family member below so they can sign in with their own email.</p>`;
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <p class="font-extrabold text-bark text-sm">👥 2nd Pet Owner Login</p>
+              <span class="px-2.5 py-0.5 rounded-full bg-sage text-sageDark text-[10px] font-extrabold">Unlocked</span>
+            </div>
+            <p class="text-[11px] text-warmGray mt-0.5">Invite a spouse, partner, or co-owner to share full access to your pets’ Smart Passports &amp; Health Vault.</p>
+          </div>
+        </div>
+
+        <div class="space-y-2">${listHtml}</div>
+
+        <form onsubmit="inviteCoOwner(event)" class="pt-3 border-t border-clay/70 grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input id="coOwnerNameInput" type="text" required placeholder="Partner's Name (e.g., Michael)" class="sm:col-span-4 px-3 py-2 rounded-xl bg-white border border-clay font-bold text-bark" />
+          <input id="coOwnerEmailInput" type="email" required placeholder="partner@example.com" class="sm:col-span-4 px-3 py-2 rounded-xl bg-white border border-clay font-bold text-bark" />
+          <input id="coOwnerPhoneInput" type="tel" placeholder="Phone (optional)" class="sm:col-span-4 px-3 py-2 rounded-xl bg-white border border-clay font-semibold text-bark" />
+          <button type="submit" class="sm:col-span-12 py-2.5 px-4 rounded-full bg-bark hover:opacity-90 text-white text-xs font-extrabold transition">
+            + Invite 2nd Pet Owner &amp; Copy Invite Link
+          </button>
+        </form>
+      `;
+    }
+
+    function copyCoOwnerInviteLink(email) {
+      const inviteUrl = `https://tailpassport.com/?invite=co-owner${email ? `&email=${encodeURIComponent(email)}` : ''}`;
+      copyTextFallback(inviteUrl);
+      showToast('Invite link copied! Text or email it to your 2nd pet owner.');
+    }
+
+    async function inviteCoOwner(e) {
+      e.preventDefault();
+      if (!canManageCoOwners()) {
+        showToast('Upgrade to TailPassport Premium to invite a 2nd pet owner.');
+        return;
+      }
+      const name = document.getElementById('coOwnerNameInput')?.value.trim();
+      const email = (document.getElementById('coOwnerEmailInput')?.value || '').trim().toLowerCase();
+      const phone = document.getElementById('coOwnerPhoneInput')?.value.trim() || '';
+      if (!name || !email) return;
+
+      if (liveSupabaseUser && email === (liveSupabaseUser.email || '').toLowerCase()) {
+        showToast('Please enter a different email address than your own.');
+        return;
+      }
+
+      const sb = getSupabaseClient();
+      if (sb && liveSupabaseUser) {
+        const { data, error } = await sb.from('co_owners').insert({
+          primary_owner_id: liveSupabaseUser.id,
+          co_owner_name: name,
+          co_owner_email: email,
+          co_owner_phone: phone || null,
+          invite_status: 'invited'
+        }).select().single();
+
+        if (error) {
+          showToast(`⚠️ Could not save invite: ${error.message}`);
+          return;
+        }
+        if (data) householdCoOwners.unshift(data);
+      } else {
+        householdCoOwners.unshift({
+          id: `CO-${Date.now()}`,
+          co_owner_name: name,
+          co_owner_email: email,
+          co_owner_phone: phone,
+          invite_status: 'invited'
+        });
+      }
+
+      e.target.reset();
+      renderCoOwnerSection();
+      copyCoOwnerInviteLink(email);
+    }
+
+    async function removeCoOwner(coOwnerId) {
+      const sb = getSupabaseClient();
+      if (sb && liveSupabaseUser) {
+        const { error } = await sb.from('co_owners').delete().eq('id', coOwnerId);
+        if (error) {
+          showToast(`⚠️ Could not remove co-owner: ${error.message}`);
+          return;
+        }
+      }
+      householdCoOwners = householdCoOwners.filter(c => c.id !== coOwnerId);
+      renderCoOwnerSection();
+      showToast('2nd pet owner access removed.');
     }
 
     async function loadAdminDashboardData() {
@@ -4916,6 +5092,8 @@
       }
       liveSupabaseUser = null;
       isLiveAdmin = false;
+      sharedHouseholdInfo = null;
+      householdCoOwners = [];
       livePetUuidMap = {};
       initialRouteHandled = false;
       restoreDemoPets();
@@ -4928,8 +5106,7 @@
     async function syncPetToSupabase(pet) {
       const sb = getSupabaseClient();
       if (!sb || !liveSupabaseUser || !pet) return null;
-      const payload = {
-        owner_id: liveSupabaseUser.id,
+      const basePayload = {
         passport_code: pet.passportId,
         name: pet.name,
         breed: pet.breed,
@@ -4950,11 +5127,12 @@
       };
       try {
         if (pet.dbId) {
-          const { data, error } = await sb.from('pets').update(payload).eq('id', pet.dbId).select().single();
+          const { data, error } = await sb.from('pets').update(basePayload).eq('id', pet.dbId).select().single();
           if (error) { showToast(`⚠️ Cloud save issue: ${error.message}`); return null; }
           return data;
         } else {
-          const { data, error } = await sb.from('pets').upsert(payload, { onConflict: 'passport_code' }).select().single();
+          const insertPayload = Object.assign({ owner_id: pet.ownerId || getEffectiveHouseholdOwnerId() }, basePayload);
+          const { data, error } = await sb.from('pets').upsert(insertPayload, { onConflict: 'passport_code' }).select().single();
           if (error) { showToast(`⚠️ Cloud save issue: ${error.message}`); return null; }
           return data;
         }
@@ -4968,6 +5146,8 @@
     async function handleSignedInUser(user) {
       if (!user) return;
       liveSupabaseUser = user;
+      sharedHouseholdInfo = null;
+      householdCoOwners = [];
       updateAuthUIState();
 
       const fullName = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'Pet Owner';
@@ -4979,6 +5159,7 @@
       customerSession.email = user.email || '';
       customerSession.phone = '';
       customerSession.address = '';
+      customerSession.plan = 'free';
       customerSession.coOwner = null;
 
       // Clear demo-only leftovers for live accounts
@@ -5001,6 +5182,41 @@
             isLiveAdmin = Boolean(prof.is_admin);
             updateAuthUIState();
           }
+
+          // Check if this user was invited as a 2nd Pet Owner (Co-Owner)
+          const userEmail = (user.email || '').trim().toLowerCase();
+          if (userEmail) {
+            const { data: coInvite } = await sb
+              .from('co_owners')
+              .select('*')
+              .ilike('co_owner_email', userEmail)
+              .limit(1)
+              .maybeSingle();
+
+            if (coInvite && coInvite.primary_owner_id) {
+              if (coInvite.invite_status !== 'active' || !coInvite.co_owner_user_id) {
+                await sb.from('co_owners')
+                  .update({ co_owner_user_id: user.id, invite_status: 'active' })
+                  .eq('id', coInvite.id);
+              }
+              sharedHouseholdInfo = {
+                primaryOwnerId: coInvite.primary_owner_id,
+                primaryOwnerName: 'Shared Household',
+                coOwnerRecordId: coInvite.id
+              };
+            }
+          }
+
+          // Load any 2nd Pet Owners invited by this user (if Primary Owner)
+          const { data: myCoOwners } = await sb
+            .from('co_owners')
+            .select('*')
+            .eq('primary_owner_id', user.id)
+            .order('created_at', { ascending: false });
+          if (Array.isArray(myCoOwners)) {
+            householdCoOwners = myCoOwners;
+          }
+
           const { data: ordersData } = await sb.from('tag_orders').select('*').eq('owner_id', user.id).order('created_at', { ascending: false });
           if (Array.isArray(ordersData)) {
             ordersData.forEach(o => {
@@ -5016,7 +5232,13 @@
               });
             });
           }
-          const { data: pets } = await sb.from('pets').select('*').eq('owner_id', user.id).order('created_at', { ascending: true });
+
+          const ownerIdsToLoad = [user.id];
+          if (sharedHouseholdInfo && sharedHouseholdInfo.primaryOwnerId && !ownerIdsToLoad.includes(sharedHouseholdInfo.primaryOwnerId)) {
+            ownerIdsToLoad.push(sharedHouseholdInfo.primaryOwnerId);
+          }
+
+          const { data: pets } = await sb.from('pets').select('*').in('owner_id', ownerIdsToLoad).order('created_at', { ascending: true });
           if (pets && pets.length > 0) {
             for (const row of pets) {
               const key = row.id;
@@ -5024,6 +5246,7 @@
               PRESET_PETS[key] = {
                 id: key,
                 dbId: row.id,
+                ownerId: row.owner_id,
                 passportId: row.passport_code,
                 name: row.name,
                 breed: row.breed || 'Not added yet',
@@ -5063,6 +5286,9 @@
             renderPetSwitcherPills();
             syncPetToHub();
             switchTab('home');
+            if (sharedHouseholdInfo) {
+              showToast('👥 Connected to your shared TailPassport household!');
+            }
             return;
           }
         } catch (err) {
@@ -5082,12 +5308,21 @@
         return;
       }
 
+      const params = new URLSearchParams(window.location.search);
+      const isCoOwnerInvite = params.get('invite') === 'co-owner';
+      const invitedEmail = params.get('email') || '';
+
       const sb = getSupabaseClient();
       if (!sb) return;
       sb.auth.getSession().then(({ data }) => {
         if (data?.session?.user && !initialRouteHandled) {
           initialRouteHandled = true;
           handleSignedInUser(data.session.user);
+        } else if (isCoOwnerInvite) {
+          openAuthModal('signup');
+          const emailInput = document.getElementById('authEmailInput');
+          if (emailInput && invitedEmail) emailInput.value = invitedEmail;
+          showToast('Welcome! Sign in or create an account with your invited email.');
         }
       });
       sb.auth.onAuthStateChange((event, session) => {

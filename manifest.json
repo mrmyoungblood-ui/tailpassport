@@ -1,0 +1,19 @@
+{
+  "name": "TailPassport — Peace Of Mind For Pet Owners",
+  "short_name": "TailPassport",
+  "description": "Smart QR Pet Passports, Health & Care Vault, and Lost Pet Recovery tools.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF7F2",
+  "theme_color": "#D96B52",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

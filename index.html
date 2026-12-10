@@ -4204,8 +4204,9 @@
                 </div>
                 <p class="text-[11px] text-warmGray truncate">${co.co_owner_email}${co.co_owner_phone ? ` • ${co.co_owner_phone}` : ''}</p>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="copyCoOwnerInviteLink('${(co.co_owner_email || '').replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full bg-sand hover:bg-clay text-bark text-[11px] font-bold transition">📋 Copy Invite Link</button>
+              <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+                <button type="button" onclick="emailCoOwnerInvite('${(co.co_owner_email || '').replace(/'/g, "\\'")}', '${(co.co_owner_name || '').replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-[11px] font-extrabold transition">✉️ Email Invite</button>
+                <button type="button" onclick="copyCoOwnerInviteLink('${(co.co_owner_email || '').replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full bg-sand hover:bg-clay text-bark text-[11px] font-bold transition">📋 Copy Link</button>
                 <button type="button" onclick="removeCoOwner('${co.id}')" class="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition">Remove</button>
               </div>
             </div>
@@ -4240,6 +4241,26 @@
       const inviteUrl = `https://tailpassport.com/?invite=co-owner${email ? `&email=${encodeURIComponent(email)}` : ''}`;
       copyTextFallback(inviteUrl);
       showToast('Invite link copied! Text or email it to your 2nd pet owner.');
+    }
+
+    function emailCoOwnerInvite(email, name) {
+      const cleanEmail = (email || '').trim();
+      const inviteUrl = `https://tailpassport.com/?invite=co-owner${cleanEmail ? `&email=${encodeURIComponent(cleanEmail)}` : ''}`;
+      const ownerName = customerSession.name || 'Your partner';
+      const petNames = Object.values(PRESET_PETS).map(p => p.name).filter(Boolean).join(' & ') || 'our pet';
+      const subject = `${ownerName} invited you to TailPassport (${petNames})`;
+      const body = [
+        `Hi ${name || 'there'},`,
+        '',
+        `I added you as a 2nd Pet Owner on TailPassport so you have instant access to ${petNames}'s Smart Pet Passport, Health Vault, vet info, and Lost Pet recovery tools.`,
+        '',
+        `Tap here to accept your invite and sign in with this email (${cleanEmail}):`,
+        inviteUrl,
+        '',
+        `— ${ownerName}`
+      ].join('\n');
+      window.location.href = `mailto:${encodeURIComponent(cleanEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      showToast('Opening your email app with the invite ready to send!');
     }
 
     async function inviteCoOwner(e) {

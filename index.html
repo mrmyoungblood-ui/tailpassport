@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TailPassport — Peace Of Mind For Pet Owners | TailPassport.com</title>
   <link rel="canonical" href="https://tailpassport.com/" />
+  <!-- PWA Manifest, Theme & App Icons -->
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#D96B52" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="TailPassport" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
   <meta name="description" content="TailPassport.com — Peace Of Mind For Pet Owners. Keep your pet's health records, emergency information, TailPassport Smart Pet Passport, and recovery tools all in one place." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://tailpassport.com/" />
@@ -3269,7 +3278,7 @@
 
       if (tabId === 'vault') { renderHealthVaultSummary(); renderVaultRecords(); renderVaultPetServices(); }
       if (tabId === 'emergency') loadOwnerPetSightings();
-      if (tabId === 'account') { renderAccountOrders(); renderAccountPetsList(); renderCoOwnerSection(); }
+      if (tabId === 'account') { renderAccountOrders(); renderAccountPetsList(); renderCoOwnerSection(); renderPwaInstallCard(); }
       if (tabId === 'admin') loadAdminDashboardData();
       renderLucideIcons();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -4098,6 +4107,9 @@
 
             <!-- 2nd Pet Owner (Co-Owner) Login Card -->
             <div id="accountCoOwnerSection" class="p-4 sm:p-5 rounded-2xl bg-linen border border-clay space-y-3 text-xs"></div>
+
+            <!-- Install TailPassport App (PWA) Card -->
+            <div id="accountPwaInstallCard" class="p-4 sm:p-5 rounded-2xl bg-linen border border-clay space-y-3 text-xs"></div>
           </div>
         </section>
 
@@ -4151,6 +4163,123 @@
       renderAccountOrders();
       renderAccountPetsList();
       renderCoOwnerSection();
+      renderPwaInstallCard();
+    }
+
+    // =========================================================
+    // PWA (PROGRESSIVE WEB APP) INSTALL & SERVICE WORKER ENGINE
+    // =========================================================
+    let deferredPwaPrompt = null;
+    let isPwaInstalled = false;
+
+    function checkIsRunningStandalonePwa() {
+      try {
+        return Boolean(
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true
+        );
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function renderPwaInstallCard() {
+      const card = document.getElementById('accountPwaInstallCard');
+      if (!card) return;
+
+      const standalone = isPwaInstalled || checkIsRunningStandalonePwa();
+      const ua = navigator.userAgent || '';
+      const isIos = /iPhone|iPad|iPod/i.test(ua);
+
+      if (standalone) {
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <p class="font-extrabold text-bark text-sm">📲 TailPassport App</p>
+                <span class="px-2.5 py-0.5 rounded-full bg-sage text-sageDark text-[10px] font-extrabold">✓ Installed</span>
+              </div>
+              <p class="text-[11px] text-warmGray">You’re running TailPassport as a full-screen app on this device.</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (deferredPwaPrompt) {
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-0.5 max-w-lg">
+              <div class="flex items-center gap-2 flex-wrap">
+                <p class="font-extrabold text-bark text-sm">📲 Install TailPassport App</p>
+                <span class="px-2.5 py-0.5 rounded-full bg-blush text-terracottaDark text-[10px] font-extrabold">1-Tap Install</span>
+              </div>
+              <p class="text-[11px] text-warmGray leading-relaxed">Add TailPassport to your home screen or desktop for instant 1-tap access to your pet’s Smart Passport, Health Vault, and Emergency SOS.</p>
+            </div>
+            <button type="button" onclick="triggerPwaInstall()" class="px-4 py-2.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold shadow-xs transition shrink-0">
+              📲 Install App
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      card.innerHTML = `
+        <div class="space-y-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <p class="font-extrabold text-bark text-sm">📲 Add TailPassport to Your Home Screen</p>
+            <span class="px-2.5 py-0.5 rounded-full bg-sand text-bark text-[10px] font-extrabold">No App Store Needed</span>
+          </div>
+          <p class="text-[11px] text-warmGray leading-relaxed">
+            ${isIos
+              ? 'On iPhone or iPad: tap the <strong>Share</strong> button (<span class="font-mono">⬆️</span>) at the bottom of Safari, then tap <strong>Add to Home Screen</strong>.'
+              : 'Install TailPassport right from your browser: click the <strong>Install icon</strong> in your browser address bar (or open the browser menu <strong>⋮ → Install TailPassport / Add to Home Screen</strong>).'}
+          </p>
+        </div>
+      `;
+    }
+
+    async function triggerPwaInstall() {
+      if (!deferredPwaPrompt) {
+        showToast('Use your browser menu → Install App / Add to Home Screen.');
+        return;
+      }
+      try {
+        deferredPwaPrompt.prompt();
+        const choice = await deferredPwaPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          isPwaInstalled = true;
+          showToast('🎉 Installing TailPassport to your device!');
+        }
+        deferredPwaPrompt = null;
+        renderPwaInstallCard();
+      } catch (err) {
+        console.warn('PWA install prompt note:', err);
+      }
+    }
+
+    function initPwaSupport() {
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPwaPrompt = e;
+        renderPwaInstallCard();
+      });
+
+      window.addEventListener('appinstalled', () => {
+        isPwaInstalled = true;
+        deferredPwaPrompt = null;
+        renderPwaInstallCard();
+        showToast('✓ TailPassport App installed on your device!');
+      });
+
+      try {
+        const isSecureOrigin = window.location.protocol === 'https:' || window.location.hostname === 'localhost';
+        if ('serviceWorker' in navigator && isSecureOrigin) {
+          navigator.serviceWorker.register('/sw.js').catch((err) => {
+            console.warn('Service worker registration note:', err);
+          });
+        }
+      } catch (err) {}
     }
 
     function renderCoOwnerSection() {
@@ -5397,6 +5526,7 @@
       syncPetToHub();
       updateAuthUIState();
       initSupabaseAuthListener();
+      initPwaSupport();
     };
   </script>
 </body>

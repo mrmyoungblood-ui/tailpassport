@@ -2192,7 +2192,7 @@
 
     function buildPublicPassportUrl(code) {
       const cleanCode = (code || 'TP-48291').trim().toUpperCase();
-      return `https://tailpassport.com/pet/${cleanCode}`;
+      return `https://tailpassport.com/?pet=${cleanCode}`;
     }
 
     function extractDialablePhone(text) {
@@ -2956,7 +2956,7 @@
         if (photoEl) photoEl.src = pet.photo;
         if (nameEl) nameEl.textContent = pet.name;
         if (idEl) idEl.textContent = pet.passportId;
-        if (urlEl) urlEl.textContent = `https://tailpassport.com/pet/${pet.passportId}`;
+        if (urlEl) urlEl.textContent = buildPublicPassportUrl(pet.passportId);
         renderQrSvg('obSuccessQrBox', pet.passportId);
       }
       renderLucideIcons();
@@ -3276,7 +3276,7 @@
       setText('homeAuthStatusPill', liveSupabaseUser ? '● Cloud Synced • Live Account' : '● Demo Mode • Cloud Ready');
       setImg('homePetPhoto', p.photo);
 
-      const url = `https://tailpassport.com/pet/${p.passportId}`;
+      const url = buildPublicPassportUrl(p.passportId);
       setText('passportUrlDisplay', url);
       setText('passportIdBadge', p.passportId);
       setImg('passportPetPhoto', p.photo);
@@ -3818,7 +3818,7 @@
       const reward = pet.reward_amount || lostPetReward || '';
       const privacy = pet.privacy_mode || pet.privacyMode || passportPrivacyMode || 'public';
 
-      setText('scanRouteUrlDisplay', `tailpassport.com/pet/${code}`);
+      setText('scanRouteUrlDisplay', `tailpassport.com/?pet=${code}`);
       setImg('scanRoutePetPhoto', photo);
       setText('scanRoutePassportId', code);
       setText('scanRoutePetName', name);
@@ -3876,7 +3876,7 @@
       if (backBtn) backBtn.textContent = enteredScanDirectly ? '← TailPassport.com' : '← Back to App';
 
       const urlDisplay = document.getElementById('scanRouteUrlDisplay');
-      if (urlDisplay) urlDisplay.textContent = `tailpassport.com/pet/${targetCode}`;
+      if (urlDisplay) urlDisplay.textContent = `tailpassport.com/?pet=${targetCode}`;
 
       // If previewing from inside the app without a direct URL code, use activePetData immediately
       if (!isDirectVisit && activePetData && activePetData.passportId.toUpperCase() === targetCode) {
@@ -4520,14 +4520,14 @@
       setText('flyerLastSeen', lostPetLastSeen || 'Local Neighborhood');
       setText('flyerMedical', `${p.allergies} • ${p.careNotes}`);
       setText('flyerContactPhone', p.emergencyContact);
-      setText('flyerPassportUrl', `tailpassport.com/pet/${p.passportId}`);
+      setText('flyerPassportUrl', `tailpassport.com/?pet=${p.passportId}`);
       renderQrSvg('flyerQrBox', p.passportId);
       document.getElementById('lostFlyerModal')?.classList.remove('hidden');
       renderLucideIcons();
     }
     function closeLostFlyerModal() { document.getElementById('lostFlyerModal')?.classList.add('hidden'); }
     function copyLostAlertText() {
-      copyTextFallback(`🚨 LOST PET: ${activePetData.name} (${activePetData.breed}). Passport & Contact: https://tailpassport.com/pet/${activePetData.passportId}`);
+      copyTextFallback(`🚨 LOST PET: ${activePetData.name} (${activePetData.breed}). Passport & Contact: ${buildPublicPassportUrl(activePetData.passportId)}`);
       showToast('Lost pet alert post copied for Facebook & Nextdoor!');
     }
 

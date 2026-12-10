@@ -26,6 +26,8 @@
   <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   <!-- Supabase JS Client (Deferred so preview renders immediately) -->
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Real Scannable QR Code Generator (Zero-dependency SVG output) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -549,13 +551,32 @@
               <p id="scanRouteUrlDisplay" class="text-[10px] font-mono text-butter truncate mt-0.5">tailpassport.com/pet/TP-48291</p>
             </div>
           </div>
-          <button onclick="exitPublicScanRoute()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-extrabold transition shrink-0">
+          <button id="scanRouteBackBtn" onclick="exitPublicScanRoute()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-extrabold transition shrink-0">
             ← Back to App
           </button>
         </div>
       </header>
 
       <div class="max-w-xl mx-auto px-4 pt-5 space-y-4">
+        <!-- Loading State for Live Supabase Lookup -->
+        <div id="scanRouteLoadingCard" class="hidden warm-card rounded-[28px] p-8 text-center space-y-3">
+          <div class="w-10 h-10 rounded-full border-4 border-clay border-t-terracotta animate-spin mx-auto"></div>
+          <p class="font-serif text-lg font-bold text-bark">Looking up TailPassport...</p>
+          <p id="scanRouteLoadingCode" class="text-xs font-mono text-warmGray">Checking live cloud registry</p>
+        </div>
+
+        <!-- Not Found State -->
+        <div id="scanRouteNotFoundCard" class="hidden warm-card rounded-[28px] p-7 text-center space-y-4 border-2 border-clay">
+          <span class="text-4xl block">🐾</span>
+          <div class="space-y-1">
+            <h2 class="font-serif text-2xl font-bold text-bark">Passport Not Found</h2>
+            <p id="scanRouteNotFoundMsg" class="text-xs text-warmGray leading-relaxed">We couldn't find an active TailPassport matching that ID. Double-check the code on the tag or try scanning again.</p>
+          </div>
+          <button onclick="exitPublicScanRoute()" class="px-5 py-2.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold transition">
+            Visit TailPassport.com →
+          </button>
+        </div>
+
         <!-- Dynamic Lost Pet Emergency Banner (Shown when Lost Alert is Active) -->
         <div id="scanRouteLostBanner" class="hidden rounded-[24px] bg-rose-600 text-white p-4 sm:p-5 shadow-lg space-y-2">
           <div class="flex items-center justify-between gap-2">
@@ -567,7 +588,7 @@
         </div>
 
         <!-- Pet Identity & Immediate Contact Card -->
-        <div class="warm-card rounded-[28px] overflow-hidden border-2 border-terracotta/30">
+        <div id="scanRoutePassportCard" class="warm-card rounded-[28px] overflow-hidden border-2 border-terracotta/30">
           <div class="p-5 sm:p-6 space-y-4">
             <div class="flex items-center gap-4">
               <img id="scanRoutePetPhoto" src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=300&q=80" alt="Pet Portrait" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-terracotta shrink-0" />
@@ -617,15 +638,15 @@
                 <span class="font-bold text-warmGray shrink-0">📞 Primary Contact</span>
                 <span id="scanRouteEmergency" class="font-extrabold text-bark text-right">Michael Mitchell • (512) 555-0199</span>
               </div>
-              <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div id="scanRouteVetRow" class="px-3.5 py-2.5 flex items-center justify-between gap-2">
                 <span class="font-bold text-warmGray shrink-0">🏥 Veterinarian</span>
                 <span id="scanRouteVet" class="font-extrabold text-bark text-right">Oakridge Animal Clinic • (512) 555-0142</span>
               </div>
-              <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div id="scanRouteMicrochipRow" class="px-3.5 py-2.5 flex items-center justify-between gap-2">
                 <span class="font-bold text-warmGray shrink-0">📡 Microchip ID</span>
                 <span id="scanRouteMicrochip" class="font-mono font-bold text-bark text-right">985-112-0048291</span>
               </div>
-              <div class="px-3.5 py-2.5">
+              <div id="scanRouteNotesRow" class="px-3.5 py-2.5">
                 <span class="font-bold text-warmGray block mb-0.5">📝 Important Care Instructions</span>
                 <p id="scanRouteNotes" class="font-semibold text-bark leading-relaxed">Only salmon-based treats. Keep cool in warm weather.</p>
               </div>
@@ -2166,6 +2187,32 @@
     let liveSupabaseUser = null;
     let isLiveAdmin = false;
     let livePetUuidMap = {};
+    let activeScannedPet = null;
+    let enteredScanDirectly = false;
+
+    function buildPublicPassportUrl(code) {
+      const cleanCode = (code || 'TP-48291').trim().toUpperCase();
+      return `https://tailpassport.com/pet/${cleanCode}`;
+    }
+
+    function extractDialablePhone(text) {
+      if (!text) return '';
+      const digits = String(text).replace(/[^\d+]/g, '');
+      return digits.length >= 7 ? digits : '';
+    }
+
+    function detectPassportCodeFromUrl() {
+      try {
+        const pathMatch = window.location.pathname.match(/\/pet\/(TP-[A-Za-z0-9_-]+)/i);
+        if (pathMatch && pathMatch[1]) return pathMatch[1].toUpperCase();
+        const params = new URLSearchParams(window.location.search);
+        const queryPet = params.get('pet');
+        if (queryPet && /^TP-/i.test(queryPet.trim())) return queryPet.trim().toUpperCase();
+        const hashMatch = window.location.hash.match(/pet\/(TP-[A-Za-z0-9_-]+)/i);
+        if (hashMatch && hashMatch[1]) return hashMatch[1].toUpperCase();
+      } catch (e) {}
+      return null;
+    }
 
     function updateAuthUIState() {
       const isSignedInLive = Boolean(liveSupabaseUser);
@@ -3101,6 +3148,23 @@
     function renderQrSvg(containerId, code) {
       const box = document.getElementById(containerId);
       if (!box) return;
+      const passportUrl = buildPublicPassportUrl(code);
+      try {
+        if (typeof window.qrcode === 'function') {
+          const qr = window.qrcode(0, 'M');
+          qr.addData(passportUrl);
+          qr.make();
+          box.innerHTML = qr.createSvgTag({ scalable: true, margin: 1 });
+          const svg = box.querySelector('svg');
+          if (svg) {
+            svg.setAttribute('class', 'w-full h-full');
+            svg.setAttribute('aria-label', `Scannable TailPassport QR Code for ${code}`);
+          }
+          return;
+        }
+      } catch (err) {
+        console.warn('QR SVG generator fallback:', err);
+      }
       const seed = (code || 'TP-48291').split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
       let cells = '';
       for (let r = 0; r < 9; r++) {
@@ -3189,7 +3253,7 @@
       if (bc && crumbs[tabId]) bc.textContent = crumbs[tabId];
 
       if (tabId === 'vault') { renderHealthVaultSummary(); renderVaultRecords(); renderVaultPetServices(); }
-      if (tabId === 'emergency') renderSightingsLog();
+      if (tabId === 'emergency') loadOwnerPetSightings();
       if (tabId === 'account') { renderAccountOrders(); renderAccountPetsList(); }
       if (tabId === 'admin') loadAdminDashboardData();
       renderLucideIcons();
@@ -3656,8 +3720,9 @@
     // =========================================================
     // PASSPORT SHARING, PRIVACY & PUBLIC QR SCAN ROUTE
     // =========================================================
-    function setPassportPrivacy(mode) {
+    async function setPassportPrivacy(mode) {
       passportPrivacyMode = mode;
+      if (activePetData) activePetData.privacyMode = mode;
       ['public', 'limited', 'emergency'].forEach(m => {
         const btn = document.getElementById(`privacy-${m}`);
         if (btn) {
@@ -3668,6 +3733,14 @@
       });
       const badge = document.getElementById('passportPrivacyBadge');
       if (badge) badge.textContent = `${mode.charAt(0).toUpperCase() + mode.slice(1)} Scan Mode`;
+      const sb = getSupabaseClient();
+      const petUuid = activePetData && (activePetData.dbId || livePetUuidMap[activePetData.id]);
+      if (sb && liveSupabaseUser && petUuid) {
+        try {
+          const { error } = await sb.from('pets').update({ privacy_mode: mode }).eq('id', petUuid);
+          if (error) showToast(`⚠️ Privacy cloud sync: ${error.message}`);
+        } catch (err) {}
+      }
       showToast(`Smart Passport privacy set to ${mode.toUpperCase()}`);
     }
 
@@ -3683,7 +3756,7 @@
     }
 
     function copyPassportUrl() {
-      const url = `https://tailpassport.com/pet/${activePetData.passportId}`;
+      const url = buildPublicPassportUrl(activePetData.passportId);
       copyTextFallback(url);
       showToast(`Copied ${url}`);
     }
@@ -3722,48 +3795,214 @@
       document.getElementById('publicQrModal')?.classList.add('hidden');
     }
 
-    function openPublicScanRoute() {
-      const p = activePetData;
+    function populatePublicScanCard(pet) {
       const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       const setImg = (id, v) => { const el = document.getElementById(id); if (el) el.src = v; };
-      setText('scanRouteUrlDisplay', `tailpassport.com/pet/${p.passportId}`);
-      setImg('scanRoutePetPhoto', p.photo);
-      setText('scanRoutePassportId', p.passportId);
-      setText('scanRoutePetName', p.name);
-      setText('scanRoutePetMeta', [p.breed, p.age, p.weight].filter(Boolean).join(' • '));
-      setText('scanRouteAllergies', p.allergies);
-      setText('scanRouteMeds', p.medications);
-      setText('scanRouteVaccines', p.vaccines);
-      setText('scanRouteEmergency', p.emergencyContact);
-      setText('scanRouteVet', `${p.vetName} ${p.vetPhone || ''}`.trim());
-      setText('scanRouteMicrochip', p.microchip);
-      setText('scanRouteNotes', p.careNotes);
-      document.getElementById('scanRouteLostBanner')?.classList.toggle('hidden', !isLostPetActive);
+      const code = pet.passport_code || pet.passportId || 'TP-48291';
+      const photo = pet.photo_url || pet.photo || 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=400&q=80';
+      const name = pet.name || 'Pet';
+      const breed = pet.breed && pet.breed !== 'Not added yet' ? pet.breed : '';
+      const age = pet.age && pet.age !== 'Not added yet' ? pet.age : '';
+      const weight = pet.weight && pet.weight !== 'Not added yet' ? pet.weight : '';
+      const allergies = pet.allergies || 'None Listed';
+      const meds = pet.medications || 'None Listed';
+      const vaccines = pet.vaccines_status || pet.vaccines || 'On File';
+      const emergency = pet.emergency_contact || pet.emergencyContact || 'Contact via TailPassport';
+      const vetName = pet.vet_name || pet.vetName || '';
+      const vetPhone = pet.vet_phone || pet.vetPhone || '';
+      const vetDisplay = [vetName, vetPhone].filter(v => v && v !== 'Not added yet').join(' • ') || 'Not listed';
+      const microchip = pet.microchip_id || pet.microchip || 'Not listed';
+      const careNotes = pet.care_notes || pet.careNotes || 'No special care instructions listed.';
+      const isLost = typeof pet.is_lost === 'boolean' ? pet.is_lost : isLostPetActive;
+      const lastSeen = pet.last_seen_location || lostPetLastSeen || 'Nearby neighborhood';
+      const reward = pet.reward_amount || lostPetReward || '';
+      const privacy = pet.privacy_mode || pet.privacyMode || passportPrivacyMode || 'public';
+
+      setText('scanRouteUrlDisplay', `tailpassport.com/pet/${code}`);
+      setImg('scanRoutePetPhoto', photo);
+      setText('scanRoutePassportId', code);
+      setText('scanRoutePetName', name);
+      setText('scanRoutePetMeta', [breed, age, weight].filter(Boolean).join(' • ') || 'Verified TailPassport Companion');
+      setText('scanRouteAllergies', allergies);
+      setText('scanRouteMeds', meds);
+      setText('scanRouteVaccines', vaccines);
+      setText('scanRouteEmergency', emergency);
+      setText('scanRouteVet', vetDisplay);
+      setText('scanRouteMicrochip', microchip);
+      setText('scanRouteNotes', careNotes);
+
+      // Wire 1-tap Call Owner button to real phone number
+      const callBtn = document.getElementById('scanRouteCallBtn');
+      const dialNum = extractDialablePhone(emergency) || extractDialablePhone(vetPhone);
+      if (callBtn) {
+        if (dialNum) {
+          callBtn.href = `tel:${dialNum}`;
+          callBtn.classList.remove('opacity-60', 'pointer-events-none');
+          callBtn.innerHTML = '<span>📞 Call Owner Immediately</span>';
+        } else {
+          callBtn.href = '#';
+          callBtn.classList.add('opacity-60', 'pointer-events-none');
+          callBtn.innerHTML = '<span>📞 Phone Not Listed</span>';
+        }
+      }
+
+      // Respect privacy mode unless pet is actively marked Lost
+      const isLimited = privacy === 'limited' && !isLost;
+      document.getElementById('scanRouteMicrochipRow')?.classList.toggle('hidden', isLimited);
+      document.getElementById('scanRouteVetRow')?.classList.toggle('hidden', isLimited);
+
+      // Show Lost Pet Alert banner if active
+      const lostBanner = document.getElementById('scanRouteLostBanner');
+      if (lostBanner) lostBanner.classList.toggle('hidden', !isLost);
+      setText('scanRouteRewardBadge', reward ? `REWARD: ${reward}` : 'PLEASE HELP');
+      setText('scanRouteLastSeenText', `Last seen near ${lastSeen}. Please call or share my GPS location below.`);
+
+      document.getElementById('scanRouteLoadingCard')?.classList.add('hidden');
+      document.getElementById('scanRouteNotFoundCard')?.classList.add('hidden');
+      document.getElementById('scanRoutePassportCard')?.classList.remove('hidden');
+      renderLucideIcons();
+    }
+
+    async function openPublicScanRoute(passportCode, isDirectVisit) {
+      enteredScanDirectly = Boolean(isDirectVisit);
+      const targetCode = (passportCode || (activePetData && activePetData.passportId) || 'TP-48291').trim().toUpperCase();
+
+      document.getElementById('landingExperience')?.classList.add('hidden');
+      document.getElementById('onboardingExperience')?.classList.add('hidden');
       document.getElementById('demoAppExperience')?.classList.add('hidden');
       document.getElementById('publicScanRouteExperience')?.classList.remove('hidden');
+
+      const backBtn = document.getElementById('scanRouteBackBtn');
+      if (backBtn) backBtn.textContent = enteredScanDirectly ? '← TailPassport.com' : '← Back to App';
+
+      const urlDisplay = document.getElementById('scanRouteUrlDisplay');
+      if (urlDisplay) urlDisplay.textContent = `tailpassport.com/pet/${targetCode}`;
+
+      // If previewing from inside the app without a direct URL code, use activePetData immediately
+      if (!isDirectVisit && activePetData && activePetData.passportId.toUpperCase() === targetCode) {
+        activeScannedPet = Object.assign({}, activePetData);
+        populatePublicScanCard(activeScannedPet);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      // Direct public QR scan: show loading state & query Supabase live
+      document.getElementById('scanRouteLostBanner')?.classList.add('hidden');
+      document.getElementById('scanRoutePassportCard')?.classList.add('hidden');
+      document.getElementById('scanRouteNotFoundCard')?.classList.add('hidden');
+      document.getElementById('scanRouteLoadingCard')?.classList.remove('hidden');
+      const loadCodeEl = document.getElementById('scanRouteLoadingCode');
+      if (loadCodeEl) loadCodeEl.textContent = `Searching registry for ${targetCode}...`;
+
+      const sb = getSupabaseClient();
+      if (sb) {
+        try {
+          const { data: petRow, error } = await sb
+            .from('pets')
+            .select('*')
+            .ilike('passport_code', targetCode)
+            .maybeSingle();
+
+          if (!error && petRow) {
+            activeScannedPet = petRow;
+            populatePublicScanCard(petRow);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+        } catch (err) {
+          console.warn('Public passport lookup note:', err);
+        }
+      }
+
+      // Fallback for sample demo passports (Minnie TP-48291 / Leo TP-11387)
+      const demoMatch = Object.values(DEFAULT_DEMO_PETS).find(p => p.passportId.toUpperCase() === targetCode);
+      if (demoMatch) {
+        activeScannedPet = Object.assign({}, demoMatch);
+        populatePublicScanCard(activeScannedPet);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      // Not found
+      activeScannedPet = null;
+      document.getElementById('scanRouteLoadingCard')?.classList.add('hidden');
+      document.getElementById('scanRouteNotFoundCard')?.classList.remove('hidden');
+      const nfMsg = document.getElementById('scanRouteNotFoundMsg');
+      if (nfMsg) nfMsg.textContent = `No active TailPassport was found for "${targetCode}". Please verify the code engraved on the Smart Tag.`;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function exitPublicScanRoute() {
       document.getElementById('publicScanRouteExperience')?.classList.add('hidden');
-      document.getElementById('demoAppExperience')?.classList.remove('hidden');
+      if (enteredScanDirectly) {
+        enteredScanDirectly = false;
+        try { window.history.replaceState({}, '', '/'); } catch (e) {}
+        document.getElementById('landingExperience')?.classList.remove('hidden');
+      } else {
+        document.getElementById('demoAppExperience')?.classList.remove('hidden');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function savePublicSightingToCloud(locationText, notes, reporter, lat, lng) {
+      const targetPet = activeScannedPet || activePetData;
+      const petUuid = targetPet && (targetPet.id && targetPet.id.length > 20 ? targetPet.id : (targetPet.dbId || livePetUuidMap[targetPet.id]));
+      const sb = getSupabaseClient();
+      if (sb && petUuid) {
+        try {
+          const { error } = await sb.from('pet_sightings').insert({
+            pet_id: petUuid,
+            location_text: locationText,
+            latitude: typeof lat === 'number' ? lat : null,
+            longitude: typeof lng === 'number' ? lng : null,
+            notes: notes || null,
+            reporter_contact: reporter || 'Good Samaritan'
+          });
+          if (error) console.warn('Sighting insert note:', error);
+        } catch (err) {
+          console.warn('Sighting cloud sync note:', err);
+        }
+      }
     }
 
     function shareFinderLocationPin() {
-      petSightingsLog.unshift({
-        time: 'Just now',
-        location: 'GPS Pin Shared via Smart Tag Scan',
-        notes: `Finder tapped Share GPS Location for ${activePetData.name}.`,
-        reporter: 'Anonymous Good Samaritan'
-      });
-      renderSightingsLog();
-      showToast('📍 GPS Location sent to owner!');
+      const petName = (activeScannedPet && activeScannedPet.name) || (activePetData && activePetData.name) || 'this pet';
+      const recordPin = async (locLabel, lat, lng) => {
+        petSightingsLog.unshift({
+          time: 'Just now',
+          location: locLabel,
+          notes: `Finder tapped Share GPS Location for ${petName}.`,
+          reporter: 'Good Samaritan (Smart Tag Scan)'
+        });
+        await savePublicSightingToCloud(locLabel, `Live GPS pin shared via Smart Tag scan for ${petName}`, 'Good Samaritan (Smart Tag Scan)', lat, lng);
+        renderSightingsLog();
+        showToast('📍 GPS Location sent to owner!');
+      };
+
+      if (navigator.geolocation) {
+        showToast('Getting your GPS coordinates...');
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const lat = Number(pos.coords.latitude.toFixed(5));
+            const lng = Number(pos.coords.longitude.toFixed(5));
+            recordPin(`GPS Pin (${lat}, ${lng})`, lat, lng);
+          },
+          () => recordPin('Approximate Location Shared via Smart Tag Scan', null, null),
+          { timeout: 6000 }
+        );
+      } else {
+        recordPin('Location Pin Shared via Smart Tag Scan', null, null);
+      }
     }
 
     // =========================================================
-    // SECONDARY TABS (EMERGENCY, ACCOUNT & ADMIN)
+    // SECONDARY TABS (EMERGENCY, ACCOUNT & LIVE ADMIN PORTAL)
     // =========================================================
     let secondaryTabsMounted = false;
+    const adminDashboardData = { profiles: [], pets: [], tagOrders: [], sightings: [] };
+    let adminSearchQuery = '';
+    let pendingAdminDeletePet = null;
+
     function ensureSecondaryTabsMounted() {
       if (secondaryTabsMounted) return;
       const main = document.getElementById('mainContentColumn');
@@ -3836,54 +4075,45 @@
           </div>
         </section>
 
-        <!-- TAB 6: ADMIN COMMAND CENTER -->
+        <!-- TAB 6: LIVE ADMIN COMMAND CENTER -->
         <section id="tab-admin" class="hidden space-y-5">
-          <div class="warm-card rounded-[28px] sm:rounded-[32px] p-5 sm:p-7 space-y-6">
+          <div class="warm-card rounded-[28px] sm:rounded-[32px] p-5 sm:p-7 space-y-6 border-2 border-bark/20">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-butter bg-bark px-2.5 py-1 rounded-full">Live Operations • Admin Locked</span>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-butter bg-bark px-2.5 py-1 rounded-full">Live Supabase Operations</span>
                 <h2 class="font-serif text-2xl font-bold text-bark mt-1.5">TailPassport Admin Command Center</h2>
-                <p id="adminSyncSubtitle" class="text-[11px] text-warmGray mt-0.5">Connected to live Supabase Cloud</p>
               </div>
-              <div class="flex items-center gap-2">
-                <button onclick="exportAdminTagOrdersCsv()" class="px-3.5 py-2 rounded-full bg-sand hover:bg-clay text-bark text-xs font-extrabold transition">⬇️ Export Tags CSV</button>
-                <button onclick="loadAdminDashboardData()" class="px-3.5 py-2 rounded-full bg-bark hover:opacity-90 text-white text-xs font-extrabold transition">↻ Refresh Live Data</button>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="loadAdminDashboardData()" class="px-3.5 py-2 rounded-full bg-sand hover:bg-clay text-bark text-xs font-extrabold transition">↻ Refresh</button>
+                <button onclick="exportAdminTagOrdersCsv()" class="px-3.5 py-2 rounded-full bg-bark hover:opacity-90 text-white text-xs font-extrabold transition">⬇ Export Tags CSV</button>
               </div>
             </div>
 
-            <!-- Live KPI Snapshot -->
-            <div id="adminKpiGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs"></div>
+            <!-- Live KPI Cards -->
+            <div id="adminKpiGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs"></div>
 
             <!-- Smart Tag Fulfillment Queue -->
-            <div class="pt-4 border-t border-clay space-y-3">
+            <div class="space-y-3 pt-2 border-t border-clay">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 class="font-serif text-lg font-bold text-bark">🏷️ Smart Tag Fulfillment Queue</h3>
-                  <p class="text-[11px] text-warmGray">Update production/shipping status and attach USPS tracking numbers directly to customer accounts.</p>
-                </div>
+                <h3 class="font-serif text-lg font-bold text-bark">🏷️ Smart Tag Fulfillment Queue</h3>
+                <span class="text-[11px] text-warmGray">Update status &amp; USPS tracking live</span>
               </div>
               <div id="adminQueueList" class="space-y-2.5 text-xs"></div>
             </div>
 
-            <!-- Member & Pet Directory -->
-            <div class="pt-4 border-t border-clay space-y-3">
+            <!-- Searchable Member & Pet Directory -->
+            <div class="space-y-3 pt-2 border-t border-clay">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 class="font-serif text-lg font-bold text-bark">👥 Members &amp; Pet Profiles</h3>
-                  <p class="text-[11px] text-warmGray">Search members, override subscription tiers, or remove pet profiles.</p>
-                </div>
-                <input id="adminMemberSearchInput" type="search" oninput="handleAdminSearchInput(this.value)" placeholder="Search name, email, pet or TP-ID..." class="w-full sm:w-64 px-3.5 py-2 rounded-full bg-linen border border-clay text-xs font-semibold text-bark" />
+                <h3 class="font-serif text-lg font-bold text-bark">👥 Members &amp; Pet Profiles</h3>
+                <input id="adminSearchInput" type="search" oninput="adminSearchQuery = this.value.trim().toLowerCase(); renderAdminMembersList();" placeholder="Search name, email, pet, TP-ID..." class="px-3.5 py-2 rounded-full bg-linen border border-clay text-xs font-semibold text-bark w-full sm:w-64" />
               </div>
-              <div id="adminMembersList" class="space-y-3 text-xs"></div>
+              <div id="adminMembersList" class="space-y-2.5 text-xs"></div>
             </div>
 
-            <!-- Active Lost Pets & Recent Sightings Monitor -->
-            <div class="pt-4 border-t border-clay space-y-3">
-              <div>
-                <h3 class="font-serif text-lg font-bold text-bark">🚨 Active Lost Pet &amp; Sightings Monitor</h3>
-                <p class="text-[11px] text-warmGray">Real-time view of any pet marked Lost across TailPassport.com.</p>
-              </div>
-              <div id="adminLostPetsList" class="space-y-2.5 text-xs"></div>
+            <!-- Active Lost Pet Monitor -->
+            <div class="space-y-3 pt-2 border-t border-clay">
+              <h3 class="font-serif text-lg font-bold text-bark">🚨 Active Lost Pet Alerts</h3>
+              <div id="adminLostPetsList" class="space-y-2 text-xs"></div>
             </div>
           </div>
         </section>
@@ -3894,7 +4124,30 @@
       renderSightingsLog();
       renderAccountOrders();
       renderAccountPetsList();
-      if (isLiveAdmin) loadAdminDashboardData();
+    }
+
+    async function loadAdminDashboardData() {
+      if (!isLiveAdmin) return;
+      const sb = getSupabaseClient();
+      if (!sb) return;
+      try {
+        const [profRes, petRes, ordRes, sightRes] = await Promise.all([
+          sb.from('profiles').select('*').order('created_at', { ascending: false }),
+          sb.from('pets').select('*').order('created_at', { ascending: false }),
+          sb.from('tag_orders').select('*').order('created_at', { ascending: false }),
+          sb.from('pet_sightings').select('*').order('created_at', { ascending: false })
+        ]);
+        adminDashboardData.profiles = profRes.data || [];
+        adminDashboardData.pets = petRes.data || [];
+        adminDashboardData.tagOrders = ordRes.data || [];
+        adminDashboardData.sightings = sightRes.data || [];
+      } catch (err) {
+        showToast(`⚠️ Admin load note: ${err.message || 'Check RLS policies'}`);
+      }
+      renderAdminKpis();
+      renderAdminQueue();
+      renderAdminMembersList();
+      renderAdminLostPets();
     }
 
     async function toggleLostPetAlert() {
@@ -3910,54 +4163,41 @@
       const petUuid = activePetData && (activePetData.dbId || livePetUuidMap[activePetData.id]);
       if (sb && liveSupabaseUser && petUuid) {
         try {
-          await sb.from('pets').update({
-            is_lost: isLostPetActive,
-            last_seen_location: lostPetLastSeen || null,
-            reward_amount: lostPetReward || null
-          }).eq('id', petUuid);
-        } catch (err) {
-          console.warn('Lost pet cloud sync note:', err);
-        }
+          await sb.from('pets').update({ is_lost: isLostPetActive }).eq('id', petUuid);
+        } catch (err) {}
       }
       showToast(isLostPetActive ? `🚨 Lost Pet Alert ACTIVE for ${activePetData.name}!` : `❤️ Lost Pet Alert deactivated for ${activePetData.name}.`);
     }
+
     async function orderNewSmartTag() {
       const sb = getSupabaseClient();
       const petUuid = activePetData && (activePetData.dbId || livePetUuidMap[activePetData.id]);
-      const tagTier = customerSession.plan === 'annual' ? 'Personalized TailPassport Smart Tag' : 'Standard TailPassport Smart Tag';
       const newOrder = {
         id: `ORD-${Math.floor(1000 + Math.random() * 8999)}`,
         petName: activePetData.name,
         passportId: activePetData.passportId,
-        tagType: tagTier,
+        tagType: 'Personalized TailPassport Smart Tag',
         status: 'Processing',
         tracking: 'Pending USPS Label',
         orderDate: 'Today'
       };
-
       if (sb && liveSupabaseUser && petUuid) {
         try {
           const { data, error } = await sb.from('tag_orders').insert({
             owner_id: liveSupabaseUser.id,
             pet_id: petUuid,
             passport_code: activePetData.passportId,
-            tag_tier: tagTier,
+            tag_tier: newOrder.tagType,
             engraving_name: activePetData.name,
-            shipping_address: customerSession.address || 'Address pending — contact owner',
-            status: 'Processing',
-            tracking_number: ''
+            shipping_address: customerSession.address || 'Shipping address pending',
+            status: 'Processing'
           }).select().single();
-          if (error) {
-            showToast(`⚠️ Tag order cloud issue: ${error.message}`);
-          } else if (data) {
-            newOrder.id = data.id.slice(0, 8).toUpperCase();
+          if (!error && data) {
+            newOrder.id = `ORD-${data.id.slice(0, 8).toUpperCase()}`;
             newOrder.dbId = data.id;
           }
-        } catch (err) {
-          console.warn('Tag order cloud save note:', err);
-        }
+        } catch (err) {}
       }
-
       customerTagOrders.unshift(newOrder);
       renderAccountOrders();
       if (isLiveAdmin) loadAdminDashboardData();
@@ -3989,55 +4229,46 @@
       `).join('');
     }
 
-    // =========================================================
-    // LIVE SUPABASE ADMIN COMMAND CENTER ENGINE
-    // =========================================================
-    let adminDashboardData = { profiles: [], pets: [], tagOrders: [], sightings: [] };
-    let adminSearchQuery = '';
-    let pendingAdminDeletePet = null;
-
-    function handleAdminSearchInput(val) {
-      adminSearchQuery = (val || '').trim().toLowerCase();
-      renderAdminMembersList();
+    async function submitPetSighting(e) {
+      e.preventDefault();
+      const loc = document.getElementById('sightingLocationInput').value.trim();
+      const notes = document.getElementById('sightingNotesInput').value.trim();
+      const reporter = document.getElementById('sightingReporterInput').value.trim() || 'Community Member';
+      petSightingsLog.unshift({
+        time: 'Just now',
+        location: loc,
+        notes,
+        reporter
+      });
+      await savePublicSightingToCloud(loc, notes, reporter, null, null);
+      e.target.reset();
+      closeReportSightingModal();
+      renderSightingsLog();
+      showToast('📍 Sighting logged and owner notified!');
     }
 
-    async function loadAdminDashboardData() {
-      if (!isLiveAdmin) return;
+    async function loadOwnerPetSightings() {
       const sb = getSupabaseClient();
-      const subtitle = document.getElementById('adminSyncSubtitle');
-      if (subtitle) subtitle.textContent = 'Syncing live data from Supabase...';
-      if (!sb) return;
-
-      try {
-        const [profRes, petsRes, ordersRes, sightRes] = await Promise.all([
-          sb.from('profiles').select('*'),
-          sb.from('pets').select('*'),
-          sb.from('tag_orders').select('*'),
-          sb.from('pet_sightings').select('*')
-        ]);
-
-        if (profRes.error) showToast(`⚠️ Admin profiles load: ${profRes.error.message}`);
-        if (petsRes.error) showToast(`⚠️ Admin pets load: ${petsRes.error.message}`);
-        if (ordersRes.error) showToast(`⚠️ Admin orders load: ${ordersRes.error.message}`);
-
-        adminDashboardData.profiles = (profRes.data || []).sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
-        adminDashboardData.pets = (petsRes.data || []).sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
-        adminDashboardData.tagOrders = (ordersRes.data || []).sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
-        adminDashboardData.sightings = (sightRes.data || []).sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
-
-        if (subtitle) subtitle.textContent = `Live Supabase Cloud • Last synced ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-        renderAdminDashboard();
-      } catch (err) {
-        console.warn('Admin load error:', err);
-        if (subtitle) subtitle.textContent = 'Could not load admin data — check Supabase Admin SQL policies.';
+      const petUuid = activePetData && (activePetData.dbId || livePetUuidMap[activePetData.id]);
+      if (sb && liveSupabaseUser && petUuid) {
+        try {
+          const { data } = await sb.from('pet_sightings').select('*').eq('pet_id', petUuid).order('created_at', { ascending: false });
+          if (Array.isArray(data)) {
+            petSightingsLog.length = 0;
+            data.forEach(s => {
+              petSightingsLog.push({
+                time: s.created_at ? new Date(s.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Recent',
+                location: s.location_text || 'Shared Location',
+                notes: s.notes || '',
+                reporter: s.reporter_contact || 'Community Member'
+              });
+            });
+          }
+        } catch (err) {
+          console.warn('Owner sightings fetch note:', err);
+        }
       }
-    }
-
-    function renderAdminDashboard() {
-      renderAdminKpis();
-      renderAdminQueue();
-      renderAdminMembersList();
-      renderAdminLostPets();
+      renderSightingsLog();
     }
 
     function renderAdminKpis() {
@@ -4302,19 +4533,6 @@
 
     function openReportSightingModal() { document.getElementById('reportSightingModal')?.classList.remove('hidden'); }
     function closeReportSightingModal() { document.getElementById('reportSightingModal')?.classList.add('hidden'); }
-    function submitPetSighting(e) {
-      e.preventDefault();
-      petSightingsLog.unshift({
-        time: 'Just now',
-        location: document.getElementById('sightingLocationInput').value.trim(),
-        notes: document.getElementById('sightingNotesInput').value.trim(),
-        reporter: document.getElementById('sightingReporterInput').value.trim() || 'Community Member'
-      });
-      e.target.reset();
-      closeReportSightingModal();
-      renderSightingsLog();
-      showToast('📍 Sighting logged and owner notified!');
-    }
 
     function renderSightingsLog() {
       const box = document.getElementById('sightingsLogContainer');
@@ -4857,6 +5075,13 @@
     }
 
     function initSupabaseAuthListener() {
+      const directCode = detectPassportCodeFromUrl();
+      if (directCode) {
+        initialRouteHandled = true;
+        openPublicScanRoute(directCode, true);
+        return;
+      }
+
       const sb = getSupabaseClient();
       if (!sb) return;
       sb.auth.getSession().then(({ data }) => {

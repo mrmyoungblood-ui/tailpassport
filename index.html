@@ -2087,6 +2087,19 @@
         <button onclick="setAuthMode('reset')" id="auth-tab-reset" class="py-1.5 rounded-full text-warmGray hover:text-bark transition">Reset Password</button>
       </div>
 
+      <!-- Selected Plan Selector / Banner inside Auth Modal -->
+      <div id="authPlanBanner" class="p-3 rounded-2xl bg-blush/45 border border-terracotta/30 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-terracottaDark">Selected Plan</span>
+          <span id="authSelectedPlanBadge" class="text-[11px] font-extrabold text-bark">Free Starter ($0)</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 text-[11px] font-extrabold">
+          <button type="button" onclick="selectAuthPlanTier('free')" id="authPlanOpt-free" class="py-1.5 px-2 rounded-xl bg-bark text-white text-center transition">Free ($0)</button>
+          <button type="button" onclick="selectAuthPlanTier('monthly')" id="authPlanOpt-monthly" class="py-1.5 px-2 rounded-xl bg-white border border-clay text-bark text-center hover:border-terracotta transition">$7.99/mo</button>
+          <button type="button" onclick="selectAuthPlanTier('annual')" id="authPlanOpt-annual" class="py-1.5 px-2 rounded-xl bg-white border border-clay text-bark text-center hover:border-terracotta transition">$79/yr ★</button>
+        </div>
+      </div>
+
       <div id="authErrorBanner" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold leading-relaxed"></div>
 
       <button type="button" onclick="handleGoogleSignIn()" id="googleOAuthBtn" class="w-full py-3 px-4 rounded-2xl bg-white border-2 border-clay hover:border-bark text-bark text-xs font-extrabold flex items-center justify-center gap-2.5 shadow-xs transition">
@@ -2198,8 +2211,8 @@
       const targetPlan = planTier === 'annual' ? 'annual' : 'monthly';
       if (!liveSupabaseUser) {
         pendingCheckoutPlan = targetPlan;
+        try { window.localStorage.setItem('tp_pending_checkout_plan', targetPlan); } catch (e) {}
         openAuthModal('signup');
-        showToast('Create your free TailPassport account first—we’ll open Stripe checkout right after!');
         return;
       }
       const checkoutUrl = buildStripeCheckoutUrl(targetPlan);
@@ -2211,26 +2224,82 @@
       window.location.href = checkoutUrl;
     }
 
+    function selectAuthPlanTier(tier) {
+      pendingCheckoutPlan = (tier === 'monthly' || tier === 'annual') ? tier : null;
+      try {
+        if (pendingCheckoutPlan) window.localStorage.setItem('tp_pending_checkout_plan', pendingCheckoutPlan);
+        else window.localStorage.removeItem('tp_pending_checkout_plan');
+      } catch (e) {}
+      updateAuthPlanUI();
+    }
+
+    function updateAuthPlanUI() {
+      const activePlan = pendingCheckoutPlan || 'free';
+      const badge = document.getElementById('authSelectedPlanBadge');
+      const submit = document.getElementById('authSubmitBtn');
+      const banner = document.getElementById('authPlanBanner');
+
+      if (banner) banner.classList.toggle('hidden', authMode === 'reset');
+
+      ['free', 'monthly', 'annual'].forEach(t => {
+        const btn = document.getElementById(`authPlanOpt-${t}`);
+        if (btn) {
+          btn.className = t === activePlan
+            ? 'py-1.5 px-2 rounded-xl bg-terracotta text-white text-center shadow-xs transition'
+            : 'py-1.5 px-2 rounded-xl bg-white border border-clay text-bark text-center hover:border-terracotta transition';
+        }
+      });
+
+      if (badge) {
+        badge.textContent = activePlan === 'annual'
+          ? 'Premium Annual ($79/yr) • Step 1: Account → Step 2: Stripe'
+          : activePlan === 'monthly'
+            ? 'Premium Monthly ($7.99/mo) • Step 1: Account → Step 2: Stripe'
+            : 'Free Starter ($0)';
+      }
+
+      if (submit && authMode !== 'reset') {
+        if (activePlan === 'annual') {
+          submit.textContent = authMode === 'signup'
+            ? 'Create Account & Continue to Annual ($79/yr) →'
+            : 'Sign In & Continue to Annual ($79/yr) →';
+        } else if (activePlan === 'monthly') {
+          submit.textContent = authMode === 'signup'
+            ? 'Create Account & Continue to Monthly ($7.99/mo) →'
+            : 'Sign In & Continue to Monthly ($7.99/mo) →';
+        } else {
+          submit.textContent = authMode === 'signup'
+            ? 'Create Free Account →'
+            : 'Sign In to Customer Portal →';
+        }
+      }
+    }
+
     async function handleStripeCheckoutReturn(user) {
+      if (!user) return;
       try {
         const params = new URLSearchParams(window.location.search);
-        const status = params.get('checkout');
-        const plan = params.get('plan');
-        if (status === 'success' && (plan === 'monthly' || plan === 'annual')) {
-          customerSession.plan = plan;
-          customerSession.planLabel = plan === 'annual' ? 'TailPassport+ Annual ($79/yr)' : 'TailPassport+ Monthly ($7.99/mo)';
-          const sb = getSupabaseClient();
-          if (sb && user) {
-            await sb.from('profiles').update({ plan_tier: plan }).eq('id', user.id);
-          }
-          try { window.history.replaceState({}, '', window.location.pathname || '/'); } catch (e) {}
-          showToast(`🎉 Welcome to TailPassport Premium (${plan === 'annual' ? 'Annual' : 'Monthly'})! 2nd Pet Owner Login is unlocked.`);
-        } else if (status === 'cancel') {
-          try { window.history.replaceState({}, '', window.location.pathname || '/'); } catch (e) {}
-          showToast('Checkout canceled — no charge was made.');
+        if (params.get('checkout') !== 'success') return;
+        const planParam = params.get('plan');
+        const upgradedPlan = planParam === 'annual' ? 'annual' : 'monthly';
+        customerSession.plan = upgradedPlan;
+        const sb = getSupabaseClient();
+        if (sb) {
+          await sb.from('profiles').upsert({
+            id: user.id,
+            email: user.email,
+            plan_tier: upgradedPlan
+          }, { onConflict: 'id' });
         }
+        try {
+          params.delete('checkout');
+          params.delete('plan');
+          const cleanSearch = params.toString();
+          window.history.replaceState({}, '', window.location.pathname + (cleanSearch ? `?${cleanSearch}` : ''));
+        } catch (e) {}
+        showToast(`🎉 Welcome to TailPassport Premium (${upgradedPlan === 'annual' ? '$79/yr' : '$7.99/mo'})! 2nd Pet Owner Login is now unlocked.`);
       } catch (err) {
-        console.warn('Stripe return check note:', err);
+        console.warn('Stripe checkout return note:', err);
       }
     }
 
@@ -3365,7 +3434,6 @@
       renderHealthVaultSummary();
       renderVaultRecords();
       renderVaultPetServices();
-      renderAccountMembershipCard();
       renderAccountPetsList();
       renderLucideIcons();
     }
@@ -3475,9 +3543,7 @@
         let gearPick = {
           badge: 'Comfort & Everyday Gear',
           title: weightNum >= 50 ? 'Orthopedic Memory Foam Dog Bed (Large)' : 'No-Pull Padded Comfort Harness',
-          why: weightNum >= 50
-            ? `Cushions joints and hips for ${name} after walks and playtime.`
-            : `Even chest support with a sturdy D-ring for ${name}’s TailPassport Smart Tag.`,
+          why: weightNum >= 50 ? `Cushions joints and hips for ${name} after walks and playtime.` : `Even chest support with a sturdy D-ring for ${name}’s TailPassport Smart Tag.`,
           query: weightNum >= 50 ? 'Orthopedic Memory Foam Dog Bed Large' : 'Ruffwear No Pull Dog Harness'
         };
         const matchedGearKey = gearList.find(item => gearCatalog[item]);
@@ -5240,8 +5306,15 @@
       document.getElementById('authPasswordField')?.classList.toggle('hidden', mode === 'reset');
       const title = document.getElementById('authModalTitle');
       const submit = document.getElementById('authSubmitBtn');
-      if (title) title.textContent = mode === 'signup' ? 'Create Your TailPassport' : mode === 'reset' ? 'Reset Your Password' : 'Sign In to TailPassport';
-      if (submit) submit.textContent = mode === 'signup' ? 'Create Free Account →' : mode === 'reset' ? 'Send Reset Link →' : 'Sign In to Customer Portal →';
+      const activePlan = pendingCheckoutPlan || 'free';
+      if (title) {
+        if (mode === 'reset') title.textContent = 'Reset Your Password';
+        else if (activePlan === 'annual') title.textContent = 'Get TailPassport Premium Annual';
+        else if (activePlan === 'monthly') title.textContent = 'Start TailPassport Premium';
+        else title.textContent = mode === 'signup' ? 'Create Your TailPassport' : 'Sign In to TailPassport';
+      }
+      if (submit && mode === 'reset') submit.textContent = 'Send Reset Link →';
+      updateAuthPlanUI();
     }
 
     async function handleGoogleSignIn() {
@@ -5402,12 +5475,20 @@
 
           await handleStripeCheckoutReturn(user);
 
+          if (!pendingCheckoutPlan) {
+            try {
+              const savedPlan = window.localStorage.getItem('tp_pending_checkout_plan');
+              if (savedPlan === 'monthly' || savedPlan === 'annual') pendingCheckoutPlan = savedPlan;
+            } catch (e) {}
+          }
+
           if (pendingCheckoutPlan) {
             const targetPlan = pendingCheckoutPlan;
             pendingCheckoutPlan = null;
+            try { window.localStorage.removeItem('tp_pending_checkout_plan'); } catch (e) {}
             const checkoutUrl = buildStripeCheckoutUrl(targetPlan);
             if (checkoutUrl) {
-              showToast('Account created! Opening Stripe checkout...');
+              showToast('Opening Stripe checkout...');
               window.location.href = checkoutUrl;
               return;
             }

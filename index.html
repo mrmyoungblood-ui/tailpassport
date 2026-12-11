@@ -370,7 +370,7 @@
           </button>
         </div>
 
-        <!-- Dedicated Compact Smart QR Passport System Card (No Extra Image) -->
+        <!-- Dedicated Compact Smart QR Passport System Card -->
         <div id="landingSmartTags" class="warm-card rounded-[32px] p-6 sm:p-8 space-y-6">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-clay pb-5">
             <div>
@@ -475,7 +475,7 @@
                 </div>
               </div>
             </div>
-            <button onclick="openAuthModal('signup')" class="w-full py-3 rounded-full bg-bark hover:opacity-90 text-white text-xs font-extrabold transition">
+            <button onclick="startStripeCheckout('monthly')" class="w-full py-3 rounded-full bg-bark hover:opacity-90 text-white text-xs font-extrabold transition">
               Start Premium
             </button>
           </div>
@@ -510,7 +510,7 @@
                 </div>
               </div>
             </div>
-            <button onclick="openAuthModal('signup')" class="w-full py-3 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold shadow-sm transition">
+            <button onclick="startStripeCheckout('annual')" class="w-full py-3 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold shadow-sm transition">
               Get Annual Plan
             </button>
           </div>
@@ -567,14 +567,12 @@
       </header>
 
       <div class="max-w-xl mx-auto px-4 pt-5 space-y-4">
-        <!-- Loading State for Live Supabase Lookup -->
         <div id="scanRouteLoadingCard" class="hidden warm-card rounded-[28px] p-8 text-center space-y-3">
           <div class="w-10 h-10 rounded-full border-4 border-clay border-t-terracotta animate-spin mx-auto"></div>
           <p class="font-serif text-lg font-bold text-bark">Looking up TailPassport...</p>
           <p id="scanRouteLoadingCode" class="text-xs font-mono text-warmGray">Checking live cloud registry</p>
         </div>
 
-        <!-- Not Found State -->
         <div id="scanRouteNotFoundCard" class="hidden warm-card rounded-[28px] p-7 text-center space-y-4 border-2 border-clay">
           <span class="text-4xl block">🐾</span>
           <div class="space-y-1">
@@ -586,7 +584,6 @@
           </button>
         </div>
 
-        <!-- Dynamic Lost Pet Emergency Banner (Shown when Lost Alert is Active) -->
         <div id="scanRouteLostBanner" class="hidden rounded-[24px] bg-rose-600 text-white p-4 sm:p-5 shadow-lg space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="px-2.5 py-0.5 rounded-full bg-white text-rose-700 text-[10px] font-extrabold uppercase tracking-wider">🚨 Active Lost Pet Alert</span>
@@ -596,7 +593,6 @@
           <p id="scanRouteLastSeenText" class="text-xs text-white/95">Last seen near South Congress &amp; Elizabeth St, Austin, TX. Please call or share my location below.</p>
         </div>
 
-        <!-- Pet Identity & Immediate Contact Card -->
         <div id="scanRoutePassportCard" class="warm-card rounded-[28px] overflow-hidden border-2 border-terracotta/30">
           <div class="p-5 sm:p-6 space-y-4">
             <div class="flex items-center gap-4">
@@ -611,7 +607,6 @@
               </div>
             </div>
 
-            <!-- 1-Tap Finder Action Buttons -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
               <a id="scanRouteCallBtn" href="tel:5125550199" class="py-3.5 px-4 rounded-2xl bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold text-center shadow-sm transition flex items-center justify-center gap-2">
                 <span>📞 Call Owner Immediately</span>
@@ -625,7 +620,6 @@
               <span>👀 Report a Sighting / Leave Message for Owner</span>
             </button>
 
-            <!-- Critical Medical & Care Strip -->
             <div class="grid grid-cols-3 gap-2">
               <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200">
                 <p class="text-[9px] font-extrabold uppercase text-rose-700">Allergies</p>
@@ -641,7 +635,6 @@
               </div>
             </div>
 
-            <!-- Emergency Contacts & Vet Directory -->
             <div class="rounded-2xl bg-linen border border-clay divide-y divide-clay/70 text-xs">
               <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
                 <span class="font-bold text-warmGray shrink-0">📞 Primary Contact</span>
@@ -671,10 +664,9 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- 9-STEP CONVERSATIONAL TAILPASSPORT ONBOARDING             -->
+    <!-- 13-STEP CONVERSATIONAL TAILPASSPORT ONBOARDING            -->
     <!-- ========================================================= -->
     <div id="onboardingExperience" class="hidden min-h-screen bg-linen pb-16">
-      <!-- Calm Onboarding Top Header -->
       <header class="sticky top-0 z-30 bg-linen/95 backdrop-blur-md border-b border-clay">
         <div class="max-w-2xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -699,7 +691,6 @@
       </header>
 
       <div class="max-w-2xl mx-auto px-4 pt-6 sm:pt-8 space-y-5">
-        <!-- Progress Header & Live Mini Passport Chip -->
         <div class="space-y-2.5">
           <div class="flex items-center justify-between gap-2 text-xs">
             <span id="obStepCounter" class="font-extrabold text-terracotta uppercase tracking-wider text-[11px]">Step 1 of 13 • Owner Profile</span>
@@ -710,7 +701,6 @@
           </div>
         </div>
 
-        <!-- Main Conversational Step Card -->
         <div class="warm-card rounded-[28px] sm:rounded-[32px] p-5 sm:p-8 space-y-6">
           <!-- STEP 1: OWNER PROFILE -->
           <div id="obStep-1" class="space-y-5">
@@ -1076,7 +1066,6 @@
                   <button type="button" onclick="selectObGearHelp('No Thanks')" id="obGearHelp-No Thanks" class="py-2.5 px-3 rounded-xl bg-white border border-clay text-bark font-bold hover:border-terracotta transition">No Thanks</button>
                 </div>
 
-                <!-- Conditional: Recommend Products Priority -->
                 <div id="obGearPriorityBox" class="hidden pt-3 border-t border-clay space-y-2">
                   <p class="font-extrabold text-terracottaDark">What matters most?</p>
                   <div class="flex flex-wrap gap-2">
@@ -1088,7 +1077,6 @@
                   </div>
                 </div>
 
-                <!-- Conditional: Monitor Prices Alerts -->
                 <div id="obGearMonitorBox" class="hidden pt-3 border-t border-clay space-y-2">
                   <p class="font-extrabold text-sageDark">Choose the concierge alerts you'd like:</p>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1224,13 +1212,12 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- MEMBER APP DEMO                                           -->
+    <!-- MEMBER APP DEMO / LIVE DASHBOARD                          -->
     <!-- ========================================================= -->
     <div id="demoAppExperience" class="hidden min-h-screen pb-24 lg:pb-12">
       <!-- Top Sticky Header -->
       <header class="sticky top-0 z-30 bg-linen/95 backdrop-blur-md border-b border-clay">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-1.5">
-          <!-- Brand Mark (Links back to Main Landing Page) -->
           <button onclick="returnToLandingPage()" class="flex items-center gap-2 text-left min-w-0 shrink hover:opacity-85 transition" title="Back to TailPassport Landing Page">
             <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl bg-terracotta text-white flex items-center justify-center shadow-sm shrink-0">
               <i data-lucide="paw-print" class="w-4 h-4 sm:w-5 sm:h-5"></i>
@@ -1241,27 +1228,22 @@
             </div>
           </button>
 
-          <!-- Right Action Controls -->
           <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-            <!-- Sticky Back to Main Dashboard Pill (Shown on sub-views) -->
             <button onclick="switchTab('home')" id="headerBackToHomeBtn" class="hidden h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-full bg-bark hover:opacity-90 text-white text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 shadow-xs transition active:scale-95" title="Back to Main Dashboard">
               <i data-lucide="arrow-left" class="w-3.5 h-3.5 shrink-0"></i>
               <span>Back</span>
             </button>
 
-            <!-- Customer Account / Auth Status Pill -->
             <button onclick="openAuthOrAccount()" id="headerAccountBtn" class="h-8 sm:h-9 px-2 sm:px-3.5 rounded-full bg-white hover:bg-sand text-bark text-xs font-extrabold flex items-center justify-center gap-1.5 border border-clay shadow-xs transition" title="Account, Billing & Sign In">
               <span id="headerUserAvatar" class="w-5 h-5 rounded-full bg-sage text-sageDark text-[10px] font-black flex items-center justify-center shrink-0">SM</span>
               <span id="headerUserName" class="hidden md:inline max-w-[96px] truncate">Sarah M.</span>
             </button>
 
-            <!-- Sign Out Pill -->
             <button onclick="handleSignOut()" id="headerSignOutBtn" class="h-8 sm:h-9 px-2.5 sm:px-3 rounded-full bg-white hover:bg-rose-50 text-rose-700 border border-clay hover:border-rose-300 text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 transition" title="Sign Out of TailPassport">
               <i data-lucide="log-out" class="w-3.5 h-3.5 shrink-0"></i>
               <span class="hidden sm:inline">Sign Out</span>
             </button>
 
-            <!-- Fixed 1-Tap Emergency SOS Pill -->
             <button onclick="switchTab('emergency')" class="h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[11px] sm:text-xs font-extrabold tracking-wide flex items-center justify-center gap-1 shadow-md shadow-rose-600/25 transition active:scale-95">
               <i data-lucide="siren" class="w-3.5 h-3.5 shrink-0"></i>
               <span>SOS</span>
@@ -1331,7 +1313,7 @@
 
         <!-- Main Tab Content Column -->
         <main id="mainContentColumn" class="lg:col-span-9 space-y-4 sm:space-y-6 min-w-0">
-          <!-- Contextual Back-to-Dashboard Bar (Shown on all sub-views) -->
+          <!-- Contextual Back-to-Dashboard Bar -->
           <div id="subViewBackBar" class="hidden flex items-center justify-between gap-2">
             <button onclick="switchTab('home')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-clay hover:border-terracotta hover:bg-sand text-bark text-xs font-extrabold shadow-xs transition active:scale-95">
               <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-terracotta shrink-0"></i>
@@ -1365,7 +1347,6 @@
 
           <!-- ==================== TAB 1: HOME DASHBOARD ==================== -->
           <section id="tab-home" class="space-y-4 sm:space-y-6">
-            <!-- Gentle Resume Onboarding Banner (Shown if user exited onboarding early) -->
             <div id="onboardingResumeBanner" class="hidden warm-card rounded-[24px] p-4 bg-blush/50 border-terracotta/30 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="text-xl shrink-0">🐾</span>
@@ -1502,15 +1483,12 @@
                   <button onclick="openPetProfileWizard('edit', 3)" class="px-3 py-1 rounded-full bg-sand hover:bg-clay text-bark text-xs font-extrabold transition">Update Gear →</button>
                 </div>
               </div>
-              <div id="tailoredPantryGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-                <!-- Populated dynamically by renderTailoredPantryPicks() -->
-              </div>
+              <div id="tailoredPantryGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
             </div>
           </section>
 
           <!-- ==================== TAB 2: SMART PET PASSPORT ==================== -->
           <section id="tab-passport" class="hidden space-y-5">
-            <!-- Wallet-Style Smart Pet Passport Card -->
             <div class="warm-card rounded-[28px] sm:rounded-[32px] overflow-hidden border-2 border-terracotta/30">
               <div class="bg-bark text-white px-5 py-4 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -1631,7 +1609,6 @@
                 </div>
               </div>
 
-              <!-- Tag Front/Back Preview -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div class="p-3.5 rounded-2xl bg-linen border border-clay flex items-center justify-between">
                   <div>
@@ -1649,7 +1626,6 @@
                 </div>
               </div>
 
-              <!-- Membership & Tag Plans -->
               <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
                 <div class="p-3.5 rounded-2xl bg-linen border border-clay space-y-1">
                   <div class="flex items-center justify-between">
@@ -1687,12 +1663,8 @@
                 <button onclick="openAddRecordModal()" class="px-4 py-2 rounded-full bg-terracotta text-white text-xs font-extrabold shadow-xs hover:bg-terracottaDark transition">+ Add Health Record</button>
               </div>
 
-              <!-- Dynamic 4-Card Health, Diet, Meds & Grooming Summary -->
-              <div id="vaultSummaryCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                <!-- Populated dynamically by renderHealthVaultSummary() -->
-              </div>
+              <div id="vaultSummaryCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"></div>
 
-              <!-- Dynamic Saved Records & Reminders Feed -->
               <div class="pt-3 border-t border-clay space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
@@ -1709,7 +1681,6 @@
                 <div id="vaultRecordsList" class="space-y-2.5"></div>
               </div>
 
-              <!-- Pet Services & Local Care Providers (Dynamic for Real Users vs. Demo) -->
               <div class="pt-4 border-t border-clay space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
@@ -1718,9 +1689,7 @@
                     <p id="vaultServicesSubtitle" class="text-[11px] text-warmGray">Your saved vet, groomer, and local care options.</p>
                   </div>
                 </div>
-                <div id="vaultPetServicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <!-- Populated dynamically by renderVaultPetServices() -->
-                </div>
+                <div id="vaultPetServicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
               </div>
             </div>
           </section>
@@ -1913,7 +1882,6 @@
         </button>
       </div>
 
-      <!-- 3-Step Progress Indicator -->
       <div class="grid grid-cols-3 gap-1.5 text-[11px] font-extrabold">
         <button type="button" onclick="setPetWizardStep(1)" id="wizStepTab-1" class="py-2 px-2 rounded-xl bg-bark text-white text-center transition">1. Identity</button>
         <button type="button" onclick="setPetWizardStep(2)" id="wizStepTab-2" class="py-2 px-2 rounded-xl bg-sand text-warmGray text-center transition">2. Health &amp; Vet</button>
@@ -1921,7 +1889,6 @@
       </div>
 
       <form id="petProfileWizardForm" onsubmit="savePetProfileWizard(event)" class="space-y-4 text-xs">
-        <!-- STEP 1: Identity & Portrait -->
         <div id="wizStepPanel-1" class="space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -1969,7 +1936,6 @@
           </div>
         </div>
 
-        <!-- STEP 2: Health, Allergies & Emergency Contacts -->
         <div id="wizStepPanel-2" class="hidden space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -2003,7 +1969,6 @@
           </div>
         </div>
 
-        <!-- STEP 3: Daily Diet, Gear & Special Care Notes -->
         <div id="wizStepPanel-3" class="hidden space-y-3">
           <div>
             <label class="block font-bold text-warmGray mb-1">Current Daily Food</label>
@@ -2032,7 +1997,6 @@
           </div>
         </div>
 
-        <!-- Wizard Navigation Footer -->
         <div class="pt-2 border-t border-clay flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <button type="button" id="wizBackBtn" onclick="stepPetWizard(-1)" class="px-4 py-2.5 rounded-full bg-sand hover:bg-clay text-bark font-bold hidden">← Back</button>
@@ -2165,6 +2129,16 @@
     const SUPABASE_URL = 'https://bdqrjapuvsmdpnndxvwg.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_LpFGbOaEIlq-eb-6uaMFyA_Ay51eYGb';
 
+    // =========================================================
+    // STRIPE PAYMENT LINKS CONFIGURATION (Sandbox / Test Mode)
+    // =========================================================
+    const STRIPE_CONFIG = {
+      mode: 'test',
+      monthlyLink: 'https://buy.stripe.com/test_5kQ28s71weN09WxfeZaMU00',
+      annualLink: 'https://buy.stripe.com/test_dRmfZi1Hc34ic4FfeZaMU01',
+      portalLink: ''
+    };
+
     const memoryAuthStorage = {};
     const safeAuthStorage = {
       getItem: (key) => {
@@ -2200,10 +2174,69 @@
     let enteredScanDirectly = false;
     let sharedHouseholdInfo = null;
     let householdCoOwners = [];
+    let pendingCheckoutPlan = null;
+
+    function buildStripeCheckoutUrl(planTier) {
+      const baseUrl = planTier === 'annual' ? STRIPE_CONFIG.annualLink : STRIPE_CONFIG.monthlyLink;
+      if (!baseUrl) return '';
+      try {
+        const url = new URL(baseUrl);
+        if (liveSupabaseUser && liveSupabaseUser.id) {
+          url.searchParams.set('client_reference_id', liveSupabaseUser.id);
+        }
+        const email = (liveSupabaseUser && liveSupabaseUser.email) || customerSession.email || '';
+        if (email && email !== 'sarah.mitchell@example.com') {
+          url.searchParams.set('prefilled_email', email);
+        }
+        return url.toString();
+      } catch (e) {
+        return baseUrl;
+      }
+    }
+
+    function startStripeCheckout(planTier) {
+      const targetPlan = planTier === 'annual' ? 'annual' : 'monthly';
+      if (!liveSupabaseUser) {
+        pendingCheckoutPlan = targetPlan;
+        openAuthModal('signup');
+        showToast('Create your free TailPassport account first—we’ll open Stripe checkout right after!');
+        return;
+      }
+      const checkoutUrl = buildStripeCheckoutUrl(targetPlan);
+      if (!checkoutUrl) {
+        showToast('Stripe checkout link not configured yet.');
+        return;
+      }
+      showToast('Redirecting to secure Stripe checkout...');
+      window.location.href = checkoutUrl;
+    }
+
+    async function handleStripeCheckoutReturn(user) {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const status = params.get('checkout');
+        const plan = params.get('plan');
+        if (status === 'success' && (plan === 'monthly' || plan === 'annual')) {
+          customerSession.plan = plan;
+          customerSession.planLabel = plan === 'annual' ? 'TailPassport+ Annual ($79/yr)' : 'TailPassport+ Monthly ($7.99/mo)';
+          const sb = getSupabaseClient();
+          if (sb && user) {
+            await sb.from('profiles').update({ plan_tier: plan }).eq('id', user.id);
+          }
+          try { window.history.replaceState({}, '', window.location.pathname || '/'); } catch (e) {}
+          showToast(`🎉 Welcome to TailPassport Premium (${plan === 'annual' ? 'Annual' : 'Monthly'})! 2nd Pet Owner Login is unlocked.`);
+        } else if (status === 'cancel') {
+          try { window.history.replaceState({}, '', window.location.pathname || '/'); } catch (e) {}
+          showToast('Checkout canceled — no charge was made.');
+        }
+      } catch (err) {
+        console.warn('Stripe return check note:', err);
+      }
+    }
 
     function canManageCoOwners() {
-      if (!liveSupabaseUser) return true; // Previewable in Demo Mode
-      if (sharedHouseholdInfo) return false; // Billing & invites managed by Primary Owner
+      if (!liveSupabaseUser) return true;
+      if (sharedHouseholdInfo) return false;
       return Boolean(isLiveAdmin || customerSession.plan === 'monthly' || customerSession.plan === 'annual');
     }
 
@@ -3278,7 +3311,7 @@
 
       if (tabId === 'vault') { renderHealthVaultSummary(); renderVaultRecords(); renderVaultPetServices(); }
       if (tabId === 'emergency') loadOwnerPetSightings();
-      if (tabId === 'account') { renderAccountOrders(); renderAccountPetsList(); renderCoOwnerSection(); renderPwaInstallCard(); }
+      if (tabId === 'account') { renderAccountMembershipCard(); renderAccountOrders(); renderAccountPetsList(); renderCoOwnerSection(); renderPwaInstallCard(); }
       if (tabId === 'admin') loadAdminDashboardData();
       renderLucideIcons();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3332,6 +3365,7 @@
       renderHealthVaultSummary();
       renderVaultRecords();
       renderVaultPetServices();
+      renderAccountMembershipCard();
       renderAccountPetsList();
       renderLucideIcons();
     }
@@ -3423,86 +3457,19 @@
           : (onboardingState.gearItems || []);
 
         const gearCatalog = {
-          'GPS Tracker': {
-            badge: 'Concierge Gear Match',
-            title: 'Fi Series 3 Smart GPS Collar',
-            why: `Adds live GPS escape tracking alongside ${name}’s QR Smart Tag.`,
-            query: 'Fi Series 3 GPS Dog Collar'
-          },
-          'Car Seat': {
-            badge: 'Concierge Travel Match',
-            title: 'Crash-Tested Pet Car Booster & Seatbelt Tether',
-            why: `Keeps ${name} secure and comfortable on road trips and vet rides.`,
-            query: 'Crash Tested Dog Car Seat Harness'
-          },
-          'Travel Carrier': {
-            badge: 'Concierge Travel Match',
-            title: 'Airline-Approved Ventilated Soft Travel Carrier',
-            why: `Breathable, easy-carry travel kennel sized for ${name}.`,
-            query: 'Airline Approved Soft Pet Travel Carrier'
-          },
-          'Bed': {
-            badge: 'Concierge Comfort Match',
-            title: `Orthopedic Memory Foam Pet Bed (${sizeLabel})`,
-            why: `Supportive washable bolster bed to cushion ${name}’s joints after play.`,
-            query: `Orthopedic Memory Foam Dog Bed ${sizeLabel}`
-          },
-          'Crate': {
-            badge: 'Concierge Home Match',
-            title: `Double-Door Folding Wire Crate (${sizeLabel})`,
-            why: `Safe, cozy den space with removable tray sized for ${name}.`,
-            query: `MidWest Folding Metal Dog Crate ${sizeLabel}`
-          },
-          'Harness': {
-            badge: 'Concierge Walk Match',
-            title: 'No-Pull Padded Comfort Harness',
-            why: `Even chest support with a sturdy D-ring for ${name}’s TailPassport Smart Tag.`,
-            query: 'Ruffwear Front Range Dog Harness'
-          },
-          'Collar': {
-            badge: 'Concierge Walk Match',
-            title: 'Waterproof Reflective Everyday Collar',
-            why: `Durable, odor-resistant collar built to hold ${name}’s TailPassport Smart Tag.`,
-            query: 'Waterproof Reflective Dog Collar'
-          },
-          'Leash': {
-            badge: 'Concierge Walk Match',
-            title: 'Hands-Free Reflective Bungee Walking Leash',
-            why: `Shock-absorbing grip for smoother, safer daily walks with ${name}.`,
-            query: 'Reflective Padded Dog Leash 6ft'
-          },
-          'ID Tag': {
-            badge: 'TailPassport Smart Tag',
-            title: 'TailPassport Engraved QR Smart Tag',
-            why: `Links straight to ${name}’s live digital passport—order anytime in Account & Smart Tags.`,
-            query: 'Stainless Steel Quiet Dog ID Tag'
-          },
-          'Toys': {
-            badge: 'Concierge Play Match',
-            title: 'KONG Classic & Interactive Puzzle Enrichment Set',
-            why: `Durable mental stimulation and chew-safe playtime tailored for ${name}.`,
-            query: 'KONG Classic Dog Enrichment Toy'
-          },
-          'Feeding Bowls': {
-            badge: 'Concierge Mealtime Match',
-            title: 'Elevated Stainless Steel Slow-Feeder Bowl Set',
-            why: `Non-slip, dishwasher-safe bowls that support healthier digestion for ${name}.`,
-            query: 'Stainless Steel Slow Feeder Dog Bowl'
-          },
-          'Treats': {
-            badge: 'Concierge Treat Match',
-            title: hasChickenAllergy ? 'Single-Ingredient Freeze-Dried Wild Salmon Treats' : 'High-Value Soft Training Treats',
-            why: hasChickenAllergy
-              ? `100% chicken-free, single-ingredient rewards safe for ${name}’s allergy profile.`
-              : `Healthy, bite-sized rewards for training and everyday bonding with ${name}.`,
-            query: hasChickenAllergy ? 'Freeze Dried Salmon Dog Treats' : 'Healthy Dog Training Treats'
-          },
-          'Training Supplies': {
-            badge: 'Concierge Training Match',
-            title: 'Hands-Free Treat Pouch, Clicker & Long Training Lead',
-            why: `All-in-one recall and positive-reinforcement kit for ${name}.`,
-            query: 'Dog Training Treat Pouch Clicker Kit'
-          }
+          'GPS Tracker': { badge: 'Concierge Gear Match', title: 'Fi Series 3 Smart GPS Collar', why: `Adds live GPS escape tracking alongside ${name}’s QR Smart Tag.`, query: 'Fi Series 3 GPS Dog Collar' },
+          'Car Seat': { badge: 'Concierge Travel Match', title: 'Crash-Tested Pet Car Booster & Seatbelt Tether', why: `Keeps ${name} secure and comfortable on road trips and vet rides.`, query: 'Crash Tested Dog Car Seat Harness' },
+          'Travel Carrier': { badge: 'Concierge Travel Match', title: 'Airline-Approved Ventilated Soft Travel Carrier', why: `Breathable, easy-carry travel kennel sized for ${name}.`, query: 'Airline Approved Soft Pet Travel Carrier' },
+          'Bed': { badge: 'Concierge Comfort Match', title: `Orthopedic Memory Foam Pet Bed (${sizeLabel})`, why: `Supportive washable bolster bed to cushion ${name}’s joints after play.`, query: `Orthopedic Memory Foam Dog Bed ${sizeLabel}` },
+          'Crate': { badge: 'Concierge Home Match', title: `Double-Door Folding Wire Crate (${sizeLabel})`, why: `Safe, cozy den space with removable tray sized for ${name}.`, query: `MidWest Folding Metal Dog Crate ${sizeLabel}` },
+          'Harness': { badge: 'Concierge Walk Match', title: 'No-Pull Padded Comfort Harness', why: `Even chest support with a sturdy D-ring for ${name}’s TailPassport Smart Tag.`, query: 'Ruffwear Front Range Dog Harness' },
+          'Collar': { badge: 'Concierge Walk Match', title: 'Waterproof Reflective Everyday Collar', why: `Durable, odor-resistant collar built to hold ${name}’s TailPassport Smart Tag.`, query: 'Waterproof Reflective Dog Collar' },
+          'Leash': { badge: 'Concierge Walk Match', title: 'Hands-Free Reflective Bungee Walking Leash', why: `Shock-absorbing grip for smoother, safer daily walks with ${name}.`, query: 'Reflective Padded Dog Leash 6ft' },
+          'ID Tag': { badge: 'TailPassport Smart Tag', title: 'TailPassport Engraved QR Smart Tag', why: `Links straight to ${name}’s live digital passport—order anytime in Account & Smart Tags.`, query: 'Stainless Steel Quiet Dog ID Tag' },
+          'Toys': { badge: 'Concierge Play Match', title: 'KONG Classic & Interactive Puzzle Enrichment Set', why: `Durable mental stimulation and chew-safe playtime tailored for ${name}.`, query: 'KONG Classic Dog Enrichment Toy' },
+          'Feeding Bowls': { badge: 'Concierge Mealtime Match', title: 'Elevated Stainless Steel Slow-Feeder Bowl Set', why: `Non-slip, dishwasher-safe bowls that support healthier digestion for ${name}.`, query: 'Stainless Steel Slow Feeder Dog Bowl' },
+          'Treats': { badge: 'Concierge Treat Match', title: hasChickenAllergy ? 'Single-Ingredient Freeze-Dried Wild Salmon Treats' : 'High-Value Soft Training Treats', why: hasChickenAllergy ? `100% chicken-free, single-ingredient rewards safe for ${name}’s allergy profile.` : `Healthy, bite-sized rewards for training and everyday bonding with ${name}.`, query: hasChickenAllergy ? 'Freeze Dried Salmon Dog Treats' : 'Healthy Dog Training Treats' },
+          'Training Supplies': { badge: 'Concierge Training Match', title: 'Hands-Free Treat Pouch, Clicker & Long Training Lead', why: `All-in-one recall and positive-reinforcement kit for ${name}.`, query: 'Dog Training Treat Pouch Clicker Kit' }
         };
 
         let gearPick = {
@@ -3514,9 +3481,7 @@
           query: weightNum >= 50 ? 'Orthopedic Memory Foam Dog Bed Large' : 'Ruffwear No Pull Dog Harness'
         };
         const matchedGearKey = gearList.find(item => gearCatalog[item]);
-        if (matchedGearKey) {
-          gearPick = gearCatalog[matchedGearKey];
-        }
+        if (matchedGearKey) gearPick = gearCatalog[matchedGearKey];
 
         picks = [
           { badge: hasAllergy ? 'Allergy-Safe Match' : `${sizeLabel} Match`, title: food1Title, why: food1Why, query: food1Title },
@@ -3863,7 +3828,6 @@
       setText('scanRouteMicrochip', microchip);
       setText('scanRouteNotes', careNotes);
 
-      // Wire 1-tap Call Owner button to real phone number
       const callBtn = document.getElementById('scanRouteCallBtn');
       const dialNum = extractDialablePhone(emergency) || extractDialablePhone(vetPhone);
       if (callBtn) {
@@ -3878,12 +3842,10 @@
         }
       }
 
-      // Respect privacy mode unless pet is actively marked Lost
       const isLimited = privacy === 'limited' && !isLost;
       document.getElementById('scanRouteMicrochipRow')?.classList.toggle('hidden', isLimited);
       document.getElementById('scanRouteVetRow')?.classList.toggle('hidden', isLimited);
 
-      // Show Lost Pet Alert banner if active
       const lostBanner = document.getElementById('scanRouteLostBanner');
       if (lostBanner) lostBanner.classList.toggle('hidden', !isLost);
       setText('scanRouteRewardBadge', reward ? `REWARD: ${reward}` : 'PLEASE HELP');
@@ -3910,7 +3872,6 @@
       const urlDisplay = document.getElementById('scanRouteUrlDisplay');
       if (urlDisplay) urlDisplay.textContent = `tailpassport.com/?pet=${targetCode}`;
 
-      // If previewing from inside the app without a direct URL code, use activePetData immediately
       if (!isDirectVisit && activePetData && activePetData.passportId.toUpperCase() === targetCode) {
         activeScannedPet = Object.assign({}, activePetData);
         populatePublicScanCard(activeScannedPet);
@@ -3918,7 +3879,6 @@
         return;
       }
 
-      // Direct public QR scan: show loading state & query Supabase live
       document.getElementById('scanRouteLostBanner')?.classList.add('hidden');
       document.getElementById('scanRoutePassportCard')?.classList.add('hidden');
       document.getElementById('scanRouteNotFoundCard')?.classList.add('hidden');
@@ -3946,7 +3906,6 @@
         }
       }
 
-      // Fallback for sample demo passports (Minnie TP-48291 / Leo TP-11387)
       const demoMatch = Object.values(DEFAULT_DEMO_PETS).find(p => p.passportId.toUpperCase() === targetCode);
       if (demoMatch) {
         activeScannedPet = Object.assign({}, demoMatch);
@@ -3955,7 +3914,6 @@
         return;
       }
 
-      // Not found
       activeScannedPet = null;
       document.getElementById('scanRouteLoadingCard')?.classList.add('hidden');
       document.getElementById('scanRouteNotFoundCard')?.classList.remove('hidden');
@@ -4092,6 +4050,9 @@
               <button onclick="handleSignOut()" class="px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition">Sign Out</button>
             </div>
 
+            <!-- Membership & Stripe Billing Card -->
+            <div id="accountMembershipCard" class="p-4 sm:p-5 rounded-2xl bg-linen border border-clay space-y-3 text-xs"></div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
               <div class="p-4 rounded-2xl bg-linen border border-clay space-y-2">
                 <p class="font-extrabold text-bark text-sm">🏷️ Smart Tag Orders</p>
@@ -4160,10 +4121,87 @@
         main.appendChild(wrapper.firstElementChild);
       }
       renderSightingsLog();
+      renderAccountMembershipCard();
       renderAccountOrders();
       renderAccountPetsList();
       renderCoOwnerSection();
       renderPwaInstallCard();
+    }
+
+    function renderAccountMembershipCard() {
+      const box = document.getElementById('accountMembershipCard');
+      if (!box) return;
+
+      if (sharedHouseholdInfo) {
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="font-extrabold text-bark text-sm">👑 Household Membership</p>
+              <p class="text-[11px] text-warmGray mt-0.5">Covered under <strong>${sharedHouseholdInfo.primaryOwnerName}’s</strong> TailPassport Premium plan.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-sage text-sageDark text-[10px] font-extrabold uppercase">Active Co-Owner</span>
+          </div>
+        `;
+        return;
+      }
+
+      const plan = customerSession.plan || 'free';
+      const isPaid = plan === 'monthly' || plan === 'annual' || isLiveAdmin;
+      const planTitle = plan === 'annual'
+        ? 'TailPassport Premium Annual ($79/yr)'
+        : plan === 'monthly'
+          ? 'TailPassport Premium Monthly ($7.99/mo)'
+          : isLiveAdmin
+            ? 'TailPassport Admin Access'
+            : 'Free Starter Plan ($0)';
+
+      if (isPaid) {
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <p class="font-extrabold text-bark text-sm">👑 Membership &amp; Billing</p>
+                <span class="px-2.5 py-0.5 rounded-full bg-sage text-sageDark text-[10px] font-extrabold uppercase">Active</span>
+                ${STRIPE_CONFIG.mode === 'test' ? '<span class="px-2 py-0.5 rounded-full bg-butter text-butterDark text-[9px] font-extrabold uppercase">Stripe Test Mode</span>' : ''}
+              </div>
+              <p class="font-bold text-bark">${planTitle}</p>
+              <p class="text-[11px] text-warmGray">Includes 2nd Pet Owner Login, Health &amp; Care Vault, Lost Pet Alerts &amp; Smart Tag benefits.</p>
+            </div>
+            ${plan === 'monthly' ? `<button type="button" onclick="startStripeCheckout('annual')" class="px-4 py-2 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold shadow-xs transition shrink-0">Switch to Annual ($79/yr) →</button>` : ''}
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <p class="font-extrabold text-bark text-sm">👑 Membership &amp; Billing</p>
+                <span class="px-2.5 py-0.5 rounded-full bg-sand text-bark text-[10px] font-extrabold">Free Plan</span>
+              </div>
+              <p class="text-[11px] text-warmGray mt-0.5">Upgrade to unlock <strong>2nd Pet Owner Login</strong>, Lost Pet Recovery Alerts, Health Vault &amp; your <strong>FREE TailPassport Smart Tag</strong>.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button type="button" onclick="startStripeCheckout('monthly')" class="p-3 rounded-xl bg-white border border-clay hover:border-bark text-left flex items-center justify-between gap-2 transition">
+              <div>
+                <p class="font-extrabold text-bark">Premium Monthly</p>
+                <p class="text-[11px] text-warmGray">$7.99/mo • Free Smart Tag</p>
+              </div>
+              <span class="px-3 py-1.5 rounded-full bg-bark text-white text-[11px] font-extrabold shrink-0">Upgrade →</span>
+            </button>
+            <button type="button" onclick="startStripeCheckout('annual')" class="p-3 rounded-xl bg-blush/40 border-2 border-terracotta text-left flex items-center justify-between gap-2 transition">
+              <div>
+                <p class="font-extrabold text-bark">Premium Annual <span class="text-[9px] uppercase text-terracotta font-black ml-1">Best Value</span></p>
+                <p class="text-[11px] text-warmGray">$79/yr • Personalized Tag</p>
+              </div>
+              <span class="px-3 py-1.5 rounded-full bg-terracotta text-white text-[11px] font-extrabold shrink-0">Upgrade →</span>
+            </button>
+          </div>
+        </div>
+      `;
     }
 
     // =========================================================
@@ -4286,7 +4324,6 @@
       const box = document.getElementById('accountCoOwnerSection');
       if (!box) return;
 
-      // Case 1: Signed in as a Co-Owner viewing a shared household
       if (sharedHouseholdInfo) {
         box.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -4303,7 +4340,6 @@
         return;
       }
 
-      // Case 2: Live Free-plan member (Gated to Premium / Annual / Admin)
       if (!canManageCoOwners()) {
         box.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-3">
@@ -4314,7 +4350,7 @@
               </div>
               <p class="text-[11px] text-warmGray leading-relaxed">Give your spouse, partner, or family member their own login with full shared access to your pets’ Smart Passports, Health Vault, and Lost Pet alerts.</p>
             </div>
-            <button onclick="returnToLandingPage(); setTimeout(() => document.getElementById('landingPricing')?.scrollIntoView({ behavior: 'smooth' }), 150);" class="px-4 py-2 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold shadow-xs transition shrink-0">
+            <button onclick="startStripeCheckout('monthly')" class="px-4 py-2 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold shadow-xs transition shrink-0">
               Upgrade to Unlock →
             </button>
           </div>
@@ -4322,7 +4358,6 @@
         return;
       }
 
-      // Case 3: Eligible Primary Owner (Premium / Annual / Admin / Demo)
       const listHtml = householdCoOwners.length
         ? householdCoOwners.map(co => `
             <div class="p-3 rounded-xl bg-white border border-clay flex flex-wrap items-center justify-between gap-2">
@@ -5345,7 +5380,6 @@
       customerSession.plan = 'free';
       customerSession.coOwner = null;
 
-      // Clear demo-only leftovers for live accounts
       Object.keys(PRESET_PETS).forEach(k => delete PRESET_PETS[k]);
       Object.keys(petHealthRecords).forEach(k => delete petHealthRecords[k]);
       recentCareActivities.length = 0;
@@ -5366,7 +5400,19 @@
             updateAuthUIState();
           }
 
-          // Check if this user was invited as a 2nd Pet Owner (Co-Owner)
+          await handleStripeCheckoutReturn(user);
+
+          if (pendingCheckoutPlan) {
+            const targetPlan = pendingCheckoutPlan;
+            pendingCheckoutPlan = null;
+            const checkoutUrl = buildStripeCheckoutUrl(targetPlan);
+            if (checkoutUrl) {
+              showToast('Account created! Opening Stripe checkout...');
+              window.location.href = checkoutUrl;
+              return;
+            }
+          }
+
           const userEmail = (user.email || '').trim().toLowerCase();
           if (userEmail) {
             const { data: coInvite } = await sb
@@ -5390,7 +5436,6 @@
             }
           }
 
-          // Load any 2nd Pet Owners invited by this user (if Primary Owner)
           const { data: myCoOwners } = await sb
             .from('co_owners')
             .select('*')
@@ -5479,7 +5524,6 @@
         }
       }
 
-      // Brand-new account with 0 pets -> launch 13-Step Onboarding
       startTailPassportOnboarding(customerSession.name);
     }
 

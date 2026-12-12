@@ -2149,7 +2149,7 @@
       mode: 'test',
       monthlyLink: 'https://buy.stripe.com/test_5kQ28s71weN09WxfeZaMU00',
       annualLink: 'https://buy.stripe.com/test_dRmfZi1Hc34ic4FfeZaMU01',
-      portalLink: ''
+      portalLink: 'https://billing.stripe.com/p/login/test_5kQ28s71weN09WxfeZaMU00'
     };
 
     const memoryAuthStorage = {};
@@ -2222,6 +2222,23 @@
       }
       showToast('Redirecting to secure Stripe checkout...');
       window.location.href = checkoutUrl;
+    }
+
+    function openStripeCustomerPortal() {
+      if (!STRIPE_CONFIG.portalLink) {
+        showToast('Stripe Customer Portal link is not configured yet.');
+        return;
+      }
+      try {
+        const url = new URL(STRIPE_CONFIG.portalLink);
+        const email = (liveSupabaseUser && liveSupabaseUser.email) || customerSession.email || '';
+        if (email && email !== 'sarah.mitchell@example.com') {
+          url.searchParams.set('prefilled_email', email);
+        }
+        window.open(url.toString(), '_blank', 'noopener');
+      } catch (e) {
+        window.open(STRIPE_CONFIG.portalLink, '_blank', 'noopener');
+      }
     }
 
     function selectAuthPlanTier(tier) {
@@ -4233,7 +4250,10 @@
               <p class="font-bold text-bark">${planTitle}</p>
               <p class="text-[11px] text-warmGray">Includes 2nd Pet Owner Login, Health &amp; Care Vault, Lost Pet Alerts &amp; Smart Tag benefits.</p>
             </div>
-            ${plan === 'monthly' ? `<button type="button" onclick="startStripeCheckout('annual')" class="px-4 py-2 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold shadow-xs transition shrink-0">Switch to Annual ($79/yr) →</button>` : ''}
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              ${plan === 'monthly' ? `<button type="button" onclick="startStripeCheckout('annual')" class="px-4 py-2 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold shadow-xs transition">Switch to Annual ($79/yr) →</button>` : ''}
+              ${STRIPE_CONFIG.portalLink ? `<button type="button" onclick="openStripeCustomerPortal()" class="px-4 py-2 rounded-full bg-white border border-clay hover:border-bark text-bark text-xs font-extrabold transition">Manage / Cancel Subscription ↗</button>` : ''}
+            </div>
           </div>
         `;
         return;

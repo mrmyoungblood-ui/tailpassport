@@ -209,15 +209,14 @@ export default async function handler(req, res) {
         break;
       }
 
-      // 4. Renewal payment failed -> downgrade to free until payment method is updated
+      // 4. Renewal payment failed -> keep access during Stripe's automatic retry grace period
+      //    (Stripe will fire customer.subscription.updated with 'unpaid'/'canceled' or
+      //    customer.subscription.deleted if all retries fail, which handles the downgrade cleanly.)
       case 'invoice.payment_failed': {
         const stripeCustomerId = typeof obj.customer === 'string' ? obj.customer : null;
-        const email = obj.customer_email || null;
-
-        await updateSupabaseProfile({
+        console.warn('Stripe invoice.payment_failed received; awaiting Stripe retry/subscription status:', {
           stripeCustomerId,
-          email,
-          updates: { plan_tier: 'free' }
+          attemptCount: obj.attempt_count
         });
         break;
       }

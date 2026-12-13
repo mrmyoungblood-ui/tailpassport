@@ -2216,13 +2216,13 @@
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_LpFGbOaEIlq-eb-6uaMFyA_Ay51eYGb';
 
     // =========================================================
-    // STRIPE PAYMENT LINKS CONFIGURATION (Sandbox / Test Mode)
+    // STRIPE PAYMENT LINKS CONFIGURATION (Live Production Mode)
     // =========================================================
     const STRIPE_CONFIG = {
-      mode: 'test',
-      monthlyLink: 'https://buy.stripe.com/test_5kQ28s71weN09WxfeZaMU00',
-      annualLink: 'https://buy.stripe.com/test_dRmfZi1Hc34ic4FfeZaMU01',
-      portalLink: 'https://billing.stripe.com/p/login/test_5kQ28s71weN09WxfeZaMU00'
+      mode: 'live',
+      monthlyLink: 'https://buy.stripe.com/28E8wRb6zg7X1aV3kK48001',
+      annualLink: 'https://buy.stripe.com/eVqeVfeiL2h73j3dZo48000',
+      portalLink: 'https://billing.stripe.com/p/login/eVqeVfeiL2h73j3dZo48000'
     };
 
     const memoryAuthStorage = {};
@@ -4376,6 +4376,49 @@
             </div>
           </div>
         </section>
+
+        <!-- TAB 6: LIVE ADMIN COMMAND CENTER -->
+        <section id="tab-admin" class="hidden space-y-5">
+          <div class="warm-card rounded-[28px] sm:rounded-[32px] p-5 sm:p-7 space-y-6 border-2 border-bark/20">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-butter bg-bark px-2.5 py-1 rounded-full">Live Supabase Operations</span>
+                <h2 class="font-serif text-2xl font-bold text-bark mt-1.5">TailPassport Admin Command Center</h2>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="loadAdminDashboardData()" class="px-3.5 py-2 rounded-full bg-sand hover:bg-clay text-bark text-xs font-extrabold transition">↻ Refresh</button>
+                <button onclick="exportAdminTagOrdersCsv()" class="px-3.5 py-2 rounded-full bg-bark hover:opacity-90 text-white text-xs font-extrabold transition">⬇ Export Tags CSV</button>
+              </div>
+            </div>
+
+            <!-- Live KPI Cards -->
+            <div id="adminKpiGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs"></div>
+
+            <!-- Smart Tag Fulfillment Queue -->
+            <div class="space-y-3 pt-2 border-t border-clay">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-serif text-lg font-bold text-bark">🏷️ Smart Tag Fulfillment Queue</h3>
+                <span class="text-[11px] text-warmGray">Update status &amp; USPS tracking live</span>
+              </div>
+              <div id="adminQueueList" class="space-y-2.5 text-xs"></div>
+            </div>
+
+            <!-- Searchable Member & Pet Directory -->
+            <div class="space-y-3 pt-2 border-t border-clay">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-serif text-lg font-bold text-bark">👥 Members &amp; Pet Profiles</h3>
+                <input id="adminSearchInput" type="search" oninput="adminSearchQuery = this.value.trim().toLowerCase(); renderAdminMembersList();" placeholder="Search name, email, pet, TP-ID..." class="px-3.5 py-2 rounded-full bg-linen border border-clay text-xs font-semibold text-bark w-full sm:w-64" />
+              </div>
+              <div id="adminMembersList" class="space-y-2.5 text-xs"></div>
+            </div>
+
+            <!-- Active Lost Pet Monitor -->
+            <div class="space-y-3 pt-2 border-t border-clay">
+              <h3 class="font-serif text-lg font-bold text-bark">🚨 Active Lost Pet Alerts</h3>
+              <div id="adminLostPetsList" class="space-y-2 text-xs"></div>
+            </div>
+          </div>
+        </section>
       `;
       while (wrapper.firstElementChild) {
         main.appendChild(wrapper.firstElementChild);
@@ -5511,6 +5554,24 @@
     function openPetProfileWizard(mode, initialStep) {
       petWizardMode = mode || 'edit';
       const isCreate = petWizardMode === 'create';
+
+      // Enforce 1-pet limit on Free Starter plan (Premium Monthly, Annual, Co-Owners & Admin get unlimited pets)
+      const isFreeTierUser = Boolean(
+        liveSupabaseUser &&
+        !isLiveAdmin &&
+        !sharedHouseholdInfo &&
+        customerSession.plan !== 'monthly' &&
+        customerSession.plan !== 'annual'
+      );
+      if (isCreate && isFreeTierUser && Object.keys(PRESET_PETS).length >= 1) {
+        showToast('🐾 Free plan includes 1 pet profile. Upgrade to TailPassport Premium for Unlimited Pets!');
+        switchTab('account');
+        setTimeout(() => {
+          document.getElementById('accountMembershipCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 120);
+        return;
+      }
+
       const p = isCreate ? {
         name: '',
         breed: '',

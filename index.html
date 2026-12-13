@@ -225,7 +225,7 @@
             </p>
 
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
-              <button onclick="openAuthModal('signup')" class="px-6 py-3.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-sm font-extrabold shadow-md transition flex items-center justify-center gap-2">
+              <button onclick="openFreeSignupModal()" class="px-6 py-3.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-sm font-extrabold shadow-md transition flex items-center justify-center gap-2">
                 <span>🐾 Get Started Free</span>
               </button>
               <button onclick="enterInteractiveDemo('home')" class="px-6 py-3.5 rounded-full bg-white hover:bg-sand border border-clay text-bark text-sm font-extrabold transition flex items-center justify-center gap-2">
@@ -437,12 +437,12 @@
               </div>
               <ul class="space-y-2.5 text-xs font-semibold text-bark">
                 <li>✓ Digital Pet Passport</li>
-                <li>✓ QR Code</li>
-                <li>✓ One Pet Profile</li>
-                <li>✓ Basic Records</li>
+                <li>✓ Scannable QR Code &amp; Link</li>
+                <li>✓ <strong>1 Pet Profile</strong></li>
+                <li>✓ Basic Health Records</li>
               </ul>
             </div>
-            <button onclick="openAuthModal('signup')" class="w-full py-3 rounded-full bg-sand hover:bg-clay text-bark text-xs font-extrabold transition">
+            <button onclick="openFreeSignupModal()" class="w-full py-3 rounded-full bg-sand hover:bg-clay text-bark text-xs font-extrabold transition">
               Get Started Free
             </button>
           </div>
@@ -456,12 +456,12 @@
                 <p class="font-serif text-4xl font-bold text-bark mt-2">$7.99<span class="font-sans text-xs font-semibold text-warmGray">/month</span></p>
               </div>
               <ul class="space-y-2.5 text-xs font-semibold text-bark">
-                <li>✓ Everything Free</li>
-                <li>✓ Lost Pet Recovery Tools</li>
-                <li>✓ Health Vault</li>
-                <li>✓ Emergency Features</li>
-                <li>✓ <strong>2nd Pet Owner Login</strong> (Partner / Co-Owner Access)</li>
-                <li>✓ <strong>FREE TailPassport Smart Tag</strong></li>
+                <li>✓ <strong>Unlimited Pet Profiles</strong></li>
+                <li>✓ Lost Pet Recovery Tools &amp; Flyers</li>
+                <li>✓ Full Health Vault (PDF &amp; Photo Uploads)</li>
+                <li>✓ <strong>2nd Pet Owner Login</strong> (Partner / Co-Owner)</li>
+                <li>✓ <strong>1 FREE TailPassport Smart Tag</strong> included</li>
+                <li class="text-warmGray">• Extra or replacement tags: $12.99 each</li>
               </ul>
               <div class="p-3 rounded-2xl bg-linen border border-clay grid grid-cols-2 gap-2 text-center">
                 <div class="p-2 rounded-xl bg-white border border-clay">
@@ -490,12 +490,12 @@
                 <p class="font-serif text-4xl font-bold text-bark mt-2">$79<span class="font-sans text-xs font-semibold text-warmGray">/year</span></p>
               </div>
               <ul class="space-y-2.5 text-xs font-semibold text-bark">
-                <li>✓ Everything Premium</li>
+                <li>✓ Everything in Premium + <strong>Unlimited Pets</strong></li>
                 <li>✓ <strong>2nd Pet Owner Login</strong> Included</li>
-                <li>✓ <strong>FREE Personalized TailPassport Smart Tag</strong></li>
-                <li>✓ Pet Name Engraving</li>
-                <li>✓ Priority Features</li>
-                <li>✓ Best Value</li>
+                <li>✓ <strong>Up to 2 FREE Personalized Smart Tags</strong></li>
+                <li>✓ Custom Pet Name Engraving Included</li>
+                <li>✓ Priority Support &amp; Features</li>
+                <li class="text-warmGray">• Extra or replacement tags: $12.99 each</li>
               </ul>
               <div class="p-3 rounded-2xl bg-blush/40 border border-terracotta/25 grid grid-cols-2 gap-2 text-center">
                 <div class="p-2 rounded-xl bg-white border border-clay">
@@ -531,16 +531,28 @@
             <p class="text-terracotta">The goal is peace of mind.</p>
           </div>
           <div class="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <button onclick="openAuthModal('signup')" class="px-6 py-3.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+            <button onclick="openFreeSignupModal()" class="px-6 py-3.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
               🐾 Get Started Free
             </button>
             <button onclick="enterInteractiveDemo('home')" class="px-6 py-3.5 rounded-full bg-linen hover:bg-sand border border-clay text-bark text-xs sm:text-sm font-extrabold transition">
               ▶ View Demo
             </button>
           </div>
-          <p class="pt-6 text-[11px] font-semibold text-warmGray">
-            © 2026 TailPassport.com • Peace Of Mind For Pet Owners • Smart Pet Passports, Health Vault &amp; Recovery Tools
-          </p>
+          <div class="pt-6 border-t border-clay/70 space-y-2.5 text-xs">
+            <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 font-bold text-bark">
+              <a href="mailto:support@tailpassport.com" class="hover:text-terracotta transition">✉️ support@tailpassport.com</a>
+              <span class="text-clay hidden sm:inline">•</span>
+              <a href="tel:6823822255" class="hover:text-terracotta transition">📞 (682) 382-2255</a>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-bold text-warmGray">
+              <button type="button" onclick="openLegalModal('privacy')" class="hover:text-terracotta underline transition">Privacy Policy</button>
+              <span>•</span>
+              <button type="button" onclick="openLegalModal('terms')" class="hover:text-terracotta underline transition">Terms of Service &amp; Refunds</button>
+            </div>
+            <p class="text-[11px] font-semibold text-warmGray">
+              © 2026 TailPassport.com • Peace Of Mind For Pet Owners • Smart Pet Passports, Health Vault &amp; Recovery Tools
+            </p>
+          </div>
         </div>
       </section>
     </div>
@@ -1632,21 +1644,21 @@
                     <span class="font-extrabold text-bark">Free Plan</span>
                     <span class="font-extrabold text-warmGray">$0</span>
                   </div>
-                  <p class="text-[11px] text-warmGray">Digital Pet Passport, QR Code &amp; URL.</p>
+                  <p class="text-[11px] text-warmGray">1 Digital Pet Passport, QR Code &amp; URL.</p>
                 </div>
                 <div class="p-3.5 rounded-2xl bg-linen border border-clay space-y-1">
                   <div class="flex items-center justify-between">
                     <span class="font-extrabold text-bark">Premium Monthly</span>
                     <span class="font-extrabold text-terracotta">$7.99/mo</span>
                   </div>
-                  <p class="text-[11px] text-warmGray">Full Vault + Lost Pet Alerts + <strong>FREE TailPassport Smart Tag</strong>.</p>
+                  <p class="text-[11px] text-warmGray">Unlimited Pets + Full Vault + <strong>1 FREE Smart Tag</strong> ($12.99 extra/replacement).</p>
                 </div>
                 <div class="p-3.5 rounded-2xl bg-blush/40 border border-terracotta/30 space-y-1">
                   <div class="flex items-center justify-between">
                     <span class="font-extrabold text-bark">Premium Annual</span>
                     <span class="font-extrabold text-terracottaDark">$79/yr</span>
                   </div>
-                  <p class="text-[11px] text-warmGray">All features + <strong>FREE Personalized TailPassport Smart Tag</strong>.</p>
+                  <p class="text-[11px] text-warmGray">Unlimited Pets + <strong>Up to 2 FREE Personalized Smart Tags</strong> ($12.99 extra/replacement).</p>
                 </div>
               </div>
             </div>
@@ -1739,7 +1751,7 @@
         <p><strong>Veterinarian:</strong> <span id="modalQrVet">Oakridge Animal Clinic (512) 555-0142</span></p>
         <p><strong>Care Note:</strong> <span id="modalQrNotes">Only salmon-based treats.</span></p>
       </div>
-      <a href="tel:5125550199" class="block w-full text-center py-3 rounded-full bg-terracotta text-white text-xs font-extrabold">📞 Call Owner Now</a>
+      <a id="modalQrCallBtn" href="tel:5125550199" class="block w-full text-center py-3 rounded-full bg-terracotta text-white text-xs font-extrabold">📞 Call Owner Now</a>
     </div>
   </div>
 
@@ -1866,6 +1878,66 @@
           ✓ Save to Health Vault
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- Smart Tag Order Confirmation Modal (Engraving + Shipping Address) -->
+  <div id="smartTagOrderModal" class="fixed inset-0 bg-bark/65 backdrop-blur-md z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="warm-card rounded-[32px] max-w-md w-full p-5 sm:p-6 space-y-4 my-auto border-2 border-terracotta/30">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span id="tagOrderTierBadge" class="text-[10px] font-extrabold uppercase tracking-wider text-sageDark bg-sage px-2.5 py-0.5 rounded-full">Included With Premium</span>
+          <h3 id="tagOrderModalTitle" class="font-serif text-xl font-bold text-bark mt-1">Order TailPassport Smart Tag</h3>
+        </div>
+        <button type="button" onclick="closeSmartTagOrderModal()" class="p-1.5 rounded-full bg-sand text-bark hover:bg-clay transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-linen border border-clay flex items-center justify-between gap-2 text-xs">
+        <div class="min-w-0">
+          <p class="text-[10px] font-bold uppercase text-warmGray">Active Pet &amp; Smart Tag ID</p>
+          <p id="tagOrderPetSummary" class="font-extrabold text-bark truncate mt-0.5">Minnie • TP-48291</p>
+        </div>
+        <span id="tagOrderTypePill" class="px-2.5 py-1 rounded-full bg-bark text-butter font-mono text-[10px] font-extrabold shrink-0">QR Smart Tag</span>
+      </div>
+
+      <form id="smartTagOrderForm" onsubmit="submitSmartTagOrder(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-warmGray mb-1">Pet Name for Tag / Engraving *</label>
+          <input id="tagOrderEngravingInput" type="text" required maxlength="24" placeholder="e.g., Minnie" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark" />
+          <p id="tagOrderEngravingHint" class="text-[10px] text-warmGray mt-1">Personalized pet name engraving is included with Premium Annual.</p>
+        </div>
+        <div>
+          <label class="block font-bold text-warmGray mb-1">Full Shipping Address *</label>
+          <textarea id="tagOrderAddressInput" rows="2" required placeholder="Street Address, Apt/Unit, City, State, ZIP" class="w-full px-3.5 py-2.5 rounded-xl bg-linen border border-clay font-bold text-bark"></textarea>
+          <p class="text-[10px] text-warmGray mt-1">We’ll save this address to your profile and ship via USPS with tracking.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="closeSmartTagOrderModal()" class="py-2.5 px-4 rounded-full bg-sand hover:bg-clay text-bark font-extrabold transition">Cancel</button>
+          <button type="submit" id="tagOrderSubmitBtn" class="py-2.5 px-4 rounded-full bg-terracotta hover:bg-terracottaDark text-white font-extrabold shadow-sm transition">✓ Confirm Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Privacy Policy & Terms of Service Modal -->
+  <div id="legalInfoModal" class="fixed inset-0 bg-bark/65 backdrop-blur-md z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="warm-card rounded-[32px] max-w-lg w-full p-5 sm:p-7 space-y-4 my-auto max-h-[85vh] flex flex-col">
+      <div class="flex items-start justify-between gap-2 shrink-0">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-sageDark bg-sage px-2.5 py-0.5 rounded-full">TailPassport.com Legal</span>
+          <h3 id="legalModalTitle" class="font-serif text-xl sm:text-2xl font-bold text-bark mt-1">Privacy Policy</h3>
+        </div>
+        <button type="button" onclick="closeLegalModal()" class="p-1.5 rounded-full bg-sand text-bark hover:bg-clay transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="legalModalBody" class="overflow-y-auto pr-1 space-y-3 text-xs text-warmGray leading-relaxed"></div>
+      <div class="pt-3 border-t border-clay flex flex-wrap items-center justify-between gap-2 shrink-0 text-xs">
+        <span class="font-semibold text-warmGray">Questions? <a href="mailto:support@tailpassport.com" class="text-terracotta font-extrabold hover:underline">support@tailpassport.com</a> • <a href="tel:6823822255" class="text-bark font-extrabold hover:underline">(682) 382-2255</a></span>
+        <button type="button" onclick="closeLegalModal()" class="px-4 py-2 rounded-full bg-bark text-white font-extrabold hover:opacity-90 transition">Close</button>
+      </div>
     </div>
   </div>
 
@@ -2101,6 +2173,7 @@
       </div>
 
       <div id="authErrorBanner" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold leading-relaxed"></div>
+      <div id="authSuccessBanner" class="hidden p-3 rounded-2xl bg-sage/70 border border-sageDark/30 text-bark text-xs font-semibold leading-relaxed"></div>
 
       <button type="button" onclick="handleGoogleSignIn()" id="googleOAuthBtn" class="w-full py-3 px-4 rounded-2xl bg-white border-2 border-clay hover:border-bark text-bark text-xs font-extrabold flex items-center justify-center gap-2.5 shadow-xs transition">
         <span>Continue with Google</span>
@@ -2298,23 +2371,37 @@
         const params = new URLSearchParams(window.location.search);
         if (params.get('checkout') !== 'success') return;
         const planParam = params.get('plan');
-        const upgradedPlan = planParam === 'annual' ? 'annual' : 'monthly';
-        customerSession.plan = upgradedPlan;
-        const sb = getSupabaseClient();
-        if (sb) {
-          await sb.from('profiles').upsert({
-            id: user.id,
-            email: user.email,
-            plan_tier: upgradedPlan
-          }, { onConflict: 'id' });
-        }
         try {
           params.delete('checkout');
           params.delete('plan');
           const cleanSearch = params.toString();
           window.history.replaceState({}, '', window.location.pathname + (cleanSearch ? `?${cleanSearch}` : ''));
         } catch (e) {}
-        showToast(`🎉 Welcome to TailPassport Premium (${upgradedPlan === 'annual' ? '$79/yr' : '$7.99/mo'})! 2nd Pet Owner Login is now unlocked.`);
+
+        // Wait for Stripe's verified webhook (api/stripe-webhook.js) to update profiles.plan_tier in Supabase
+        showToast('Payment received! Syncing your TailPassport Premium membership...');
+        const sb = getSupabaseClient();
+        if (!sb) return;
+
+        let syncedPlan = customerSession.plan;
+        for (let attempt = 0; attempt < 4; attempt++) {
+          const { data: freshProf } = await sb.from('profiles').select('plan_tier').eq('id', user.id).maybeSingle();
+          if (freshProf && (freshProf.plan_tier === 'monthly' || freshProf.plan_tier === 'annual')) {
+            syncedPlan = freshProf.plan_tier;
+            break;
+          }
+          await new Promise(resolve => setTimeout(resolve, 1500));
+        }
+
+        if (syncedPlan === 'monthly' || syncedPlan === 'annual') {
+          customerSession.plan = syncedPlan;
+          renderAccountMembershipCard();
+          renderCoOwnerSection();
+          showToast(`🎉 Welcome to TailPassport Premium (${syncedPlan === 'annual' ? '$79/yr' : '$7.99/mo'})! 2nd Pet Owner Login is now unlocked.`);
+        } else {
+          const label = planParam === 'annual' ? 'Annual' : 'Monthly';
+          showToast(`✓ Payment received for ${label}! Your membership is activating—refresh in a moment if it doesn’t appear immediately.`);
+        }
       } catch (err) {
         console.warn('Stripe checkout return note:', err);
       }
@@ -2866,22 +2953,15 @@
 
       for (const file of files) {
         onboardingState.uploadedRecords.push({ name: file.name, source: sourceLabel });
-        petHealthRecords[petKey].unshift({
-          id: `REC-${Math.floor(300 + Math.random() * 699)}`,
-          category: 'Exam / Lab',
-          title: file.name.replace(/\.[^/.]+$/, ''),
-          dueDate: 'Uploaded during setup',
-          provider: onboardingState.clinicName || 'Owner Upload',
-          notes: `Added via ${sourceLabel}`,
-          status: 'Current',
-          fileName: file.name
-        });
+        const localUrl = URL.createObjectURL(file);
+        let uploadedPath = '';
 
         if (sb && liveSupabaseUser && onboardingState.petDbId) {
           try {
             const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
             const storagePath = `${liveSupabaseUser.id}/${onboardingState.petDbId}/${Date.now()}_${safeName}`;
-            await sb.storage.from('health-records').upload(storagePath, file);
+            const { error: uploadErr } = await sb.storage.from('health-records').upload(storagePath, file);
+            if (!uploadErr) uploadedPath = storagePath;
             await sb.from('health_records').insert({
               pet_id: onboardingState.petDbId,
               category: 'Exam / Lab',
@@ -2890,13 +2970,26 @@
               provider: onboardingState.clinicName || 'Owner Upload',
               notes: `Added via ${sourceLabel}`,
               status: 'Current',
-              file_path: storagePath,
+              file_path: uploadedPath || null,
               file_name: file.name
             });
           } catch (err) {
             console.warn('Onboarding record upload note:', err);
           }
         }
+
+        petHealthRecords[petKey].unshift({
+          id: `REC-${Math.floor(300 + Math.random() * 699)}`,
+          category: 'Exam / Lab',
+          title: file.name.replace(/\.[^/.]+$/, ''),
+          dueDate: 'Uploaded during setup',
+          provider: onboardingState.clinicName || 'Owner Upload',
+          notes: `Added via ${sourceLabel}`,
+          status: 'Current',
+          fileName: file.name,
+          filePath: uploadedPath,
+          localFileUrl: localUrl
+        });
       }
       renderObUploadedRecords();
       showToast(`Added ${files.length} record(s) to Health Vault!`);
@@ -3445,6 +3538,15 @@
 
       renderQrSvg('homeQrCodeBox', p.passportId);
       renderQrSvg('passportQrCodeBox', p.passportId);
+
+      // Keep active pet's Lost Pet & Privacy state synced across pet switches and reloads
+      isLostPetActive = Boolean(p.isLost);
+      lostPetLastSeen = p.lastSeenLocation || (liveSupabaseUser ? '' : lostPetLastSeen);
+      lostPetReward = p.rewardAmount || (liveSupabaseUser ? '' : lostPetReward);
+      passportPrivacyMode = p.privacyMode || 'public';
+      updatePrivacyButtonsUI(passportPrivacyMode);
+      syncLostPetControlsUI();
+
       renderHomeProtectionStatus();
       renderHomeRecentActivity();
       renderTailoredPantryPicks();
@@ -3699,13 +3801,46 @@
             <div class="flex items-center gap-2 flex-wrap">
               <span class="px-2 py-0.5 rounded-full ${r.status === 'Due Soon' ? 'bg-butter text-butterDark' : 'bg-sage text-sageDark'} text-[10px] font-extrabold">${r.status}</span>
               <span class="text-[10px] font-bold text-warmGray uppercase">${r.category}</span>
+              ${r.fileName ? `<span class="px-2 py-0.5 rounded-full bg-white border border-clay text-[10px] font-bold text-bark truncate max-w-[180px]">📎 ${r.fileName}</span>` : ''}
             </div>
             <p class="font-extrabold text-bark">${r.title}</p>
             <p class="text-[11px] text-warmGray">${r.dueDate}${r.provider ? ` • ${r.provider}` : ''}${r.notes ? ` • ${r.notes}` : ''}</p>
           </div>
-          <button onclick="deleteVaultRecord('${r.id}')" class="px-2.5 py-1 rounded-full bg-white border border-clay hover:border-rose-400 text-rose-700 text-[11px] font-bold transition">Remove</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${(r.filePath || r.localFileUrl) ? `<button type="button" onclick="openHealthRecordAttachment('${r.id}')" class="px-2.5 py-1 rounded-full bg-bark hover:opacity-90 text-white text-[11px] font-extrabold transition">📎 View File</button>` : ''}
+            <button type="button" onclick="deleteVaultRecord('${r.id}')" class="px-2.5 py-1 rounded-full bg-white border border-clay hover:border-rose-400 text-rose-700 text-[11px] font-bold transition">Remove</button>
+          </div>
         </div>
       `).join('');
+    }
+
+    async function openHealthRecordAttachment(recId) {
+      if (!activePetData) return;
+      const list = petHealthRecords[activePetData.id] || [];
+      const rec = list.find(r => r.id === recId);
+      if (!rec) return;
+
+      const sb = getSupabaseClient();
+      if (rec.filePath && sb && liveSupabaseUser) {
+        try {
+          showToast('Opening secure document...');
+          const { data, error } = await sb.storage.from('health-records').createSignedUrl(rec.filePath, 300);
+          if (!error && data && data.signedUrl) {
+            window.open(data.signedUrl, '_blank', 'noopener');
+            return;
+          }
+          if (error) console.warn('Signed URL note:', error);
+        } catch (err) {
+          console.warn('Attachment open note:', err);
+        }
+      }
+
+      if (rec.localFileUrl) {
+        window.open(rec.localFileUrl, '_blank', 'noopener');
+        return;
+      }
+
+      showToast('⚠️ Could not open file attachment. Please re-upload the document if needed.');
     }
 
     function renderVaultPetServices() {
@@ -3747,6 +3882,10 @@
     async function saveNewRecord(e) {
       e.preventDefault();
       if (!activePetData) return;
+      const fileInput = document.getElementById('recFileInput');
+      const attachedFile = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+      const localFileUrl = attachedFile ? URL.createObjectURL(attachedFile) : '';
+
       const rec = {
         id: `REC-${Math.floor(300 + Math.random() * 699)}`,
         category: document.getElementById('recCategoryInput').value,
@@ -3754,34 +3893,57 @@
         title: document.getElementById('recTitleInput').value.trim(),
         dueDate: document.getElementById('recDateInput').value.trim(),
         provider: document.getElementById('recProviderInput').value.trim(),
-        notes: document.getElementById('recNotesInput').value.trim()
+        notes: document.getElementById('recNotesInput').value.trim(),
+        fileName: attachedFile ? attachedFile.name : '',
+        filePath: '',
+        localFileUrl
       };
-      if (!petHealthRecords[activePetData.id]) petHealthRecords[activePetData.id] = [];
-      petHealthRecords[activePetData.id].unshift(rec);
-      recentCareActivities.unshift({ icon: '🩺', text: `${rec.title} added to Health Vault`, time: 'Just now' });
 
       const sb = getSupabaseClient();
       const petUuid = activePetData.dbId || livePetUuidMap[activePetData.id];
       if (sb && liveSupabaseUser && petUuid) {
         try {
-          const { data } = await sb.from('health_records').insert({
+          if (attachedFile) {
+            const safeName = attachedFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+            const storagePath = `${liveSupabaseUser.id}/${petUuid}/${Date.now()}_${safeName}`;
+            const { error: uploadErr } = await sb.storage.from('health-records').upload(storagePath, attachedFile);
+            if (uploadErr) {
+              showToast(`⚠️ File upload issue: ${uploadErr.message}`);
+            } else {
+              rec.filePath = storagePath;
+            }
+          }
+
+          const { data, error } = await sb.from('health_records').insert({
             pet_id: petUuid,
             category: rec.category,
             title: rec.title,
             due_date: rec.dueDate,
             provider: rec.provider,
             notes: rec.notes,
-            status: rec.status
+            status: rec.status,
+            file_path: rec.filePath || null,
+            file_name: rec.fileName || null
           }).select().single();
-          if (data && data.id) rec.dbId = data.id;
+          if (error) {
+            showToast(`⚠️ Could not sync record: ${error.message}`);
+          } else if (data && data.id) {
+            rec.dbId = data.id;
+            rec.id = data.id;
+          }
         } catch (err) {
           console.warn('Health record cloud save note:', err);
         }
       }
+
+      if (!petHealthRecords[activePetData.id]) petHealthRecords[activePetData.id] = [];
+      petHealthRecords[activePetData.id].unshift(rec);
+      recentCareActivities.unshift({ icon: '🩺', text: `${rec.title} added to Health Vault`, time: 'Just now' });
+
       e.target.reset();
       closeAddRecordModal();
       syncPetToHub();
-      showToast('Health record saved to Vault!');
+      showToast(rec.fileName ? `✓ Saved "${rec.title}" with attached file!` : '✓ Health record saved to Vault!');
     }
 
     async function deleteVaultRecord(recId) {
@@ -3800,9 +3962,7 @@
     // =========================================================
     // PASSPORT SHARING, PRIVACY & PUBLIC QR SCAN ROUTE
     // =========================================================
-    async function setPassportPrivacy(mode) {
-      passportPrivacyMode = mode;
-      if (activePetData) activePetData.privacyMode = mode;
+    function updatePrivacyButtonsUI(mode) {
       ['public', 'limited', 'emergency'].forEach(m => {
         const btn = document.getElementById(`privacy-${m}`);
         if (btn) {
@@ -3813,6 +3973,15 @@
       });
       const badge = document.getElementById('passportPrivacyBadge');
       if (badge) badge.textContent = `${mode.charAt(0).toUpperCase() + mode.slice(1)} Scan Mode`;
+    }
+
+    async function setPassportPrivacy(mode) {
+      passportPrivacyMode = mode;
+      if (activePetData) {
+        activePetData.privacyMode = mode;
+        if (PRESET_PETS[activePetData.id]) PRESET_PETS[activePetData.id].privacyMode = mode;
+      }
+      updatePrivacyButtonsUI(mode);
       const sb = getSupabaseClient();
       const petUuid = activePetData && (activePetData.dbId || livePetUuidMap[activePetData.id]);
       if (sb && liveSupabaseUser && petUuid) {
@@ -3867,6 +4036,19 @@
       setText('modalQrEmergency', p.emergencyContact);
       setText('modalQrVet', `${p.vetName} ${p.vetPhone || ''}`.trim());
       setText('modalQrNotes', p.careNotes);
+      const callBtn = document.getElementById('modalQrCallBtn');
+      const dialNum = extractDialablePhone(p.emergencyContact) || extractDialablePhone(p.vetPhone);
+      if (callBtn) {
+        if (dialNum) {
+          callBtn.href = `tel:${dialNum}`;
+          callBtn.textContent = '📞 Call Owner Now';
+          callBtn.classList.remove('opacity-60', 'pointer-events-none');
+        } else {
+          callBtn.href = '#';
+          callBtn.textContent = '📞 Add Emergency Phone in Profile';
+          callBtn.classList.add('opacity-60', 'pointer-events-none');
+        }
+      }
       document.getElementById('publicQrModal')?.classList.remove('hidden');
       renderLucideIcons();
     }
@@ -4097,6 +4279,27 @@
               </button>
             </div>
 
+            <!-- Editable Last Seen Location & Reward (Synced to Smart Tag & Printable Flyer) -->
+            <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-3 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="font-extrabold text-rose-900">📍 Lost Pet Alert Details (Shown on QR Scan &amp; Flyer)</p>
+                <span id="lostPetStatusPill" class="px-2.5 py-0.5 rounded-full bg-sage text-sageDark text-[10px] font-extrabold uppercase">Pet Safe</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                <div class="sm:col-span-7">
+                  <label class="block font-bold text-warmGray mb-1">Last Seen Location / Cross Streets</label>
+                  <input id="emergencyLastSeenInput" type="text" placeholder="e.g., Near Oak Park & Main St, Fort Worth, TX" class="w-full px-3.5 py-2 rounded-xl bg-white border border-clay font-bold text-bark" />
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="block font-bold text-warmGray mb-1">Reward (Optional)</label>
+                  <input id="emergencyRewardInput" type="text" placeholder="e.g., $200" class="w-full px-3.5 py-2 rounded-xl bg-white border border-clay font-bold text-bark" />
+                </div>
+                <div class="sm:col-span-2 flex items-end">
+                  <button type="button" onclick="saveLostPetDetails()" class="w-full py-2 px-3 rounded-xl bg-bark hover:opacity-90 text-white font-extrabold transition">Save</button>
+                </div>
+              </div>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <button onclick="openLostFlyerModal()" class="p-4 rounded-2xl bg-linen border border-clay hover:border-rose-400 text-left space-y-1 transition">
                 <span class="text-lg block">🖨️</span>
@@ -4140,7 +4343,7 @@
               <div class="p-4 rounded-2xl bg-linen border border-clay space-y-2">
                 <p class="font-extrabold text-bark text-sm">🏷️ Smart Tag Orders</p>
                 <div id="accountTagOrdersList" class="space-y-2"></div>
-                <button onclick="orderNewSmartTag()" class="mt-2 px-4 py-2 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold transition">+ Order Smart Tag for Active Pet</button>
+                <button id="orderSmartTagBtn" onclick="openSmartTagOrderModal()" class="mt-2 px-4 py-2 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold transition">+ Order Smart Tag for Active Pet</button>
               </div>
               <div class="p-4 rounded-2xl bg-linen border border-clay space-y-2">
                 <p class="font-extrabold text-bark text-sm">🐾 Manage Pet Profiles</p>
@@ -4154,48 +4357,22 @@
 
             <!-- Install TailPassport App (PWA) Card -->
             <div id="accountPwaInstallCard" class="p-4 sm:p-5 rounded-2xl bg-linen border border-clay space-y-3 text-xs"></div>
-          </div>
-        </section>
 
-        <!-- TAB 6: LIVE ADMIN COMMAND CENTER -->
-        <section id="tab-admin" class="hidden space-y-5">
-          <div class="warm-card rounded-[28px] sm:rounded-[32px] p-5 sm:p-7 space-y-6 border-2 border-bark/20">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-butter bg-bark px-2.5 py-1 rounded-full">Live Supabase Operations</span>
-                <h2 class="font-serif text-2xl font-bold text-bark mt-1.5">TailPassport Admin Command Center</h2>
+            <!-- Support & Legal Trust Card -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-linen border border-clay flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div class="space-y-0.5">
+                <p class="font-extrabold text-bark text-sm">💬 TailPassport Support &amp; Policies</p>
+                <p class="text-[11px] text-warmGray">Need help with a Smart Tag, replacement tag ($12.99), or your account?</p>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 font-bold text-bark">
+                  <a href="mailto:support@tailpassport.com" class="text-terracotta hover:underline">✉️ support@tailpassport.com</a>
+                  <span class="text-clay">•</span>
+                  <a href="tel:6823822255" class="hover:text-terracotta">📞 (682) 382-2255</a>
+                </div>
               </div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <button onclick="loadAdminDashboardData()" class="px-3.5 py-2 rounded-full bg-sand hover:bg-clay text-bark text-xs font-extrabold transition">↻ Refresh</button>
-                <button onclick="exportAdminTagOrdersCsv()" class="px-3.5 py-2 rounded-full bg-bark hover:opacity-90 text-white text-xs font-extrabold transition">⬇ Export Tags CSV</button>
+              <div class="flex items-center gap-2 flex-wrap shrink-0">
+                <button type="button" onclick="openLegalModal('privacy')" class="px-3 py-1.5 rounded-full bg-white border border-clay hover:border-terracotta text-bark text-[11px] font-bold transition">Privacy Policy</button>
+                <button type="button" onclick="openLegalModal('terms')" class="px-3 py-1.5 rounded-full bg-white border border-clay hover:border-terracotta text-bark text-[11px] font-bold transition">Terms &amp; Refunds</button>
               </div>
-            </div>
-
-            <!-- Live KPI Cards -->
-            <div id="adminKpiGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs"></div>
-
-            <!-- Smart Tag Fulfillment Queue -->
-            <div class="space-y-3 pt-2 border-t border-clay">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="font-serif text-lg font-bold text-bark">🏷️ Smart Tag Fulfillment Queue</h3>
-                <span class="text-[11px] text-warmGray">Update status &amp; USPS tracking live</span>
-              </div>
-              <div id="adminQueueList" class="space-y-2.5 text-xs"></div>
-            </div>
-
-            <!-- Searchable Member & Pet Directory -->
-            <div class="space-y-3 pt-2 border-t border-clay">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="font-serif text-lg font-bold text-bark">👥 Members &amp; Pet Profiles</h3>
-                <input id="adminSearchInput" type="search" oninput="adminSearchQuery = this.value.trim().toLowerCase(); renderAdminMembersList();" placeholder="Search name, email, pet, TP-ID..." class="px-3.5 py-2 rounded-full bg-linen border border-clay text-xs font-semibold text-bark w-full sm:w-64" />
-              </div>
-              <div id="adminMembersList" class="space-y-2.5 text-xs"></div>
-            </div>
-
-            <!-- Active Lost Pet Monitor -->
-            <div class="space-y-3 pt-2 border-t border-clay">
-              <h3 class="font-serif text-lg font-bold text-bark">🚨 Active Lost Pet Alerts</h3>
-              <div id="adminLostPetsList" class="space-y-2 text-xs"></div>
             </div>
           </div>
         </section>
@@ -4209,6 +4386,7 @@
       renderAccountPetsList();
       renderCoOwnerSection();
       renderPwaInstallCard();
+      syncLostPetControlsUI();
     }
 
     function renderAccountMembershipCard() {
@@ -4249,10 +4427,10 @@
               </div>
               <p class="font-bold text-bark">${planTitle}</p>
               <p class="text-[11px] text-warmGray">Includes 2nd Pet Owner Login, Health &amp; Care Vault, Lost Pet Alerts &amp; Smart Tag benefits.</p>
+              ${STRIPE_CONFIG.portalLink ? '<p class="text-[10px] text-warmGray pt-0.5">Need to switch between Monthly &amp; Annual, update your card, or cancel? Stripe will email you a secure 1-click billing link.</p>' : ''}
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
-              ${plan === 'monthly' ? `<button type="button" onclick="startStripeCheckout('annual')" class="px-4 py-2 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold shadow-xs transition">Switch to Annual ($79/yr) →</button>` : ''}
-              ${STRIPE_CONFIG.portalLink ? `<button type="button" onclick="openStripeCustomerPortal()" class="px-4 py-2 rounded-full bg-white border border-clay hover:border-bark text-bark text-xs font-extrabold transition">Manage / Cancel Subscription ↗</button>` : ''}
+              ${STRIPE_CONFIG.portalLink ? `<button type="button" onclick="openStripeCustomerPortal()" class="px-4 py-2 rounded-full bg-bark hover:opacity-90 text-white text-xs font-extrabold shadow-xs transition">${plan === 'monthly' ? 'Switch Plan / Manage Billing ↗' : 'Manage / Cancel Subscription ↗'}</button>` : ''}
             </div>
           </div>
         `;
@@ -4630,58 +4808,220 @@
       renderAdminLostPets();
     }
 
-    async function toggleLostPetAlert() {
-      isLostPetActive = !isLostPetActive;
+    function syncLostPetControlsUI() {
       const btn = document.getElementById('lostPetToggleBtn');
+      const pill = document.getElementById('lostPetStatusPill');
+      const locInput = document.getElementById('emergencyLastSeenInput');
+      const rewInput = document.getElementById('emergencyRewardInput');
+
       if (btn) {
         btn.textContent = isLostPetActive ? '✓ Mark Pet Found & Deactivate' : '🚨 Activate Lost Pet Alert';
         btn.className = isLostPetActive
           ? 'px-5 py-2.5 rounded-full bg-sageDark text-white text-xs font-extrabold shadow-sm transition'
           : 'px-5 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition';
       }
+      if (pill) {
+        pill.textContent = isLostPetActive ? '🚨 Alert Active' : 'Pet Safe';
+        pill.className = isLostPetActive
+          ? 'px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold uppercase'
+          : 'px-2.5 py-0.5 rounded-full bg-sage text-sageDark text-[10px] font-extrabold uppercase';
+      }
+      if (locInput) locInput.value = lostPetLastSeen || '';
+      if (rewInput) rewInput.value = lostPetReward || '';
+    }
+
+    async function saveLostPetDetails(silent) {
+      const locInput = document.getElementById('emergencyLastSeenInput');
+      const rewInput = document.getElementById('emergencyRewardInput');
+      if (locInput) lostPetLastSeen = locInput.value.trim();
+      if (rewInput) lostPetReward = rewInput.value.trim();
+
+      if (activePetData) {
+        activePetData.lastSeenLocation = lostPetLastSeen;
+        activePetData.rewardAmount = lostPetReward;
+        if (PRESET_PETS[activePetData.id]) {
+          PRESET_PETS[activePetData.id].lastSeenLocation = lostPetLastSeen;
+          PRESET_PETS[activePetData.id].rewardAmount = lostPetReward;
+        }
+      }
+
       const sb = getSupabaseClient();
       const petUuid = activePetData && (activePetData.dbId || livePetUuidMap[activePetData.id]);
       if (sb && liveSupabaseUser && petUuid) {
         try {
-          await sb.from('pets').update({ is_lost: isLostPetActive }).eq('id', petUuid);
+          const { error } = await sb.from('pets').update({
+            last_seen_location: lostPetLastSeen || null,
+            reward_amount: lostPetReward || null
+          }).eq('id', petUuid);
+          if (error) {
+            showToast(`⚠️ Could not save alert details: ${error.message}`);
+            return;
+          }
+        } catch (err) {}
+      }
+      if (!silent) showToast('✓ Lost Pet location & reward saved to Smart Passport!');
+    }
+
+    async function toggleLostPetAlert() {
+      const locInput = document.getElementById('emergencyLastSeenInput');
+      const rewInput = document.getElementById('emergencyRewardInput');
+      if (locInput) lostPetLastSeen = locInput.value.trim();
+      if (rewInput) lostPetReward = rewInput.value.trim();
+
+      isLostPetActive = !isLostPetActive;
+      if (activePetData) {
+        activePetData.isLost = isLostPetActive;
+        activePetData.lastSeenLocation = lostPetLastSeen;
+        activePetData.rewardAmount = lostPetReward;
+        if (PRESET_PETS[activePetData.id]) {
+          PRESET_PETS[activePetData.id].isLost = isLostPetActive;
+          PRESET_PETS[activePetData.id].lastSeenLocation = lostPetLastSeen;
+          PRESET_PETS[activePetData.id].rewardAmount = lostPetReward;
+        }
+      }
+      syncLostPetControlsUI();
+
+      const sb = getSupabaseClient();
+      const petUuid = activePetData && (activePetData.dbId || livePetUuidMap[activePetData.id]);
+      if (sb && liveSupabaseUser && petUuid) {
+        try {
+          await sb.from('pets').update({
+            is_lost: isLostPetActive,
+            last_seen_location: lostPetLastSeen || null,
+            reward_amount: lostPetReward || null
+          }).eq('id', petUuid);
         } catch (err) {}
       }
       showToast(isLostPetActive ? `🚨 Lost Pet Alert ACTIVE for ${activePetData.name}!` : `❤️ Lost Pet Alert deactivated for ${activePetData.name}.`);
     }
 
-    async function orderNewSmartTag() {
+    function canOrderSmartTag() {
+      if (!liveSupabaseUser) return true;
+      if (sharedHouseholdInfo) return false;
+      return Boolean(isLiveAdmin || customerSession.plan === 'monthly' || customerSession.plan === 'annual');
+    }
+
+    function openSmartTagOrderModal() {
+      if (!activePetData) {
+        showToast('Please create a pet profile first.');
+        return;
+      }
+      if (sharedHouseholdInfo) {
+        showToast('Smart Tag orders are managed by the Primary Owner.');
+        return;
+      }
+      if (!canOrderSmartTag()) {
+        showToast('🔒 Upgrade to TailPassport Premium ($7.99/mo or $79/yr) to claim your FREE Smart Tag!');
+        document.getElementById('accountMembershipCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const isAnnual = customerSession.plan === 'annual' || isLiveAdmin;
+      const freeAllowance = isAnnual ? 2 : 1;
+      const ordersPlaced = customerTagOrders.length;
+      const freeRemaining = Math.max(0, freeAllowance - ordersPlaced);
+      const badge = document.getElementById('tagOrderTierBadge');
+      const petSummary = document.getElementById('tagOrderPetSummary');
+      const typePill = document.getElementById('tagOrderTypePill');
+      const engravingInput = document.getElementById('tagOrderEngravingInput');
+      const engravingHint = document.getElementById('tagOrderEngravingHint');
+      const addressInput = document.getElementById('tagOrderAddressInput');
+      const submitBtn = document.getElementById('tagOrderSubmitBtn');
+
+      if (badge) {
+        badge.textContent = freeRemaining > 0
+          ? `${freeRemaining} of ${freeAllowance} Free Tag${freeAllowance > 1 ? 's' : ''} Remaining`
+          : 'Additional / Replacement Tag ($12.99)';
+      }
+      if (petSummary) petSummary.textContent = `${activePetData.name} • ${activePetData.passportId}`;
+      if (typePill) typePill.textContent = isAnnual ? 'Personalized Engraved Tag' : 'Standard QR Smart Tag';
+      if (engravingInput) engravingInput.value = activePetData.name || '';
+      if (engravingHint) {
+        if (freeRemaining > 0) {
+          engravingHint.textContent = isAnnual
+            ? 'Your pet’s name will be custom engraved on the front with their scannable QR on the back (included free with Annual).'
+            : 'Your tag features “TAILPASSPORT • SCAN IF FOUND” on the front and your pet’s QR code on the back (1 free tag included with Monthly).';
+        } else {
+          engravingHint.textContent = 'You’ve claimed your included free tag(s). Additional or replacement tags are $12.99 each—submit your shipping info below and we’ll confirm before shipping.';
+        }
+      }
+      if (submitBtn) {
+        submitBtn.textContent = freeRemaining > 0 ? '✓ Claim Free Smart Tag' : '✓ Request Tag ($12.99)';
+      }
+      if (addressInput) addressInput.value = customerSession.address || '';
+
+      document.getElementById('smartTagOrderModal')?.classList.remove('hidden');
+      renderLucideIcons();
+    }
+
+    function closeSmartTagOrderModal() {
+      document.getElementById('smartTagOrderModal')?.classList.add('hidden');
+    }
+
+    async function submitSmartTagOrder(e) {
+      e.preventDefault();
+      if (!activePetData || !canOrderSmartTag()) return;
+
+      const engravingName = (document.getElementById('tagOrderEngravingInput')?.value || '').trim();
+      const shippingAddress = (document.getElementById('tagOrderAddressInput')?.value || '').trim();
+      if (!engravingName || !shippingAddress) {
+        showToast('Please enter both a pet name and full shipping address.');
+        return;
+      }
+
+      const isAnnual = customerSession.plan === 'annual' || isLiveAdmin;
+      const freeAllowance = isAnnual ? 2 : 1;
+      const isAdditionalTag = customerTagOrders.length >= freeAllowance;
+      const tagType = isAdditionalTag
+        ? `Replacement / Extra Smart Tag ($12.99)`
+        : (isAnnual ? 'Personalized TailPassport Smart Tag (Annual)' : 'TailPassport Smart Tag (Monthly)');
+      customerSession.address = shippingAddress;
+
       const sb = getSupabaseClient();
-      const petUuid = activePetData && (activePetData.dbId || livePetUuidMap[activePetData.id]);
+      const petUuid = activePetData.dbId || livePetUuidMap[activePetData.id];
       const newOrder = {
         id: `ORD-${Math.floor(1000 + Math.random() * 8999)}`,
-        petName: activePetData.name,
+        petName: engravingName,
         passportId: activePetData.passportId,
-        tagType: 'Personalized TailPassport Smart Tag',
+        tagType,
         status: 'Processing',
         tracking: 'Pending USPS Label',
         orderDate: 'Today'
       };
+
       if (sb && liveSupabaseUser && petUuid) {
         try {
+          await sb.from('profiles').update({ shipping_address: shippingAddress }).eq('id', liveSupabaseUser.id);
           const { data, error } = await sb.from('tag_orders').insert({
             owner_id: liveSupabaseUser.id,
             pet_id: petUuid,
             passport_code: activePetData.passportId,
-            tag_tier: newOrder.tagType,
-            engraving_name: activePetData.name,
-            shipping_address: customerSession.address || 'Shipping address pending',
+            tag_tier: tagType,
+            engraving_name: engravingName,
+            shipping_address: shippingAddress,
             status: 'Processing'
           }).select().single();
-          if (!error && data) {
+          if (error) {
+            showToast(`⚠️ Could not place order: ${error.message}`);
+            return;
+          }
+          if (data) {
             newOrder.id = `ORD-${data.id.slice(0, 8).toUpperCase()}`;
             newOrder.dbId = data.id;
           }
-        } catch (err) {}
+        } catch (err) {
+          showToast(`⚠️ Order sync issue: ${err.message || 'Please try again'}`);
+          return;
+        }
       }
+
       customerTagOrders.unshift(newOrder);
+      recentCareActivities.unshift({ icon: '🏷️', text: `Smart Tag ordered for ${engravingName}`, time: 'Just now' });
+      closeSmartTagOrderModal();
       renderAccountOrders();
+      renderHomeRecentActivity();
       if (isLiveAdmin) loadAdminDashboardData();
-      showToast(`Smart Tag order placed for ${activePetData.name}!`);
+      showToast(`✓ Smart Tag order confirmed for ${engravingName}!`);
     }
 
     function renderAccountPetsList() {
@@ -4994,10 +5334,13 @@
       const p = activePetData;
       const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       const setImg = (id, v) => { const el = document.getElementById(id); if (el) el.src = v; };
+      const currentLastSeen = (document.getElementById('emergencyLastSeenInput')?.value.trim()) || p.lastSeenLocation || lostPetLastSeen || 'Please contact owner for last seen area';
+      const currentReward = (document.getElementById('emergencyRewardInput')?.value.trim()) || p.rewardAmount || lostPetReward || '';
       setImg('flyerPetPhoto', p.photo);
+      setText('flyerRewardBanner', currentReward ? `REWARD: ${currentReward} FOR SAFE RETURN` : 'PLEASE HELP BRING ME HOME');
       setText('flyerPetName', `${(p.name || 'PET').toUpperCase()} (${p.passportId})`);
       setText('flyerPetBreed', [p.breed, p.age, p.weight].filter(Boolean).join(' • '));
-      setText('flyerLastSeen', lostPetLastSeen || 'Local Neighborhood');
+      setText('flyerLastSeen', currentLastSeen);
       setText('flyerMedical', `${p.allergies} • ${p.careNotes}`);
       setText('flyerContactPhone', p.emergencyContact);
       setText('flyerPassportUrl', `tailpassport.com/?pet=${p.passportId}`);
@@ -5035,6 +5378,21 @@
 
     function renderAccountOrders() {
       const box = document.getElementById('accountTagOrdersList');
+      const btn = document.getElementById('orderSmartTagBtn');
+      if (btn) {
+        if (sharedHouseholdInfo) {
+          btn.classList.add('hidden');
+        } else {
+          btn.classList.remove('hidden');
+          const unlocked = canOrderSmartTag();
+          btn.textContent = unlocked
+            ? '+ Order Smart Tag for Active Pet'
+            : '🔒 Upgrade to Claim Free Smart Tag';
+          btn.className = unlocked
+            ? 'mt-2 px-4 py-2 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs font-extrabold transition'
+            : 'mt-2 px-4 py-2 rounded-full bg-sand hover:bg-clay text-bark text-xs font-extrabold transition';
+        }
+      }
       if (!box) return;
       if (!customerTagOrders.length) {
         box.innerHTML = `<p class="text-warmGray">No Smart Tag orders yet.</p>`;
@@ -5045,6 +5403,7 @@
           <div class="min-w-0">
             <p class="font-extrabold text-bark truncate">${o.petName} (${o.passportId})</p>
             <p class="text-[10px] text-warmGray truncate">${o.tagType} • ${o.orderDate}</p>
+            ${o.tracking && o.tracking !== 'Pending USPS Label' ? `<p class="text-[10px] font-mono text-sageDark truncate">USPS: ${o.tracking}</p>` : ''}
           </div>
           <span class="px-2.5 py-0.5 rounded-full bg-sage text-sageDark text-[10px] font-extrabold shrink-0">${o.status}</span>
         </div>
@@ -5295,6 +5654,12 @@
     // =========================================================
     // SUPABASE AUTHENTICATION & LIVE CLOUD SYNC
     // =========================================================
+    function openFreeSignupModal() {
+      pendingCheckoutPlan = null;
+      try { window.localStorage.removeItem('tp_pending_checkout_plan'); } catch (e) {}
+      openAuthModal('signup');
+    }
+
     function openAuthOrAccount() {
       if (liveSupabaseUser) switchTab('account');
       else openAuthModal('signin');
@@ -5303,6 +5668,7 @@
     function openAuthModal(mode) {
       setAuthMode(mode || 'signin');
       document.getElementById('authErrorBanner')?.classList.add('hidden');
+      document.getElementById('authSuccessBanner')?.classList.add('hidden');
       document.getElementById('activeSessionBox')?.classList.toggle('hidden', !liveSupabaseUser);
       document.getElementById('authModal')?.classList.remove('hidden');
       renderLucideIcons();
@@ -5357,15 +5723,19 @@
       const password = document.getElementById('authPasswordInput').value;
       const fullName = document.getElementById('authFullNameInput').value.trim();
       const errBox = document.getElementById('authErrorBanner');
+      const okBox = document.getElementById('authSuccessBanner');
       if (errBox) errBox.classList.add('hidden');
+      if (okBox) okBox.classList.add('hidden');
       if (!sb) { showToast('Cloud service initializing...'); return; }
 
       try {
         if (authMode === 'reset') {
           const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
           if (error) throw error;
-          showToast('Password reset link sent to your email!');
-          closeAuthModal();
+          if (okBox) {
+            okBox.textContent = `✓ Password reset link sent to ${email}. Check your inbox (and spam folder) to reset your password.`;
+            okBox.classList.remove('hidden');
+          }
           return;
         }
         if (authMode === 'signup') {
@@ -5379,8 +5749,10 @@
             closeAuthModal();
             await handleSignedInUser(data.user);
           } else {
-            showToast('Check your email to confirm your new TailPassport account!');
-            closeAuthModal();
+            if (okBox) {
+              okBox.textContent = `✓ Account created! Please check ${email} and click the confirmation link to continue${pendingCheckoutPlan ? ' to Stripe checkout' : ''}.`;
+              okBox.classList.remove('hidden');
+            }
           }
           return;
         }
@@ -5478,6 +5850,9 @@
       recentCareActivities.length = 0;
       customerTagOrders.length = 0;
       petSightingsLog.length = 0;
+      isLostPetActive = false;
+      lostPetLastSeen = '';
+      lostPetReward = '';
       livePetUuidMap = {};
 
       const sb = getSupabaseClient();
@@ -5593,6 +5968,10 @@
                 feedingSchedule: row.feeding_schedule || 'Not added yet',
                 approvedTreats: row.approved_treats || 'Not added yet',
                 careNotes: row.care_notes || 'Not added yet',
+                isLost: Boolean(row.is_lost),
+                lastSeenLocation: row.last_seen_location || '',
+                rewardAmount: row.reward_amount || '',
+                privacyMode: row.privacy_mode || 'public',
                 groomer: 'Not added yet',
                 gearItems: []
               };
@@ -5605,7 +5984,9 @@
                 dueDate: r.due_date || '',
                 provider: r.provider || '',
                 notes: r.notes || '',
-                status: r.status || 'Current'
+                status: r.status || 'Current',
+                filePath: r.file_path || '',
+                fileName: r.file_name || ''
               }));
             }
             activePetData = Object.assign({}, Object.values(PRESET_PETS)[0]);
@@ -5663,6 +6044,42 @@
           updateAuthUIState();
         }
       });
+    }
+
+    // =========================================================
+    // LEGAL MODALS (PRIVACY POLICY & TERMS OF SERVICE)
+    // =========================================================
+    function openLegalModal(type) {
+      const titleEl = document.getElementById('legalModalTitle');
+      const bodyEl = document.getElementById('legalModalBody');
+      if (!titleEl || !bodyEl) return;
+
+      if (type === 'terms') {
+        titleEl.textContent = 'Terms of Service & Refund Policy';
+        bodyEl.innerHTML = `
+          <p><strong class="text-bark">Effective Date:</strong> December 2026 • <strong class="text-bark">TailPassport.com</strong></p>
+          <p><strong class="text-bark">1. Membership Plans &amp; Billing:</strong> TailPassport offers a Free plan (1 digital pet profile) and paid Premium plans ($7.99/month or $79/year) billed securely through Stripe. Subscriptions renew automatically until canceled.</p>
+          <p><strong class="text-bark">2. Cancellations &amp; Refunds:</strong> You may cancel or switch plans anytime from <em>Account &amp; Smart Tags → Manage / Cancel Subscription</em>. Canceling stops future renewals while keeping your Premium access through the end of your current billing period. If you need assistance with a billing issue, contact us within 14 days at <a href="mailto:support@tailpassport.com" class="text-terracotta font-bold underline">support@tailpassport.com</a> or (682) 382-2255.</p>
+          <p><strong class="text-bark">3. Smart Tags &amp; Shipping:</strong> Premium Monthly includes 1 FREE TailPassport Smart Tag. Premium Annual includes up to 2 FREE Personalized Smart Tags. Additional or replacement Smart Tags are $12.99 each. Tags ship via USPS with tracking once your shipping address is confirmed.</p>
+          <p><strong class="text-bark">4. Emergency &amp; Medical Disclaimer:</strong> TailPassport organizes your pet’s care records and recovery information for convenience, but is not a veterinary provider. Always contact a licensed veterinarian in a medical emergency.</p>
+        `;
+      } else {
+        titleEl.textContent = 'Privacy Policy';
+        bodyEl.innerHTML = `
+          <p><strong class="text-bark">Effective Date:</strong> December 2026 • <strong class="text-bark">TailPassport.com</strong></p>
+          <p><strong class="text-bark">1. Information You Provide:</strong> We store your account email, contact details, shipping address (for Smart Tag fulfillment), pet profiles, and any health records or photos you choose to upload.</p>
+          <p><strong class="text-bark">2. Smart QR Passport Visibility:</strong> Scanning a pet’s TailPassport QR code displays the emergency contact, allergies, medications, and care notes you choose to include so a finder can reunite your pet quickly. You can adjust visibility anytime using <em>Passport Privacy Mode</em> (Public, Limited, or Emergency).</p>
+          <p><strong class="text-bark">3. Private Health Vault &amp; Payments:</strong> Uploaded vet PDFs and photos are stored securely in private cloud storage accessible only to you and your invited 2nd Pet Owner. All payment card details are processed directly by Stripe—TailPassport never stores your credit card number.</p>
+          <p><strong class="text-bark">4. Data Deletion &amp; Support:</strong> You can edit or delete any pet profile or health record directly in the app. To request full account deletion or ask a privacy question, email <a href="mailto:support@tailpassport.com" class="text-terracotta font-bold underline">support@tailpassport.com</a> or call (682) 382-2255.</p>
+        `;
+      }
+
+      document.getElementById('legalInfoModal')?.classList.remove('hidden');
+      renderLucideIcons();
+    }
+
+    function closeLegalModal() {
+      document.getElementById('legalInfoModal')?.classList.add('hidden');
     }
 
     window.onload = function () {
